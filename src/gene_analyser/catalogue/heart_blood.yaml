@@ -1,0 +1,533 @@
+- id: rs1800562
+  gene: HFE
+  name: Haemochromatosis C282Y
+  named: true
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 6
+    pos: 26092913
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of C282Y. The common hereditary haemochromatosis variant is absent.
+    0/1: One copy of C282Y. Carriers rarely develop iron overload; relevant to relatives.
+    1/1: Two copies of C282Y. The genotype behind most hereditary haemochromatosis; iron studies confirm or exclude it.
+  function: 'HFE regulates iron transport and hereditary haemochromatosis risk.'
+  headline: 'C282Y is a screening association, not a diagnosis.'
+  story: 'Adams 2005 screened 99,711 participants. Among 227 previously undiagnosed C282Y homozygotes, ferritin exceeded the study threshold in 88% of men and 57% of women; results require clinical interpretation.'
+  topics: [vitamin_d_iron]
+  for_you:
+    0/0: "From this variant, about the same chance of iron overload as most people. Not a diagnosis."
+    0/1: "You carry one copy of C282Y. About the same chance of iron overload as most people — one copy almost never makes you ill. Mention it if you plan a family. Not a diagnosis."
+    1/1: "You have a much higher chance of iron stores reading high than people with no copies, in a large screening study — especially in men. {input_noun_cap} is not that blood test. Not a diagnosis."
+  limited:
+    labs:
+      - Serum ferritin
+      - Transferrin saturation
+    notes:
+      - text: 'In Adams 2005, 78 of 89 men (88%) and 79 of 138 women (57%) among previously undiagnosed C282Y homozygotes had serum ferritin above the study threshold. Transferrin saturation was above threshold in 84% of men and 73% of women, with means of 76 ± 22% and 61 ± 24%. These are group proportions from one screening population; a blood test measures where one person sits, and interpretation is a conversation with a doctor.'
+        citation: Adams 2005, NEJM
+  citation: ClinVar VCV000000009; Adams 2005, NEJM
+
+- id: rs1799945
+  gene: HFE
+  name: Haemochromatosis H63D
+  named: true
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 6
+    pos: 26090951
+    ref: C
+    alt: G
+  genotypes:
+    0/0: No copies of H63D.
+    0/1: One copy of H63D. Milder than C282Y; compound heterozygosity with C282Y is the usual concern.
+    1/1: Two copies of H63D. Weaker disease association than C282Y/C282Y.
+  function: 'HFE helps regulate iron handling; H63D is a milder haemochromatosis-associated allele.'
+  headline: 'H63D laboratory findings are population observations, not a diagnosis.'
+  story: 'Adams 2005 found that non-homozygote genotypes had mean ferritin and transferrin saturation below the upper reference range, apart from C282Y homozygotes.'
+  topics: [vitamin_d_iron]
+  for_you:
+    0/0: "From this variant, about the same chance of iron overload as most people. Not a diagnosis."
+    0/1: "One copy of the milder HFE form. In a large screening study, average iron blood tests sat in the usual range. Compound calls with C282Y matter more. Not a diagnosis."
+    1/1: "Two copies of the milder HFE form. Weaker link to iron overload than two copies of C282Y. In a large screening study, average iron blood tests sat in the usual range. Not a diagnosis."
+  limited:
+    labs:
+      - Serum ferritin
+      - Transferrin saturation
+    notes:
+      - text: 'For H63D-containing genotypes in Adams 2005, ferritin above the study threshold occurred in 37% of male C282Y/H63D, 32% of male H63D/H63D, 24% of male H63D/+ and 26% of male wild-type participants; corresponding female proportions were 20%, 15%, 11% and 13%. These are group proportions from one screening population; a blood test measures where one person sits, and interpretation is a conversation with a doctor.'
+        citation: Adams 2005, NEJM
+  citation: ClinVar VCV000000010; Gallego 2015, AJHG
+
+- id: rs1800730
+  gene: HFE
+  name: Haemochromatosis S65C
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 6
+    pos: 26090957
+    ref: A
+    alt: T
+  genotypes:
+    0/0: No copies of S65C.
+    0/1: One copy of S65C. A milder HFE variant; usually relevant only with C282Y.
+    1/1: Two copies of S65C. Uncommon; weaker association than C282Y.
+  citation: ClinVar VCV000000011
+
+- id: rs6025
+  gene: F5
+  name: Factor V Leiden
+  named: true
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 169549811
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of factor V Leiden.
+    0/1: One copy of factor V Leiden. Associated with higher venous thrombosis risk.
+    1/1: Two copies of factor V Leiden. Substantially higher venous thrombosis risk than one copy.
+  citation: ClinVar VCV000000642; Bertina 1994, Nature
+
+- id: rs1799963
+  gene: F2
+  name: Prothrombin G20210A
+  named: true
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 46739505
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of prothrombin G20210A.
+    0/1: One copy of G20210A. Associated with higher venous thrombosis risk.
+    1/1: Two copies of G20210A. Higher venous thrombosis risk than one copy.
+  citation: ClinVar VCV000013310; Poort 1996, Blood
+
+- id: rs1333049
+  gene: CDKN2B-AS1
+  name: 9p21 coronary disease tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 9
+    pos: 22125504
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "No copies of C, the allele linked to higher coronary artery disease risk (odds ratio 1.36 per C allele, 95% CI 1.27-1.46, in 1,926 British cases and 2,938 controls plus 875 German cases and 1,644 controls). Two copies of G, the lower-risk form here. This entry, rs10757278 and rs4977574 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+    0/1: "One copy of C, the allele linked to higher coronary artery disease risk (odds ratio 1.36 per C allele, 95% CI 1.27-1.46, in 1,926 British cases and 2,938 controls plus 875 German cases and 1,644 controls). About half of the people in that study carried one copy. This entry, rs10757278 and rs4977574 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+    1/1: "Two copies of C, the allele linked to higher coronary artery disease risk (odds ratio 1.36 per C allele, 95% CI 1.27-1.46, in 1,926 British cases and 2,938 controls plus 875 German cases and 1,644 controls). About 22% of the people in that study carried two copies. This entry, rs10757278 and rs4977574 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+  citation: Samani 2007, NEJM
+
+- id: rs10757278
+  gene: CDKN2B-AS1
+  name: 9p21 coronary disease tag (rs10757278)
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 9
+    pos: 22124478
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "No copies of G, the risk allele: G frequency was 0.453 in controls and 0.517 in 4,587 myocardial-infarction cases (12,767 controls), OR 1.28 (95% CI 1.22–1.35), P = 1.2 × 10⁻²⁰."
+    0/1: "One copy of G, the risk allele. Helgadottir reported an MI OR of 1.26 (95% CI 1.16–1.36) for heterozygotes and 1.64 (1.47–1.82) for homozygotes; early-onset MI ORs were 1.49 (1.31–1.69) and 2.02 (1.72–2.36). This entry, rs1333049 and rs4977574 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) — one finding, not three. Not a diagnosis."
+    1/1: "Two copies of G, the risk allele. The MI OR was 1.64 (95% CI 1.47–1.82), and the early-onset MI OR was 2.02 (1.72–2.36). This entry, rs1333049 and rs4977574 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) — one finding, not three. Not a diagnosis."
+  function: 'The 9p21 region is associated with coronary artery disease in population studies.'
+  headline: 'A coronary-risk association, not a diagnosis.'
+  story: 'Helgadottir 2007 reported genotype-specific myocardial-infarction odds ratios for rs10757278 G: 1.26 for heterozygotes and 1.64 for homozygotes, with early-onset MI odds ratios of 1.49 and 2.02.'
+  topics: [heart_lipids]
+  for_you:
+    0/0: "From this variant, a lower chance of heart attack than people with copies of the risk allele, in the studies this is based on. Not a diagnosis."
+    0/1: "You have a slightly higher chance of a heart attack than people with no copies of this risk allele, in the studies this is based on. Not a diagnosis."
+    1/1: "You have a higher chance of a heart attack than people with no copies of this risk allele, in the studies this is based on. Not a diagnosis."
+  citation: Helgadottir 2007, Science
+
+- id: rs4977574
+  gene: CDKN2B-AS1
+  name: 9p21 coronary disease tag (rs4977574)
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 9
+    pos: 22098575
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "No copies of G, the allele linked to higher early-onset heart-attack risk (odds ratio 1.28 per G allele, 95% CI 1.24-1.33, in a meta-analysis of up to 24,828 people of European ancestry). Two copies of A, the lower-risk form here. This entry, rs10757278 and rs1333049 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+    0/1: "One copy of G, the allele linked to higher early-onset heart-attack risk (odds ratio 1.28 per G allele, 95% CI 1.24-1.33, in a meta-analysis of up to 24,828 people of European ancestry). G is on about half of European chromosomes. This entry, rs10757278 and rs1333049 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+    1/1: "Two copies of G, the allele linked to higher early-onset heart-attack risk (odds ratio 1.28 per G allele, 95% CI 1.24-1.33, in a meta-analysis of up to 24,828 people of European ancestry). This entry, rs10757278 and rs1333049 read the same 9p21 signal (rs10757278 and rs1333049 are r2 = 0.968 in European reference data) - one finding, not three. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs11591147
+  gene: PCSK9
+  name: PCSK9 R46L
+  category: heart_blood
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 55039974
+    ref: G
+    alt: T
+  genotypes:
+    0/0: No copies of PCSK9 R46L.
+    0/1: One copy of R46L. Associated with lower LDL cholesterol.
+    1/1: Two copies of R46L. Associated with lower LDL cholesterol.
+  citation: Cohen 2006, NEJM
+
+- id: rs11206510
+  gene: PCSK9
+  name: PCSK9 upstream tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 55030366
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, the allele associated with higher LDL cholesterol (3.04 mg/dL higher per T copy, in about 19,000 adults of European ancestry). This is the usual genotype here - T is on about 83% of European chromosomes."
+    0/1: "One copy of T, the allele associated with higher LDL cholesterol (3.04 mg/dL higher per T copy, in about 19,000 adults of European ancestry), and one copy of C."
+    1/1: "Two copies of C. This is the lower-LDL form at this site; the raising allele here is T. A cholesterol test measures the thing itself and is what a doctor acts on."
+  citation: Willer 2008, Nat Genet
+
+- id: rs12740374
+  gene: CELSR2
+  name: SORT1/CELSR2 LDL tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 109274968
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, the higher-LDL form at this site. People of European descent with two copies of G have up to 16 mg/dL higher LDL cholesterol, and about 40% higher heart-attack risk, than people with two copies of T. This is the usual genotype - G is on about 79% of European chromosomes. This variant is the causal one at the 1p13 SORT1 signal, and rs646776 in this file is a tag for the same signal (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+    0/1: "One copy of T and one copy of G. T is the lower-LDL allele: it creates a C/EBP binding site that raises SORT1 expression in the liver, and people with two copies of it have up to 16 mg/dL lower LDL cholesterol, and about 40% lower heart-attack risk, than people with two copies of G. This variant is the causal one at the 1p13 SORT1 signal, and rs646776 in this file is a tag for the same signal (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+    1/1: "Two copies of T, the lower-LDL allele: it creates a C/EBP binding site that raises SORT1 expression in the liver, and people of European descent with two copies have up to 16 mg/dL lower LDL cholesterol, and about 40% lower heart-attack risk, than people with two copies of G. This variant is the causal one at the 1p13 SORT1 signal, and rs646776 in this file is a tag for the same signal (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+  citation: Musunuru 2010, Nature
+
+- id: rs646776
+  gene: CELSR2
+  name: SORT1 LDL tag (rs646776)
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 109275908
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with lower LDL cholesterol (about 5-8 mg/dL lower per C copy, 0.16 standard deviations, in Swedish and Finnish adults). C is on about 21-24% of European chromosomes, so two copies is uncommon. This entry is a tag for the 1p13 SORT1 signal and rs12740374 in this file is the causal variant for it (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+    0/1: "One copy of C, the allele associated with lower LDL cholesterol (about 5-8 mg/dL lower per C copy, 0.16 standard deviations, in Swedish and Finnish adults), and one copy of T. This entry is a tag for the 1p13 SORT1 signal and rs12740374 in this file is the causal variant for it (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+    1/1: "Two copies of T, the higher-LDL form at this site; the lowering allele here is C, which is associated with about 5-8 mg/dL lower LDL cholesterol per copy in Swedish and Finnish adults. This entry is a tag for the 1p13 SORT1 signal and rs12740374 in this file is the causal variant for it (r2 = 1.00 in European reference data) - one finding, not two. Careful: the two entries count opposite alleles."
+  citation: Kathiresan 2008, Nat Genet
+
+- id: rs6511720
+  gene: LDLR
+  name: LDLR intron tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 11091630
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, the allele associated with higher LDL cholesterol (9.17 mg/dL higher per G copy, in about 16,000 adults of European ancestry). This is the usual genotype here - G is on about 89% of European chromosomes. This entry and rs1122608 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as an LDL level, that one as heart-attack risk."
+    0/1: "One copy of G, the allele associated with higher LDL cholesterol (9.17 mg/dL higher per G copy, in about 16,000 adults of European ancestry), and one copy of T. This entry and rs1122608 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as an LDL level, that one as heart-attack risk."
+    1/1: "Two copies of T. This is the lower-LDL form at this site; the raising allele here is G. T is uncommon, on about 11% of European chromosomes. This entry and rs1122608 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as an LDL level, that one as heart-attack risk."
+  citation: Willer 2008, Nat Genet
+
+- id: rs693
+  gene: APOB
+  name: APOB silent tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 21009323
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "No copies of A, the allele associated with higher LDL cholesterol (2.44 mg/dL higher per A copy, in about 12,000 adults of European ancestry). Two copies of G, the lower-LDL form here."
+    0/1: "One copy of A, the allele associated with higher LDL cholesterol (2.44 mg/dL higher per A copy, in about 12,000 adults of European ancestry), and one copy of G. The two forms are about equally common in Europeans."
+    1/1: "Two copies of A, the allele associated with higher LDL cholesterol (2.44 mg/dL higher per A copy, in about 12,000 adults of European ancestry). This is a silent change in APOB - it does not alter the protein, and it is read as a marker for the region."
+  citation: Willer 2008, Nat Genet
+
+- id: rs4299376
+  gene: ABCG8
+  name: ABCG8 LDL tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 43845437
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, the allele associated with higher LDL cholesterol (2.75 mg/dL higher per G copy, in 95,454 people of European descent). G is the less common form here, on about 31% of European chromosomes, so two copies is unusual."
+    0/1: "One copy of G, the allele associated with higher LDL cholesterol (2.75 mg/dL higher per G copy, in 95,454 people of European descent), and one copy of T."
+    1/1: "Two copies of T. This is the lower-LDL form at this site; the raising allele here is G. This is also the usual genotype in Europeans."
+  citation: Teslovich 2010, Nature
+
+- id: rs1122608
+  gene: LDLR
+  name: LDLR SMARCA4 tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 11052925
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, the allele linked to higher early-onset heart-attack risk (odds ratio 1.14 per G allele, 95% CI 1.09-1.19, in a meta-analysis of people of European ancestry). This is the usual genotype here - G is on about 75% of European chromosomes. This entry and rs6511720 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as heart-attack risk, that one as an LDL level. Not a diagnosis."
+    0/1: "One copy of G, the allele linked to higher early-onset heart-attack risk (odds ratio 1.14 per G allele, 95% CI 1.09-1.19, in a meta-analysis of people of European ancestry), and one copy of T. This entry and rs6511720 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as heart-attack risk, that one as an LDL level. Not a diagnosis."
+    1/1: "Two copies of T. This is the lower-risk form at this site; the risk allele here is G. This entry and rs6511720 both sit at LDLR but read largely separate signals (r2 = 0.20 in European reference data): this one is measured as heart-attack risk, that one as an LDL level. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs17465637
+  gene: MIA3
+  name: MIA3 coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 222650187
+    ref: A
+    alt: C
+  genotypes:
+    0/0: No copies of C, the allele associated with higher coronary artery disease risk at this site.
+    0/1: "One copy of C, the allele associated with higher coronary artery disease risk (odds ratio 1.20 per C allele in Europeans). Not a diagnosis."
+    1/1: "Two copies of C, the allele associated with higher coronary artery disease risk (odds ratio 1.20 per C allele in Europeans). Not a diagnosis."
+  citation: Samani 2007, NEJM
+
+- id: rs6725887
+  gene: WDR12
+  name: WDR12 coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 202881162
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "No copies of C, the allele linked to higher early-onset heart-attack risk (odds ratio 1.16 per C allele, 95% CI 1.10-1.22, in a meta-analysis of people of European ancestry). Two copies of T, the commoner and lower-risk form here. This locus did not reach genome-wide significance in the paper that reports it (P = 4e-7 against its own 5e-8 threshold), so treat it as weaker than the other coronary tags in this file. Not a diagnosis."
+    0/1: "One copy of C, the allele linked to higher early-onset heart-attack risk (odds ratio 1.16 per C allele, 95% CI 1.10-1.22, in a meta-analysis of people of European ancestry). C is uncommon, on about 13% of European chromosomes. This locus did not reach genome-wide significance in the paper that reports it (P = 4e-7 against its own 5e-8 threshold), so treat it as weaker than the other coronary tags in this file. Not a diagnosis."
+    1/1: "Two copies of C, the allele linked to higher early-onset heart-attack risk (odds ratio 1.16 per C allele, 95% CI 1.10-1.22, in a meta-analysis of people of European ancestry). Two copies is rare in Europeans. This locus did not reach genome-wide significance in the paper that reports it (P = 4e-7 against its own 5e-8 threshold), so treat it as weaker than the other coronary tags in this file. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs9818870
+  gene: MRAS
+  name: MRAS coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 138403280
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of T, the allele linked to higher coronary artery disease risk (odds ratio 1.15 per T allele, 95% CI 1.11-1.19, in 19,407 cases and 21,366 controls, mostly German and British adults of European ancestry). Two copies of C, the commoner and lower-risk form here. Not a diagnosis."
+    0/1: "One copy of T, the allele linked to higher coronary artery disease risk (odds ratio 1.15 per T allele, 95% CI 1.11-1.19, in 19,407 cases and 21,366 controls, mostly German and British adults of European ancestry). T was carried on 17.3% of case chromosomes against 15.4% of control chromosomes. Not a diagnosis."
+    1/1: "Two copies of T, the allele linked to higher coronary artery disease risk (odds ratio 1.15 per T allele, 95% CI 1.11-1.19, in 19,407 cases and 21,366 controls, mostly German and British adults of European ancestry). T is uncommon, on about 14% of European chromosomes. Not a diagnosis."
+  citation: Erdmann 2009, Nat Genet
+
+- id: rs12526453
+  gene: PHACTR1
+  name: PHACTR1 coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 12927312
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "Two copies of C, the allele linked to higher early-onset heart-attack risk (odds ratio 1.13 per C allele, 95% CI 1.09-1.17, in a meta-analysis of people of European ancestry). This is the usual genotype here - C is on about 66% of European chromosomes. Not a diagnosis."
+    0/1: "One copy of C, the allele linked to higher early-onset heart-attack risk (odds ratio 1.13 per C allele, 95% CI 1.09-1.17, in a meta-analysis of people of European ancestry), and one copy of G. Not a diagnosis."
+    1/1: "Two copies of G. This is the lower-risk form at this site; the risk allele here is C. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs1746048
+  gene: CXCL12
+  name: CXCL12 coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 10
+    pos: 44280376
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with higher coronary artery disease risk (odds ratio 1.17 per C allele in Europeans). Not a diagnosis."
+    0/1: "One copy of C, the allele associated with higher coronary artery disease risk (odds ratio 1.17 per C allele in Europeans), and one copy of T. Not a diagnosis."
+    1/1: "Two copies of T. This is the lower-risk form at this site; the coronary-risk allele here is C. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs9982601
+  gene: KCNE2
+  name: 21q22 coronary tag
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 21
+    pos: 34226827
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of T, the allele linked to higher early-onset heart-attack risk (odds ratio 1.19 per T allele, 95% CI 1.13-1.27, in a meta-analysis of people of European ancestry). Two copies of C, the commoner and lower-risk form here. Not a diagnosis."
+    0/1: "One copy of T, the allele linked to higher early-onset heart-attack risk (odds ratio 1.19 per T allele, 95% CI 1.13-1.27, in a meta-analysis of people of European ancestry). T is uncommon, on about 12% of European chromosomes. Not a diagnosis."
+    1/1: "Two copies of T, the allele linked to higher early-onset heart-attack risk (odds ratio 1.19 per T allele, 95% CI 1.13-1.27, in a meta-analysis of people of European ancestry). Two copies is rare in Europeans. Not a diagnosis."
+  citation: Kathiresan 2009, Nat Genet
+
+- id: rs5186
+  gene: AGTR1
+  name: AGTR1 A1166C
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 148742201
+    ref: A
+    alt: C
+  genotypes:
+    0/0: No copies of AGTR1 A1166C.
+    0/1: One copy of a common AGTR1 variant studied in blood-pressure research. Individual effect is small.
+    1/1: Two copies of a common AGTR1 variant studied in blood-pressure research. Individual effect is small.
+  citation: Bonnardeaux 1994, Hypertension
+
+- id: rs699
+  gene: AGT
+  name: AGT M235T
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 230710048
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of AGT M235T.
+    0/1: One copy of a common angiotensinogen variant. Population association with blood pressure is modest.
+    1/1: Two copies of a common angiotensinogen variant. Population association with blood pressure is modest.
+  citation: Jeunemaitre 1992, Cell
+
+- id: rs1799983
+  gene: NOS3
+  name: NOS3 E298D
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 7
+    pos: 150999023
+    ref: T
+    alt: G
+  genotypes:
+    0/0: Two copies of Asp298 (the 298D form) and no copies of Glu298. Findings on this variant are mixed.
+    0/1: One copy of Asp298 (298D) and one copy of Glu298 (298E). Findings on this variant are mixed.
+    1/1: Two copies of Glu298 (the 298E form) and no copies of Asp298. Findings on this variant are mixed.
+  citation: Hingorani 1999, Circulation
+
+- id: rs1801253
+  gene: ADRB1
+  name: ADRB1 R389G
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 10
+    pos: 114045297
+    ref: G
+    alt: C
+  genotypes:
+    0/0: Two copies of the 389G form.
+    0/1: One copy of a common beta-1 receptor variant studied in heart-rate and beta-blocker research.
+    1/1: Two copies of a common beta-1 receptor variant studied in heart-rate and beta-blocker research.
+  citation: Mason 1999, J Biol Chem
+
+- id: rs1042713
+  gene: ADRB2
+  name: ADRB2 R16G
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 148826877
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of Gly16 (the 16G form) and no copies of Arg16. Studied in cell experiments on how the beta-2 receptor is regulated; not a prediction about lung or heart traits."
+    0/1: "One copy of Gly16 and one copy of Arg16. Studied in cell experiments on receptor regulation, not a trait prediction."
+    1/1: "Two copies of Arg16 (the 16R form) and no copies of Gly16. Studied in cell experiments on receptor regulation, not a trait prediction."
+  citation: Green 1994, Biochemistry
+
+- id: rs1042714
+  gene: ADRB2
+  name: ADRB2 Q27E
+  category: heart_blood
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 148826910
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of Glu27 (the 27E form) and no copies of Gln27. Studied in cell experiments on how the beta-2 receptor is regulated; not a prediction about lung or heart traits."
+    0/1: "One copy of Glu27 and one copy of Gln27. Studied in cell experiments on receptor regulation, not a trait prediction."
+    1/1: "Two copies of Gln27 (the 27Q form) and no copies of Glu27. Studied in cell experiments on receptor regulation, not a trait prediction."
+  citation: Green 1994, Biochemistry
+
+- id: hfe_compound
+  kind: composite
+  gene: HFE
+  name: HFE C282Y/H63D compound status
+  category: heart_blood
+  tier: supported
+  members:
+    - rs1800562
+    - rs1799945
+  genotypes:
+    GG+CC: No C282Y and no H63D.
+    AG+CC: C282Y heterozygote without H63D.
+    AA+CC: C282Y homozygote.
+    GG+CG: H63D heterozygote without C282Y.
+    GG+GG: H63D homozygote without C282Y.
+    AG+CG: C282Y/H63D compound heterozygote. The second most common haemochromatosis genotype; iron studies confirm or exclude it.
+    AG+GG: C282Y heterozygote plus H63D homozygote.
+    AA+CG: C282Y homozygote plus H63D heterozygote.
+    AA+GG: C282Y homozygote plus H63D homozygote.
+    unresolved: "HFE compound status could not be determined: {missing} {not_covered}."
+  noteworthy_genotypes: ["AG+CC", "AA+CC", "AG+CG", "AG+GG", "AA+CG", "AA+GG"]
+  for_you:
+    GG+CC: "From these HFE variants, about the same chance of iron overload as most people. Not a diagnosis."
+    AG+CC: "You carry one copy of C282Y. One copy almost never makes you ill. Mention it if you plan a family. Not a diagnosis."
+    AA+CC: "You have a much higher chance of iron stores reading high than people with no HFE variants, in a large screening study. {input_noun_cap} is not that blood test. Not a diagnosis."
+    GG+CG: "One copy of the milder HFE form. Average iron blood tests sat in the usual range in a large screening study. Not a diagnosis."
+    GG+GG: "Two copies of the milder HFE form. Weaker link than two copies of C282Y. Average iron blood tests sat in the usual range in a large screening study. Not a diagnosis."
+    AG+CG: "You have a higher chance of iron stores reading high than people with no HFE variants, in a large screening study — especially in men. {input_noun_cap} is not that blood test. Not a diagnosis."
+    AG+GG: "A mixed HFE call. Compound C282Y with extra H63D is uncommon. Iron status is a blood test, not {input_noun}. Not a diagnosis."
+    AA+CG: "Two copies of C282Y plus H63D. A much higher chance of iron stores reading high, in a large screening study. {input_noun_cap} is not that blood test. Not a diagnosis."
+    AA+GG: "Two copies of C282Y plus two of H63D. A much higher chance of iron stores reading high, in a large screening study. {input_noun_cap} is not that blood test. Not a diagnosis."
+  function: 'HFE variants alter iron handling; compound C282Y/H63D status is one genotype combination clinicians may interpret.'
+  headline: 'A compound genotype needs blood-test context.'
+  story: 'Adams 2005 reported elevated-ferritin proportions of 37% in men and 20% in women with C282Y/H63D, and a liver-disease OR of 1.65 (1.00–2.73) in men versus no HFE mutation. Non-homozygote genotypes were below the upper reference range except C282Y homozygotes.'
+  topics: [vitamin_d_iron]
+  limited:
+    labs:
+      - Serum ferritin
+      - Transferrin saturation
+    notes:
+      - text: 'In Adams 2005, ferritin was above the study threshold in 37% of male and 20% of female C282Y/H63D compound heterozygotes. Mean ferritin and transferrin saturation were below the upper reference range for every genotype except C282Y homozygotes. These are group proportions from one screening population; a blood test measures where one person sits, and interpretation is a conversation with a doctor.'
+        citation: Adams 2005, NEJM
+  citation: Feder 1996, Nat Genet; Adams 2005, NEJM

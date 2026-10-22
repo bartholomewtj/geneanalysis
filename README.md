@@ -1,0 +1,229 @@
+# gene-analyser
+
+[![tests](https://github.com/bartholomewtj/geneanalysis/actions/workflows/tests.yml/badge.svg)](https://github.com/bartholomewtj/geneanalysis/actions/workflows/tests.yml)
+
+A local pipeline that turns a consumer DNA export (23andMe, AncestryDNA,
+MyHeritage, and similar) into a report: pharmacogenomics, ClinVar-annotated
+variants, polygenic scores with ancestry-matched percentiles, and a curated
+variant panel. Everything runs on the machine that holds the export. Your
+genotypes are never uploaded.
+
+> **This is not a medical test.** Arrays measure a small fraction of the
+> genome. Imputed genotypes are statistical guesses, not observations. Do not
+> use any finding here to make a health decision without confirmation by an
+> accredited laboratory and interpretation by a clinician.
+
+Where the data cannot support an answer, the tool says so: some genes are
+refused rather than guessed, uncallable genes are listed as untested, polygenic
+scores below coverage floors are withheld rather than footnoted, and ancestry
+is gated on coverage rather than a confident-looking posterior.
+
+## How it fits together
+
+Open the HTML in a browser to pan, zoom, and step through views. GitHub will not run them in the README.
+
+[Runtime](docs/archify/runtime.html) — Windows host, Docker, `cli.run`, host PharmCAT, Beagle, just-prs.
+
+![Runtime](docs/archify/runtime.png)
+
+[Pipeline](docs/archify/pipeline.html) — ingest → score → annotate → panel → report, then PharmCAT. Scores below the floors are withheld; genes the array cannot see are refused.
+
+![Pipeline](docs/archify/pipeline.png)
+
+[Two genotype artifacts](docs/archify/genotypes.html) — raw export vs genotyped VCF vs imputed VCF, and which stage reads which.
+
+![Two genotype artifacts](docs/archify/genotypes.png)
+
+## Look at a demo first
+
+These files are in the repo, built from fake DNA:
+
+- **[docs/demo/report.md](docs/demo/report.md)** — the full report (renders on GitHub)
+- **[docs/demo/report.html](docs/demo/report.html)** — the same report as a page (download and open)
+- **[docs/demo/pgx-card.html](docs/demo/pgx-card.html)** — printable pharmacogenomic card
+- **[docs/demo/gp-card.html](docs/demo/gp-card.html)** — printable carrier / confirmatory card for a GP
+- **[docs/demo/display-preview.html](docs/demo/display-preview.html)** — filled landing-page preview (download and open)
+
+Each carries a synthetic banner. Half the demo report is empty on purpose:
+invented rsIDs cannot support scores or ancestry, and five seeded rows are not
+enough for PharmCAT to call a diplotype, so those sections withhold rather than
+invent results.
+
+## What you get
+
+Output lands in `results/<sample>/`:
+
+| File | What it is |
+|---|---|
+| `report.html` | Self-contained report. No network requests. |
+| `report.md` | Same content, for a terminal or a diff. |
+| `pgx-card.html` | Printable medicines card for a GP or pharmacist. |
+| `gp-card.html` | Printable carrier / confirmatory card, when there is something to hand over. |
+
+A section with nothing to say is omitted. HTML folds; markdown is the same
+order, flat.
+
+## Setup
+
+### Windows
+
+Docker Desktop is required (`pysam` has no Windows build). The scripts build
+the image on first use.
+
+```powershell
+.\scripts\install-hooks.ps1
+.\scripts\run.ps1 -Fetch jars
+.\scripts\run.ps1 -Fetch clinvar
+.\scripts\run.ps1 -Fetch maps
+.\scripts\run.ps1 -Fetch ancestry
+```
+
+`-Fetch panel` is only needed if you will impute (30–50 GB, slow).
+`-Fetch clingen` and `-Fetch gnomad-mt` are optional: missing files make the
+report say less, never something wrong.
+
+### Linux / macOS
+
+Python 3.13+, [uv](https://docs.astral.sh/uv/), a JRE (Beagle), and Docker
+(PharmCAT).
+
+```bash
+uv sync
+uv run scripts/fetch_reference_data.py --what jars
+uv run scripts/fetch_reference_data.py --what clinvar
+uv run scripts/fetch_reference_data.py --what maps
+uv run scripts/fetch_reference_data.py --what ancestry
+export GENE_ANALYSER_BEAGLE_JAR=data/jars/beagle.jar
+export GENE_ANALYSER_BREF3_JAR=data/jars/bref3.jar
+```
+
+Same optional fetches as above (`clingen`, `gnomad-mt`, `panel`). Reference
+data is cached under `data/`.
+
+## Run it
+
+Put your export in `data/raw/` (gitignored). The vendor and assembly are
+detected from the file.
+
+**Windows** — one command, including the pharmacogenomic card:
+
+```powershell
+.\scripts\analyse.ps1 -File data/raw/AncestryDNA.txt -Sample me `
+    -Trait "type 2 diabetes","coronary artery disease"
+```
+
+If PowerShell refuses to run scripts:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\analyse.ps1 `
+    -File data/raw/AncestryDNA.txt -Sample me -Trait "type 2 diabetes"
+```
+
+Try the synthetic file first: `-File examples/demo-sample.txt -Sample demo`.
+
+**Linux / macOS:**
+
+```bash
+uv run gene-analyser run genome.txt --sample me --trait "type 2 diabetes"
+uv run gene-analyser pharmaco --sample me
+uv run gene-analyser report --sample me
+```
+
+On Windows, `analyse.ps1` is the path that produces the PGx card. The
+container cannot run PharmCAT (no Docker socket inside Docker). `run.ps1 run`
+without `analyse.ps1` skips that step unless you pass `--skip-pharmaco` on
+purpose.
+
+Useful flags:
+
+- `-Covered` / `--covered` — score the best array-coverable model for every
+  PGS Catalog trait, ranked by how far it sits from the median
+- `-Pgs PGS000018` / `--pgs` — named score IDs
+- `-Impute` / `--impute` — hours, needs the 30–50 GB panel. Scores still come
+  from the raw chip; imputation is what lets ancestry-matched percentiles work,
+  and adds a weaker clinical tier. On Windows, `-Impute` needs `-Detach -Name …`
+- `--clinvar-limited` — also list 1-star ClinVar records in a collapsed block
+
+Stages are resumable on their own (`ingest`, `impute`, `score`, `annotate`,
+`pharmaco`, `panel`, `haplogroups`, `report`). `gene-analyser --help` lists them.
+
+## Your DNA stays on this machine
+
+The raw export is never committed or uploaded. Put it in `data/raw/`.
+`results/` is gitignored too — the VCFs, JSON, reports and `profile.json` are
+as identifying as the input. Genomic data cannot be rotated. It identifies you
+permanently, and partially identifies relatives who were never asked.
+
+A pre-commit hook refuses vendor DNA by content, not just by filename:
+
+```powershell
+.\scripts\install-hooks.ps1
+```
+
+The pipeline does use the network, but only to fetch reference data (ClinVar,
+PGS Catalog, assembly maps). Those hosts never receive your genotypes.
+
+**Hand over the PGx or GP card, not the full report.** Print it and give it in
+person. `report.html` includes information about relatives who did not consent;
+if a clinician needs to see it, keep the printout yourself. Do not send either
+file as an unencrypted email attachment, through a consumer chat app, or to a
+website that offers to “interpret” it. If you must send a file, encrypt it and
+give the password by a different route.
+
+`--relative` compares this sample with another already analysed on the same
+machine. Only do that with their agreement; the report then belongs to both of
+you.
+
+## Optional
+
+**Profile** — copy `examples/profile.example.json` to
+`results/<sample>/profile.json` and add age, sex at birth, and current
+medications. All three fields are optional. Medications that match a
+pharmacogenomic result are grouped as “current medications”. This file is
+health data and is gitignored.
+
+**Lookup** — ask what a finished run says at an rsID, without re-running
+stages:
+
+```bash
+uv run gene-analyser lookup rs429358 --sample me
+```
+
+**Local viewer:**
+
+```powershell
+.\scripts\run.ps1 serve --sample demo --port 8001
+# http://127.0.0.1:8001
+```
+
+Binds loopback. It serves the rendered page only — not VCFs, JSON, or
+`profile.json`. `--lan --token <secret>` shares once on a trusted network;
+the token is single-use.
+
+**Haplogroups** (ancestry labels only, no health meaning):
+
+```bash
+uv run scripts/fetch_reference_data.py --what haplogrep
+uv sync --extra yhaplo
+uv run gene-analyser haplogroups --sample me
+```
+
+## Tests
+
+```bash
+uv run pytest                 # Linux / macOS
+.\scripts\test.ps1            # Windows (runs in the container)
+```
+
+## What it uses
+
+| Stage | Component |
+|---|---|
+| Ingest | [snps](https://github.com/apriha/snps) |
+| Imputation | [Beagle 5.4](https://faculty.washington.edu/browning/beagle/) + 1000 Genomes |
+| Scores and ancestry | [just-prs](https://github.com/dna-seq/just-prs) |
+| Pharmacogenomics | [PharmCAT](https://github.com/PharmGKB/PharmCAT) |
+| Clinical variants | [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/) |
+
+Not implemented: lab-test integration, chat/coaching, supplement advice, or
+any hosted multi-user deployment. This is a local tool.

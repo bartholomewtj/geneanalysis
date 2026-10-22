@@ -1,0 +1,49 @@
+[project]
+name = "gene-analyser"
+version = "0.1.0"
+description = "Local genetic analytics pipeline: consumer DNA -> imputation -> polygenic scores, clinical variants, pharmacogenomics"
+requires-python = ">=3.13"
+dependencies = [
+    "jinja2>=3.1.6",
+    "just-prs>=0.7.7,<0.8",
+    # Imported directly by prs.py and the tests. It arrives anyway as a
+    # transitive of just-prs -> polars-bio, but a package we import is a
+    # dependency of ours regardless of who else installs it: if that chain ever
+    # drops or narrows it, prs.py fails with an ImportError inside ancestry
+    # inference, which degrades to a warning and would read as "ancestry
+    # unavailable" rather than as a missing dependency.
+    "polars>=1.43.2",
+    "pydantic-settings>=2.14.2",
+    "pysam>=0.24.0",
+    "snps>=2.12.1",
+    "typer>=0.27.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+yhaplo = ["yhaplo"]
+viewer = ["fastapi>=0.115", "uvicorn>=0.30"]
+
+[tool.uv.sources]
+yhaplo = { git = "https://github.com/23andMe/yhaplo", tag = "2.1.18" }
+
+[project.scripts]
+gene-analyser = "gene_analyser.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gene_analyser"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

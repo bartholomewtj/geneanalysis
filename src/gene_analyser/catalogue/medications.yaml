@@ -1,0 +1,243 @@
+- id: rs12979860
+  gene: IFNL3
+  name: IFNL3 / IL28B hepatitis C tag
+  category: medications
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 39248147
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of the IFNL3 T allele as catalogued (C/C at this site).
+    0/1: One copy of an IFNL3 variant that affected interferon-era hepatitis C response. Historical, not a current prescribing result.
+    1/1: Two copies of an IFNL3 variant that affected interferon-era hepatitis C response.
+  citation: Ge 2009, Nature; Suppiah 2009, Nat Genet
+
+- id: rs8099917
+  gene: IFNL3
+  name: IFNL3 rs8099917
+  category: medications
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 39252525
+    ref: T
+    alt: G
+  genotypes:
+    0/0: "Two copies of T, the allele associated with responding to interferon-based hepatitis C treatment. Historical, not a current prescribing result."
+    0/1: "One copy of G, the allele associated with no virological response to peginterferon-alfa plus ribavirin for hepatitis C genotype 1 (odds ratio 27.1 for carrying G, in Japanese patients), and one copy of T. Historical, not a current prescribing result."
+    1/1: "Two copies of G, the allele associated with no virological response to peginterferon-alfa plus ribavirin for hepatitis C genotype 1 (odds ratio 27.1 for carrying G, in Japanese patients). Historical, not a current prescribing result."
+  citation: Tanaka 2009, Nat Genet
+
+- id: rs9923231
+  gene: VKORC1
+  name: "VKORC1 -1639G>A"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 16
+    pos: 31096368
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of VKORC1 -1639A.
+    0/1: One copy of the main warfarin-sensitivity VKORC1 variant. For a prescriber, not a dose.
+    1/1: Two copies of the main warfarin-sensitivity VKORC1 variant. For a prescriber, not a dose.
+  citation: Rieder 2005, NEJM; CPIC warfarin
+
+- id: rs1799853
+  gene: CYP2C9
+  name: "CYP2C9*2"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 10
+    pos: 94942290
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of CYP2C9*2. Not a star-allele call."
+    0/1: "One copy of CYP2C9*2, as read at this one site. Studied in population research on warfarin sensitivity and CYP2C9 substrates. Not a star-allele call; for a prescriber, not a dose."
+    1/1: "Two copies of CYP2C9*2, as read at this one site. Not a star-allele call; for a prescriber, not a dose."
+  citation: Rettie 1994; CPIC warfarin
+
+- id: rs1057910
+  gene: CYP2C9
+  name: "CYP2C9*3"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 10
+    pos: 94981296
+    ref: A
+    alt: C
+  genotypes:
+    0/0: "No copies of CYP2C9*3. Not a star-allele call."
+    0/1: "One copy of CYP2C9*3, as read at this one site. Studied in population research on warfarin sensitivity and CYP2C9 substrates. Not a star-allele call; for a prescriber, not a dose."
+    1/1: "Two copies of CYP2C9*3, as read at this one site. Not a star-allele call; for a prescriber, not a dose."
+  citation: Sullivan-Klose 1996; CPIC warfarin
+
+- id: rs2108622
+  gene: CYP4F2
+  name: CYP4F2 V433M
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 19
+    pos: 15879621
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of CYP4F2 V433M. Not a star-allele call."
+    0/1: "One copy of V433M. Population studies associate this variant with how much warfarin people needed. For a prescriber, not a dose."
+    1/1: "Two copies of V433M. The same warfarin association, stronger in population studies. For a prescriber, not a dose."
+  citation: Caldwell 2008, Blood; CPIC warfarin
+
+- id: rs4149056
+  gene: SLCO1B1
+  name: "SLCO1B1 V174A (*5)"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 12
+    pos: 21178615
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "No copies of SLCO1B1*5."
+    0/1: "One copy of SLCO1B1*5. Associated with simvastatin myopathy risk. For a prescriber."
+    1/1: "Two copies of SLCO1B1*5. Higher simvastatin myopathy association. For a prescriber."
+  citation: Link 2008, NEJM; CPIC statins
+
+- id: rs3918290
+  gene: DPYD
+  name: "DPYD*2A"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 97450058
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of DPYD*2A. Not a star-allele call."
+    0/1: "One copy of DPYD*2A, as read at this one site. Studied in population research on fluoropyrimidine toxicity. Not a star-allele call; for a prescriber."
+    1/1: "Two copies of DPYD*2A, as read at this one site. Not a star-allele call; for a prescriber."
+  citation: Van Kuilenburg 2002; CPIC DPYD
+
+- id: rs67376798
+  gene: DPYD
+  name: DPYD D949V
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 97082391
+    ref: T
+    alt: A
+  genotypes:
+    0/0: No copies of DPYD D949V.
+    0/1: One copy of a decreased-function DPYD allele. Needs a real PGx test if fluoropyrimidines are planned.
+    1/1: Two copies of a decreased-function DPYD allele.
+  citation: CPIC DPYD guideline
+
+- id: rs1800462
+  gene: TPMT
+  name: "TPMT*2"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 6
+    pos: 18143724
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "No copies of TPMT*2."
+    0/1: "One copy of TPMT*2. A no-function allele. {input_noun_cap} does not see *3A/*3C, so a negative is not 'TPMT normal'."
+    1/1: "Two copies of TPMT*2. Incomplete without *3A/*3C. Not a full TPMT call."
+  citation: Krynetski 1995; CPIC TPMT
+
+- id: rs116855232
+  gene: NUDT15
+  name: NUDT15 R139C
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 13
+    pos: 48045719
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of NUDT15 R139C.
+    0/1: One copy of NUDT15 R139C. Associated with thiopurine intolerance, especially in Asian ancestry.
+    1/1: Two copies of NUDT15 R139C. Associated with thiopurine intolerance.
+  citation: Yang 2014, Nat Genet; CPIC TPMT/NUDT15
+
+- id: rs4148323
+  gene: UGT1A1
+  name: "UGT1A1*6"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: 2
+    pos: 233760498
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "No copies of UGT1A1*6."
+    0/1: "One copy of UGT1A1*6. A reduced-function allele more common in East Asia."
+    1/1: "Two copies of UGT1A1*6. Associated with Gilbert syndrome and irinotecan toxicity risk."
+  citation: Aono 1995; CPIC UGT1A1
+
+- id: rs887829
+  gene: UGT1A1
+  name: "UGT1A1*80 (TA-repeat tag)"
+  category: medications
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 233759924
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of the UGT1A1*80 tag."
+    0/1: "One copy of a tag for the UGT1A1*28 TA-repeat. A tag is not a full *28 call."
+    1/1: "Two copies of a tag for the UGT1A1*28 TA-repeat. A tag is not a full *28 call."
+  citation: Gammal 2016, Clin Pharmacol Ther
+
+- id: rs1050828
+  gene: G6PD
+  name: "G6PD A- (202G>A)"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: X
+    pos: 154536002
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of G6PD 202A.
+    0/1: One copy of G6PD 202A. On X this is read with sex; a female het is usually not deficient.
+    1/1: Two copies of G6PD 202A, or a male hemizygote. A- deficiency haplotype also needs 376A.
+    0: No copy of G6PD 202A on this X. Not a full G6PD gene test.
+    1: G6PD 202A present on this X. A- haplotype also needs 376A; not a full gene test.
+  citation: ClinVar; WHO G6PD classification
+
+- id: rs1050829
+  gene: G6PD
+  name: "G6PD A (376A>G)"
+  category: medications
+  tier: supported
+  grch38:
+    chrom: X
+    pos: 154535277
+    ref: T
+    alt: C
+  genotypes:
+    0/0: No copies of G6PD 376G.
+    0/1: One copy of G6PD 376G. The A haplotype; deficiency usually needs 202A as well.
+    1/1: Two copies of G6PD 376G, or a male hemizygote.
+    0: No copy of G6PD 376G on this X.
+    1: G6PD 376G present on this X. The A haplotype; A- usually needs 202A as well.
+  citation: ClinVar; WHO G6PD classification

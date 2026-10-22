@@ -1,0 +1,505 @@
+- id: rs1801133
+  gene: MTHFR
+  name: MTHFR C677T
+  named: true
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 11796321
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of MTHFR C677T.
+    0/1: One copy of C677T. Common. Expert consensus is that MTHFR genotype should not change folate advice.
+    1/1: Two copies of C677T. Common. Expert consensus is that MTHFR genotype should not change folate advice.
+  function: 'MTHFR helps process folate-related one-carbon reactions.'
+  headline: 'A popular test that professional guidance puts in perspective.'
+  story: 'The ACMG practice guideline described the common MTHFR polymorphisms and their association with homocysteine, but concluded that testing should not be ordered for thrombophilia or recurrent pregnancy loss. It also stated that the genotype should not change management; the professional position is more useful here than treating a common polymorphism as a diagnosis.'
+  topics: [methylation]
+  for_you:
+    0/0: "From this variant, about the same as most people. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    0/1: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    1/1: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+  citation: ACMG 2013 practice guideline; ClinVar VCV000003520
+
+- id: rs1801131
+  gene: MTHFR
+  name: MTHFR A1298C
+  named: true
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 11794419
+    ref: T
+    alt: G
+  genotypes:
+    0/0: No copies of MTHFR A1298C.
+    0/1: One copy of A1298C. Common. Does not change folate advice.
+    1/1: Two copies of A1298C. Common. Does not change folate advice.
+  function: 'MTHFR helps process folate-related one-carbon reactions.'
+  headline: 'A popular test that professional guidance puts in perspective.'
+  story: 'The ACMG practice guideline described the common MTHFR polymorphisms and their association with homocysteine, but concluded that testing should not be ordered for thrombophilia or recurrent pregnancy loss. It also stated that the genotype should not change management; the professional position is more useful here than treating a common polymorphism as a diagnosis.'
+  topics: [methylation]
+  for_you:
+    0/0: "From this variant, about the same as most people. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    0/1: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    1/1: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+  citation: ACMG 2013 practice guideline; ClinVar VCV000003521
+
+- id: rs4988235
+  gene: MCM6
+  name: Lactase persistence (European)
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 2
+    pos: 135851076
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of the European lactase-persistence allele. Associated with adult lactase non-persistence.
+    0/1: One copy of the European lactase-persistence allele. Usually enough for adult lactose digestion.
+    1/1: Two copies of the European lactase-persistence allele. The typical adult-lactase-persistent genotype in Europe.
+  function: 'MCM6 regulates an enhancer near the lactase gene, helping determine whether lactase expression persists beyond childhood.'
+  headline: 'A European lactase-persistence tag, not a universal answer.'
+  story: 'Enattah’s study compared this marker with biopsy-verified lactase phenotype in Finnish, German, Italian and South Korean samples. The marker matched the phenotype in all 236 people studied, compared with 229 of 236 for the nearby tag rs182549; that is concordance in those study populations, not a promise outside them.'
+  topics: []
+  noteworthy_genotypes:
+    - 0/0
+  for_you:
+    0/0: "You have a higher chance of digesting lactose poorly as an adult than people with this European persistence allele, in the study populations this tag was checked in. It is not a universal lactose-intolerance test. Not a diagnosis."
+    0/1: "You have a higher chance of digesting lactose as an adult than people with no copies of this European allele. One copy is usually enough in those studies."
+    1/1: "You have a higher chance of digesting lactose as an adult. This is the usual persistence genotype in Europe."
+  citation: Enattah 2002, Nat Genet
+
+- id: rs182549
+  gene: MCM6
+  name: Lactase persistence rs182549
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 2
+    pos: 135859184
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele Enattah 2002 read as adult lactase non-persistence (the G of G/A-22018). This tag matched the biopsy-verified lactase phenotype in 229 of 236 people (97%) across Finnish, German, Italian and South Korean samples, where rs4988235 matched all 236 - so rs4988235 is the better test."
+    0/1: "One copy of T, the lactase-persistence allele here (the A of G/A-22018), and one copy of C. This tag matched the biopsy-verified lactase phenotype in 229 of 236 people (97%) across Finnish, German, Italian and South Korean samples, where rs4988235 matched all 236 - so rs4988235 is the better test."
+    1/1: "Two copies of T, the lactase-persistence allele here (the A of G/A-22018). This tag matched the biopsy-verified lactase phenotype in 229 of 236 people (97%) across Finnish, German, Italian and South Korean samples, where rs4988235 matched all 236 - so rs4988235 is the better test."
+  citation: Enattah 2002, Nat Genet
+
+- id: rs145946881
+  gene: MCM6
+  name: Lactase persistence C-14010 (East African)
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 135851176
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "Two copies of C. No copies of G, which is the allele Tishkoff writes as C-14010 (that paper names alleles in gene orientation, which is the reverse of this file). This is not a lactose-intolerance result: in Tishkoff's own study many people with two ancestral copies were still lactase persistent."
+    0/1: "One copy of G, the East African lactase-persistence allele Tishkoff writes as C-14010, and one copy of C. Carriers had a mean rise in blood glucose of 2.04 mM after a lactose load, above the study's persistence threshold of 1.7 mM. Measured in 470 people from 43 ethnic groups in Tanzania, Kenya and Sudan."
+    1/1: "Two copies of G, the East African lactase-persistence allele Tishkoff writes as C-14010. Homozygotes had a mean rise in blood glucose of 2.45 mM after a lactose load, above the study's persistence threshold of 1.7 mM. It was the most strongly associated of 123 SNPs in the Kenyan Nilo-Saharan and Tanzanian Afro-Asiatic samples, with combined meta-analysis P 2.9e-7."
+  citation: Tishkoff 2007, Nat Genet
+
+- id: rs671
+  gene: ALDH2
+  name: ALDH2 E504K (alcohol flush)
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 12
+    pos: 111803962
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of ALDH2 E504K. The usual higher-activity allele at this site.
+    0/1: One copy of E504K. The alcohol-flush / acetaldehyde-accumulation genotype common in East Asia.
+    1/1: Two copies of E504K. Near-absent ALDH2 activity; alcohol is poorly tolerated.
+  function: 'ALDH2 breaks down acetaldehyde, a reactive product of alcohol metabolism. Yoshida’s molecular study identified a substitution that inactivated the enzyme, and found that roughly half of the East Asian livers studied carried only ALDH1 and lacked active ALDH2.'
+  headline: 'An alcohol-metabolism variant with a population-specific story.'
+  story: 'Brooks’s 2009 review summarised Japanese and Taiwanese case-control studies in which alcohol consumption was strongly associated with oesophageal squamous cell carcinoma among low-activity ALDH2 heterozygotes. After adjustment for alcohol consumption, reported odds ratios ranged from 3.7 to 18.1, and most studies reported odds ratios over 10 among heavy-drinking heterozygotes in East Asian populations.'
+  topics: [caffeine_alcohol]
+  noteworthy_genotypes: ["0/1", "1/1"]
+  for_you:
+    0/0: "From this variant, about the same chance of alcohol flush as most people outside East Asia. Not a diagnosis."
+    0/1: "You have a much higher chance of flushing from alcohol. Among heavy drinkers in East Asian studies, a much higher chance of oesophageal squamous cell carcinoma than people without this variant. Not a diagnosis."
+    1/1: "You have a much higher chance that alcohol is poorly tolerated. Two copies leave almost no ALDH2 activity. Not a diagnosis."
+  citation: Yoshida 1984, PNAS; Brooks 2009
+
+- id: rs1229984
+  gene: ADH1B
+  name: ADH1B R47H
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 4
+    pos: 99318162
+    ref: T
+    alt: C
+  genotypes:
+    0/0: Two copies of the faster-metabolising 47H allele, common in East Asia and associated with lower alcohol dependence in those populations.
+    0/1: One copy of the faster-metabolising 47H allele and one copy of the common 47R form.
+    1/1: No copies of the faster-metabolising 47H allele; two copies of the common 47R form.
+  function: 'ADH1B is an alcohol dehydrogenase that helps convert ethanol to acetaldehyde.'
+  headline: 'A common East Asian alcohol-metabolism allele, not a universal prediction.'
+  story: 'Thomasson’s study compared 49 alcoholic with 47 nonalcoholic Chinese men living in Taiwan. The ADH2*2 allele was significantly less frequent among alcoholics than nonalcoholics (P < .005), including among men homozygous for ALDH2*1 (P < .03); the result came from a Chinese population and does not establish an individual outcome.'
+  topics: [caffeine_alcohol]
+  for_you:
+    0/0: "In Chinese men in one study, a lower chance of alcohol dependence than men with no copies of this faster-metabolising allele. Not a personal prediction outside that group. Not a diagnosis."
+    0/1: "In Chinese men in one study, a lower chance of alcohol dependence than men with no copies of this faster-metabolising allele, though less so than two copies. Not a personal prediction outside that group. Not a diagnosis."
+    1/1: "From this variant, the common slower form. The study's lower dependence signal was for the faster East Asian allele, not this genotype. Not a diagnosis."
+  citation: Thomasson 1991, Am J Hum Genet
+
+- id: rs2066702
+  gene: ADH1B
+  name: ADH1B R370C
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 99307860
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of ADH1B R370C.
+    0/1: One copy of an ADH1B variant more common in African-ancestry groups, also associated with alcohol metabolism.
+    1/1: Two copies of ADH1B R370C.
+  citation: Osier 2002, Am J Hum Genet
+
+- id: rs762551
+  gene: CYP1A2
+  name: "CYP1A2*1F (caffeine)"
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 74749576
+    ref: C
+    alt: A
+  genotypes:
+    0/0: "No copies of CYP1A2*1F as catalogued."
+    0/1: One copy of a CYP1A2 intron variant used as a rough caffeine-metabolism tag. Not a PharmCAT call.
+    1/1: Two copies of a CYP1A2 intron variant used as a rough caffeine-metabolism tag. Not a PharmCAT call.
+  function: 'CYP1A2 is a liver enzyme that metabolises caffeine and other compounds.'
+  headline: 'A caffeine-metabolism difference that appeared only in smokers.'
+  story: 'Sachse’s study examined 185 healthy Caucasian non-smokers and 51 smokers in Berlin. The urinary ratio did not differ significantly between genotypes in non-smokers, while the 5-hour plasma ratio differed in smokers (P = 0.008), with means of 1.37 for A/A, 0.88 for C/A and 0.82 for C/C; this was a pharmacokinetic group comparison, not a clinical call.'
+  topics: [caffeine_alcohol]
+  for_you:
+    0/0: "If you smoke, you have a slightly higher chance that caffeine lingers compared with people who have two A copies, in one small Berlin study. In non-smokers that study found no difference. Not a caffeine rule."
+    0/1: "If you smoke, caffeine processing sat between the two homozygote groups in one small Berlin study. In non-smokers that study found no difference. Not a caffeine rule."
+    1/1: "If you smoke, you have a slightly higher chance that caffeine clears faster compared with people who have two C copies, in one small Berlin study. In non-smokers that study found no difference. Not a caffeine rule."
+  citation: Sachse 1999, Br J Clin Pharmacol
+
+- id: rs2282679
+  gene: GC
+  name: GC / vitamin D binding tag
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 71742666
+    ref: T
+    alt: G
+  genotypes:
+    0/0: No copies of G, the vitamin-D-binding-protein allele associated with lower 25-OH vitamin D.
+    0/1: "One copy of G, the vitamin-D-binding-protein allele associated with lower 25-OH vitamin D in Europeans."
+    1/1: "Two copies of G, associated with lower 25-OH vitamin D in Europeans — around 18% lower than in people carrying no copies. Sun exposure and diet matter more."
+  function: 'GC encodes the vitamin D binding protein, which transports vitamin D metabolites in blood.'
+  headline: 'A vitamin-D association measured in percentages, not a verdict.'
+  story: 'Ahn’s study reported a two-copy median 25-OH vitamin D difference of -18.3% for the associated G form in Europeans. The figure describes a population comparison for a vitamin-D binding-protein variant; it does not establish an individual cause or outcome.'
+  topics: [vitamin_d_iron]
+  limited:
+    labs:
+      - Serum 25-hydroxyvitamin D — the blood test these studies actually measured
+    notes:
+      - text: 'Ahn compared median 25-hydroxyvitamin D concentrations across GC genotypes in people of European ancestry: two copies of the associated form sat 18.3% lower than none. That is a group median in one study population. Vitamin D concentration also moves with sunlight, season, skin and body size, so a genotype does not say where any one person sits — a blood test does, and it is a conversation for a doctor.'
+        citation: Ahn 2010, Hum Mol Genet
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, a slightly higher vitamin D reading than people with two copies of the associated form, in European-ancestry studies. Sunlight and body size move the number more. Not a diagnosis."
+    0/1: "From this variant, a slightly lower vitamin D reading than people with no copies of the associated form, in European-ancestry studies. Sunlight and body size move the number more. Not a diagnosis."
+    1/1: "You have a higher chance of a lower vitamin D blood reading than people with no copies of this form, in European-ancestry studies — about 18% lower on average in one study. Sunlight and body size move the number more. Not a diagnosis."
+  citation: Ahn 2010, Hum Mol Genet
+
+- id: rs7041
+  gene: GC
+  name: GC D432E
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 71752617
+    ref: A
+    alt: C
+  genotypes:
+    0/0: No copies of GC D432E as catalogued.
+    0/1: One copy of a common GC coding variant associated with vitamin D levels.
+    1/1: Two copies of a common GC coding variant associated with vitamin D levels.
+  citation: Wang 2010, Lancet
+
+- id: rs4588
+  gene: GC
+  name: GC T436K
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 71752606
+    ref: G
+    alt: T
+  genotypes:
+    0/0: No copies of GC T436K.
+    0/1: One copy of a common GC coding variant associated with vitamin D levels.
+    1/1: Two copies of a common GC coding variant associated with vitamin D levels.
+  citation: Wang 2010, Lancet
+
+- id: rs10741657
+  gene: CYP2R1
+  name: CYP2R1 vitamin D tag
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 14893332
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, the allele associated with higher 25-OH vitamin D (about 3% higher per A allele in Europeans)."
+    0/1: "One copy of A, associated with higher 25-OH vitamin D (about 3% higher per A allele in Europeans), and one copy of G."
+    1/1: "Two copies of G, the lower-vitamin-D form at this site. Sun exposure, diet and body weight affect vitamin D far more than this variant does."
+  function: 'CYP2R1 encodes a liver enzyme involved in vitamin D activation.'
+  headline: 'A small vitamin-D association on a log scale.'
+  story: 'Wang’s European-ancestry locus study identified the CYP2R1 region, and Jiang’s follow-up reported an effect of +0.031 on the natural-log scale per A allele in 79,366 Europeans. The scale is the paper’s statistical effect measure, not a concentration in nmol/L.'
+  topics: [vitamin_d_iron]
+  limited:
+    labs:
+      - Serum 25-hydroxyvitamin D — the blood test these studies actually measured
+    notes:
+      - text: 'Jiang''s meta-analysis of 79,366 people of European ancestry measured circulating 25-hydroxyvitamin D and reported a per-allele difference at the CYP2R1 locus on a natural-log scale, not as a concentration. It describes a small average shift across a very large group; where one person actually sits is a measurement, and what to do about a low one is a conversation with a doctor.'
+        citation: Jiang 2018, Nat Commun
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, a slightly higher vitamin D reading than people with two G copies, in a large European-ancestry study. Sunlight, diet and weight move the number more. Not a diagnosis."
+    0/1: "From this variant, a vitamin D reading between the two homozygote groups, in a large European-ancestry study. Sunlight, diet and weight move the number more. Not a diagnosis."
+    1/1: "From this variant, a slightly lower vitamin D reading than people with two A copies, in a large European-ancestry study. Sunlight, diet and weight move the number more. Not a diagnosis."
+  citation: Wang 2010, Lancet; Jiang 2018, Nat Commun
+
+- id: rs12785878
+  gene: DHCR7
+  name: DHCR7 vitamin D tag
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 71456403
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, the allele associated with lower 25-OH vitamin D. In the 1958 British Birth Cohort mean 25-OH D was 55.7 nmol/L with two copies of G against 59.6 nmol/L with none, about 4 nmol/L lower. Sun exposure, diet and body weight matter far more than this variant does."
+    0/1: "One copy of G, the allele associated with lower 25-OH vitamin D, and one copy of T. In the 1958 British Birth Cohort mean 25-OH D was 56.3 nmol/L for this genotype against 59.6 nmol/L with no copies of G. Sun exposure, diet and body weight matter far more than this variant does."
+    1/1: "Two copies of T, the more common form in Europeans and the higher-vitamin-D one at this site. In the 1958 British Birth Cohort mean 25-OH D was 59.6 nmol/L for this genotype against 55.7 nmol/L with two copies of G. Sun exposure, diet and body weight matter far more than this variant does."
+  citation: Wang 2010, Lancet
+
+- id: rs855791
+  gene: TMPRSS6
+  name: TMPRSS6 V736A (iron)
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 22
+    pos: 37066896
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of Val736 (the A allele), the form associated with lower iron status and haemoglobin in GWAS, and no copies of Ala736."
+    0/1: "One copy of Val736 (A), the allele associated with lower iron status and haemoglobin, and one copy of Ala736 (G)."
+    1/1: "Two copies of Ala736 (the G allele) and no copies of Val736, the lower-iron allele at this site."
+  citation: Benyamin 2009, Nat Genet
+
+- id: rs1801198
+  gene: TCN2
+  name: TCN2 R259P (B12)
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 22
+    pos: 30615623
+    ref: G
+    alt: C
+  genotypes:
+    0/0: No copies of TCN2 R259P as catalogued.
+    0/1: One copy of a transcobalamin variant studied in vitamin B12 transport.
+    1/1: Two copies of a transcobalamin variant studied in vitamin B12 transport.
+  citation: Miller 2002, Blood
+
+- id: rs4654748
+  gene: NBPF3
+  name: Vitamin B6 GWAS tag
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 21459575
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with lower vitamin B6 (1.45 ng/mL lower plasma pyridoxal-5-phosphate per C allele, in Italian and US cohorts of European ancestry). Not a diet prescription."
+    0/1: "One copy of C, the allele associated with lower vitamin B6 (1.45 ng/mL lower plasma pyridoxal-5-phosphate per C allele, in Italian and US cohorts of European ancestry), and one copy of T. Not a diet prescription."
+    1/1: "Two copies of T. This is the higher-vitamin-B6 form at this site; the lowering allele here is C. Not a diet prescription."
+  citation: Tanaka 2009, Am J Hum Genet
+
+- id: rs1805087
+  gene: MTR
+  name: MTR D919G
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 236885200
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of MTR D919G.
+    0/1: One copy of a methionine-synthase variant studied in one-carbon metabolism.
+    1/1: Two copies of a methionine-synthase variant studied in one-carbon metabolism.
+  citation: Leclerc 1996, Hum Mol Genet
+
+- id: rs1801394
+  gene: MTRR
+  name: MTRR I22M
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 7870860
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of MTRR I22M.
+    0/1: One copy of a methionine-synthase-reductase variant. Does not change folate advice.
+    1/1: Two copies of a methionine-synthase-reductase variant. Does not change folate advice.
+  citation: Wilson 1999, Mol Genet Metab
+
+- id: mthfr_compound
+  kind: composite
+  gene: MTHFR
+  name: MTHFR C677T/A1298C compound status
+  category: nutrition
+  tier: supported
+  members:
+    - rs1801133
+    - rs1801131
+  genotypes:
+    GG+TT: Neither common MTHFR variant.
+    AG+TT: C677T heterozygote only.
+    AA+TT: C677T homozygote. Expert consensus is that this should not change folate advice.
+    GG+GT: A1298C heterozygote only.
+    GG+GG: A1298C homozygote. Does not change folate advice.
+    AG+GT: Compound heterozygote. Still does not change folate advice.
+    AG+GG: C677T het plus A1298C hom. Does not change folate advice.
+    AA+GT: C677T hom plus A1298C het. Does not change folate advice.
+    AA+GG: Both variants homozygous. Does not change folate advice.
+    unresolved: "MTHFR compound status could not be determined: {missing} {not_covered}."
+  function: 'MTHFR helps process folate-related one-carbon reactions.'
+  headline: 'A compound result does not change the professional position.'
+  story: 'The ACMG practice guideline considered the common MTHFR polymorphisms in the context of homocysteine and thrombophilia testing. It concluded that MTHFR testing should not be ordered for thrombophilia or recurrent pregnancy loss, and that genotype should not change management; a compound result does not turn that guidance into a diagnosis.'
+  topics: [methylation]
+  noteworthy_genotypes:
+    - AA+GG
+  for_you:
+    GG+TT: "From these two MTHFR variants, about the same as most people. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AG+TT: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AA+TT: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    GG+GT: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    GG+GG: "A common call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AG+GT: "A common compound call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AG+GG: "A common compound call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AA+GT: "A common compound call. Expert guidance is that MTHFR genotype does not change folate advice. Not a diagnosis."
+    AA+GG: "Both common variants are homozygous. Expert guidance is still that MTHFR genotype does not change folate advice. Not a diagnosis."
+  citation: ACMG 2013 practice guideline
+
+- id: rs174537
+  gene: FADS1
+  name: FADS cluster arachidonic acid tag
+  category: nutrition
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 61785208
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G. In Tanaka's InCHIANTI sample, mean plasma arachidonic acid was 8.72% of total fatty acids (SD 1.86, n=569). This SNP explained 18.6% of the additive variance of plasma arachidonic acid (p 5.95e-46) in 1,075 people from Chianti, Italy. G is the common allele here. A fatty-acid composition finding, not a disease diagnosis. The associated block also covers FADS2; Tanaka's lead SNP is this FADS1 tag."
+    0/1: "One copy of T and one copy of G. InCHIANTI heterozygotes had mean plasma arachidonic acid 7.39% of total fatty acids (SD 1.51, n=414) against 8.72% in G/G. The T allele was associated with lower longer-chain PUFA (arachidonic acid, EPA) and higher linoleic acid. Replicated in the same direction in 1,076 US European-ancestry GOLDN participants (erythrocyte membranes). Not a diagnosis."
+    1/1: "Two copies of T. InCHIANTI T/T had mean plasma arachidonic acid 6.35% of total fatty acids (SD 1.36, n=92) against 8.72% in G/G, and 8 mg/dL lower total cholesterol and 9 mg/dL lower LDL-C than G/G. T/T was 92 of 1,075 people in that sample. GOLDN erythrocyte arachidonic acid was 12.43% in T/T against 14.06% in G/G. A composition finding, not a diagnosis."
+  function: 'FADS1 encodes delta-5 desaturase, a step in converting essential fatty acids into longer-chain polyunsaturated fatty acids. FADS2 encodes the preceding delta-6 desaturase; the two genes sit in one haplotype block.'
+  headline: 'A strong fatty-acid composition tag, not an omega-3 prescription.'
+  story: 'Tanaka’s genome-wide scan in 1,075 people from Chianti, Italy, found rs174537 explained 18.6% of the additive variance of plasma arachidonic acid (p 5.95e-46). Mean arachidonic acid fell from 8.72% of total fatty acids in G/G to 6.35% in T/T; linoleic acid moved the other way. The same T-lowers-longer-chain pattern replicated in 1,076 US European-ancestry GOLDN participants. Previously reported FADS2 SNPs in this block were in r2 of 0.8 or more with this tag in HapMap CEU.'
+  topics: [heart_lipids]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, a higher share of arachidonic acid in blood fats than people with two T copies, in Italian and US European-ancestry studies. Not a diet rule. Not a diagnosis."
+    0/1: "From this variant, a slightly lower share of arachidonic acid in blood fats than people with two G copies, in Italian and US European-ancestry studies. Not a diet rule. Not a diagnosis."
+    1/1: "From this variant, a lower share of arachidonic acid in blood fats than people with two G copies, in Italian and US European-ancestry studies. Not a diet rule. Not a diagnosis."
+  citation: Tanaka 2009, PLoS Genet
+
+- id: rs12325817
+  gene: PEMT
+  name: PEMT promoter -744 G/C
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 17
+    pos: 17583205
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "Two copies of C on the forward strand (G/G on the PEMT coding strand, the -744 G allele). In da Costa's 2006 low-choline feeding study, 7 of the 8 women with this genotype did not develop liver or muscle dysfunction. It was 26% of that study group and 26% of European Americans in da Costa 2014. Not a diagnosis."
+    0/1: "One copy of G on the forward strand (the -744 C allele on the PEMT coding strand) and one copy of C. da Costa 2006 pooled heterozygotes with homozygotes: 18 of 23 women carrying the C allele (78%) developed liver or muscle dysfunction on a low-choline diet for up to 42 days, against 1 of 8 women without it (odds ratio 25, 95% CI 2-256, p 0.002). Among postmenopausal women 11 of 12 carriers were affected; among premenopausal women 4 of 8 heterozygotes were. No association in 26 men (p 0.49). Replicated in 53 women in da Costa 2014 (adjusted p 0.0074). Half of European Americans carry one copy. A feeding-study finding, not a diagnosis."
+    1/1: "Two copies of G on the forward strand (C/C on the PEMT coding strand). All three women with this genotype in da Costa 2006 developed liver or muscle dysfunction on a low-choline diet; the paper's odds ratio of 25 (95% CI 2-256) pools them with heterozygotes, so there is no separate two-copy figure. da Costa 2014 found this genotype in 24% of European Americans, 12% of Mexican Americans, 1% of Asian Americans and 0% of people of African descent. Men showed no association in either study. Not a diagnosis."
+  function: 'PEMT makes phosphatidylcholine, and so new choline, in the liver. Estrogen switches the gene on, which is one reason premenopausal women tolerate a low-choline diet better than men or postmenopausal women.'
+  headline: 'A choline-requirement variant that matters in women, from small feeding studies.'
+  story: 'da Costa fed 57 healthy adults a diet almost free of choline for up to 42 days and watched for fatty liver or muscle damage that reversed when choline was returned. In the 31 women, 18 of 23 who carried the -744 C allele developed such organ dysfunction against 1 of 8 who did not (odds ratio 25, 95% CI 2-256, p 0.002); the 26 men showed no association. da Costa 2014 repeated the analysis in 53 women with a 200-SNP panel and this SNP stayed the strongest PEMT signal (raw p 0.0003, adjusted p 0.0074), in linkage with rs4646343 and rs3760188 (r2 0.83-0.95). Resseguie 2011 confirmed the association in 64 women (p 9e-6) and showed the risk haplotype loses the normal estrogen-driven increase in PEMT expression in human liver cells. Small single-centre feeding studies, all from one laboratory; a population association, not a diagnosis.'
+  topics: [methylation]
+  noteworthy_genotypes:
+    - 0/1
+    - 1/1
+  for_you:
+    0/0: "If you are a woman on a very low-choline diet, a lower chance of liver or muscle strain than women who carry the other form, in small feeding studies. No association in men. Not a diagnosis."
+    0/1: "If you are a woman on a very low-choline diet, a much higher chance of liver or muscle strain than women without this allele, in small feeding studies. No association in men. Not a diagnosis."
+    1/1: "If you are a woman on a very low-choline diet, a much higher chance of liver or muscle strain than women without this allele, in small feeding studies. No association in men. Not a diagnosis."
+  citation: da Costa 2006, FASEB J
+
+- id: rs7946
+  gene: PEMT
+  name: PEMT V175M
+  category: nutrition
+  tier: preliminary
+  grch38:
+    chrom: 17
+    pos: 17506246
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C on the forward strand (G/G on the PEMT coding strand; valine at position 175, the ancestral form conserved in rat, mouse and cow). Song 2005 found this genotype in 18.6% of 59 controls with normal liver fat and 7.1% of 28 people with non-alcoholic fatty liver disease. Only 10% of European Americans in da Costa 2014. Not a diagnosis."
+    0/1: "One copy of T on the forward strand (the A allele on the PEMT coding strand; methionine at position 175) and one copy of C. Song 2005 found this genotype in 40.7% of 59 controls and 25% of 28 people with non-alcoholic fatty liver disease; the paper's comparison singled out the two-copy group, not heterozygotes. Not associated with organ dysfunction on a low-choline diet in da Costa 2006 (54 people, p 0.86). Not a diagnosis."
+    1/1: "Two copies of T on the forward strand (A/A on the PEMT coding strand; methionine/methionine at position 175). The variant enzyme had significantly lower activity in transfected cells. Song 2005 found Met/Met in 67.9% of 28 people with biopsy-confirmed non-alcoholic fatty liver disease against 40.7% of 59 controls (p 0.02, two-tailed Fisher exact test). It is the commonest genotype in European Americans (60%) and was not associated with organ dysfunction on a low-choline diet in da Costa 2006 (54 people, p 0.86). A small case-control finding, not a diagnosis."
+  function: 'PEMT makes phosphatidylcholine, and so new choline, in the liver. The liver needs phosphatidylcholine to package and export fat.'
+  headline: 'A common lower-activity variant with one small fatty-liver association and one null result.'
+  story: 'Song 2005 expressed the valine-175 and methionine-175 forms of PEMT in rat liver cells and found the methionine form had significantly lower activity. In 28 people with biopsy-confirmed non-alcoholic fatty liver disease, 67.9% were Met/Met against 40.7% of 59 controls with normal liver fat (p 0.02); the NAFLD group was older and heavier, and the authors say the study is small. The same laboratory then found no association between this SNP and liver or muscle dysfunction on a low-choline diet in 54 people (da Costa 2006, p 0.86). da Costa 2014 reported the A allele in more than 80% of European and Mexican Americans (60% and 30% homozygous) but only 51% of Asian Americans and 30% of people of African descent. A common variant with mixed evidence; not a diagnosis.'
+  topics: [methylation]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, a lower chance of fatty liver than people with two copies of the methionine form, in one small case-control study. A later feeding study found no link. Mixed evidence. Not a diagnosis."
+    0/1: "The small fatty-liver study singled out two copies of the methionine form, not one. A later feeding study found no link. Mixed evidence. Not a diagnosis."
+    1/1: "You have a higher chance of fatty liver than people with two copies of the valine form, in one small case-control study. A later feeding study found no link. Mixed evidence. Not a diagnosis."
+  citation: Song 2005, FASEB J

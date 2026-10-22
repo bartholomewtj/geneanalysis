@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic analysis — display-preview</title>
+<style>
+  :root {
+    --bg: #0e1821; --fg: #f0f7fc; --muted: #8ba2b8; --line: #374048;
+    --panel: #162533; --accent: #2dd4bf; --accent-soft: #143a3d;
+    --high: #4ade80; --moderate: #818cf8; --low: #fb7185; --unreliable: #8ba2b8;
+    --navy: #818cf8; --ok: #4ade80; --warn: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+  h2 {
+    font-size: 1.2rem; margin: 2.5rem 0 .75rem;
+    padding-bottom: .4rem; border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--muted); font-weight: 600; }
+  h4 { font-size: .95rem; margin: 1.25rem 0 .4rem; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+  .disclaimer {
+    background: var(--panel); border-left: 4px solid var(--accent);
+    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0;
+    font-size: .9rem;
+  }
+  .disclaimer strong { display: block; margin-bottom: .3rem; }
+  .briefing {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 1.5rem 0;
+  }
+  .briefing strong { display: block; margin-bottom: .4rem; font-size: 1rem; }
+  .briefing p { margin: .35rem 0; }
+  .explainer {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem;
+    font-size: .9rem;
+  }
+  .explainer p { margin: .4rem 0; }
+  .explainer p:first-child { margin-top: 0; }
+  .explainer p:last-child { margin-bottom: 0; }
+  tr.score-meaning-row td { border-bottom: 2px solid var(--line); padding-top: 0; }
+  .synthetic {
+    background: #fff4e5; color: #6b3f00; border: 2px solid #d98324;
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 0 0 1.5rem;
+    font-size: .9rem;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1rem; }
+  @media (prefers-color-scheme: dark) {
+    .synthetic { background: #2e2113; color: #f2c98a; border-color: #b3701f; }
+  }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 34rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  th[data-sortable] { cursor: pointer; user-select: none; }
+  th[data-sortable]:hover { color: var(--fg); }
+  th[data-sortable]::after { content: " ⇅"; opacity: 0.4; font-size: .75em; }
+  th[data-sortable].sort-asc::after { content: " ▲"; opacity: 1; }
+  th[data-sortable].sort-desc::after { content: " ▼"; opacity: 1; }
+  .badge {
+    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    border: 1px solid currentColor;
+  }
+  .badge.high { color: var(--high); } .badge.moderate { color: var(--moderate); }
+  .badge.low { color: var(--low); } .badge.unreliable { color: var(--unreliable); }
+  .badge.guideline { color: var(--muted); }
+  .bar { position: relative; height: 6px; background: var(--line); border-radius: 3px; min-width: 5rem; }
+  .bar > span { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--accent); }
+  .bar.unmatched { background: transparent; border: 1px dashed var(--line); }
+  .bar.unmatched > span { background: var(--unreliable); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; padding: .75rem 0; }
+  .snp-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .9rem 1.1rem; margin: .9rem 0; }
+  .snp-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .snp-head h4 { margin: 0; font-size: 1rem; }
+  .snp-card p { margin: .45rem 0; }
+  .snp-limited { border: 1px dashed var(--line); border-radius: 6px; padding: .6rem .8rem; margin: .7rem 0 .2rem; }
+  .snp-limited p { font-size: .9rem; }
+  .snp-limited-head { margin-top: 0; }
+  .snp-headline { font-weight: 600; }
+  .snp-citation, .snp-guard { font-size: .85rem; }
+  .topic-strip { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1.25rem; }
+  .topic-chip { border: 1px solid var(--line); border-radius: 999px; padding: .25rem .7rem; font-size: .85rem; text-decoration: none; color: inherit; }
+  .topic-pack { margin: 1.25rem 0; }
+  .note { font-size: .85rem; color: var(--muted); margin: .4rem 0 1rem; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .85em; }
+  .lane {
+    border: 2px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.1rem 1.25rem; margin: 1.5rem 0;
+    background: var(--panel);
+  }
+  .lane > h2 { margin-top: 0; }
+  .lane-act {
+    background: var(--accent-soft); border-color: var(--accent);
+  }
+  .lane-act > h2 { color: var(--accent); border-bottom-color: var(--accent); }
+  .lane-data { opacity: 0.95; }
+  .lane-data > h2 { color: var(--muted); }
+  .rec { border-left: 3px solid var(--line); padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
+  .rec-established { border-left-color: var(--high); }
+  .rec-supported { border-left-color: var(--moderate); }
+  .rec-preliminary { border-left-color: var(--low); }
+  .rec-insufficient { border-left-color: var(--unreliable); }
+  .rec-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .rec-headline { font-size: 1.08rem; }
+  .rec-kicker { font-size: .85rem; color: var(--muted); }
+  .rec-why, .rec-do, .rec-life { margin: .4rem 0; }
+  .rec-life { font-size: 1.02rem; }
+  .rest-of-report { margin: 2rem 0; }
+  .rest-of-report > summary {
+    cursor: pointer; font-weight: 600; color: var(--accent);
+    font-size: 1rem; padding: .5rem 0;
+  }
+  .rec-limits { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; color: var(--muted); }
+  .rec-limits li { margin: .2rem 0; }
+  .guideline-box { border: 1px dashed var(--line); background: var(--panel);
+                   padding: .6rem 1rem; margin: 1rem 0; }
+  .rec-guideline { border-left-style: dashed; border-left-color: var(--muted); }
+  .toolbar {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg); padding: .75rem 0 1rem; margin: 0 0 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar-top {
+    display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center;
+    margin: 0 0 .65rem;
+  }
+  #table-filter {
+    flex: 1 1 16rem; max-width: 28rem; padding: .5rem .75rem;
+    border: 1px solid var(--line); border-radius: 6px; font-size: .9rem;
+    background: var(--panel); color: var(--fg);
+  }
+  #filter-clear {
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 6px; padding: .4rem .75rem; font-size: .85rem; cursor: pointer;
+    font-family: inherit;
+  }
+  #filter-clear:hover { border-color: var(--accent); }
+  #filter-summary { font-size: .85rem; color: var(--muted); }
+  .filter-panel { margin: 0; }
+  .filter-panel > summary {
+    cursor: pointer; font-size: .85rem; color: var(--muted); font-weight: 600;
+    list-style: none;
+  }
+  .filter-panel > summary::-webkit-details-marker { display: none; }
+  .filter-panel > summary::before { content: "▸ "; }
+  .filter-panel[open] > summary::before { content: "▾ "; }
+  .facets { margin-top: .65rem; display: flex; flex-direction: column; gap: .55rem; }
+  .facet {
+    margin: 0; padding: .5rem .7rem; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--panel); min-width: 0;
+  }
+  .facet[hidden], .filter-chip[hidden] { display: none !important; }
+  .facet legend {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); padding: 0 .25rem;
+  }
+  .facet-include {
+    border: 2px solid var(--accent); background: var(--bg);
+  }
+  .facet-include legend { color: var(--accent); font-weight: 700; }
+  .facet-options { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 6px; padding: .25rem .55rem; font-size: .85rem; cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-chip:hover { border-color: var(--accent); }
+  .filter-chip:has(input:checked) { border-color: var(--fg); }
+  .filter-chip input { margin: 0; accent-color: var(--accent); }
+  .filter-chip .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .rec-more { margin: .5rem 0 0; font-size: .9rem; }
+  .rec-more > summary { cursor: pointer; color: var(--muted); }
+  .rec-more[open] > summary { margin-bottom: .4rem; }
+  .section-empty { display: none; }
+  .view-nav {
+    display: flex; flex-wrap: wrap; gap: .4rem;
+    margin: 1.25rem 0 0;
+  }
+  .view-btn {
+    border: 2px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 10px; padding: .4rem .85rem; font-size: .9rem; cursor: pointer;
+    font-family: inherit; font-weight: 600;
+  }
+  .view-btn:hover { border-color: var(--accent); }
+  .view-btn[aria-pressed="true"] {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .view-panel[hidden] { display: none !important; }
+  .rec-source { margin: .2rem 0 .4rem; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .75rem; margin: 1rem 0;
+  }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .75rem .9rem; }
+  .stat .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 1.35rem; font-weight: 600; margin-top: .15rem; }
+  .curiosity {
+    margin-top: 1.25rem; padding: .75rem 1rem; border: 1px dashed var(--line);
+    border-radius: 6px; background: var(--panel);
+  }
+  .curiosity h3 { margin-top: 0; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main data-limited="false">
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  This report was generated from <code>constructed preview (not a pipeline run)</code>.
+  It is not anybody's DNA, and no finding below is a result about a real
+  person. It exists so the pipeline can be demonstrated without a real genome.
+</div>
+<h1>Genetic analysis</h1>
+<p class="sub">
+  Sample <code>display-preview</code> ·
+  23andMe ·
+  generated 21 August 2026
+</p><p class="sub">
+  Profile: age 55, female at birth, 2 medications listed</p>
+<div class="disclaimer">
+  <strong>This is not a medical test.</strong>
+  This report is generated from consumer genotyping data for personal interest.
+  It is not a clinical diagnostic, has not been validated against a clinical
+  reference standard, and must not be used to make medical decisions. Genotyping arrays measure a small fraction of the genome,
+  and filled-in genotypes from neighbouring DNA are guesses rather than readings.
+  Any finding that would change a health decision needs confirmation by an
+  accredited clinical laboratory, and interpretation by a clinician or genetic counsellor.
+</div>
+<div class="briefing" id="briefing">
+  <strong>In brief</strong>  <p>2 of 11 medicine genes could be read. Of those, CYP2C19 (Intermediate Metabolizer) is not the typical metaboliser result. Show a prescriber before any of the affected drugs come up. The other 8 could not be read from this input and count as untested.</p>  <p>1 finding would need a real laboratory test before anyone should act on them.</p>  <p>2 carrier findings worth mentioning if you plan a family.</p>  <p class="note">Nothing here is a diagnosis or a reason to start, stop, or change a medicine on your own.</p>
+</div>
+<section id="section-acting" class="lane lane-act" data-section="acting">
+<h2>Look into this</h2>
+<p class="note">
+  Things to mention — a conversation or a confirmatory test. Not a dose, a
+  supplement, or a scan booked from this report. Quieter results are under
+  The rest of the data.
+</p><h3>Touching a medication you take now</h3>
+<p class="note">
+  1 finding about a drug on
+  your medication list. These come first because they are the only things in this report
+  that could plausibly change a prescription this week. Print the one-page
+  medicines card (<code>pgx-card.html</code>) from this sample's results folder and take
+  that to the prescriber — not this whole report. Do not change a dose on your own.
+</p><div class="rec rec-card rec-established" data-kind="current medications" data-grade="established" data-rec-category="current medications">
+  <div class="rec-head">
+    <strong class="rec-headline">Clopidogrel and escitalopram — processed somewhat more slowly than average</strong>    <span class="badge high" title="A practice guideline covers this.">guideline</span>  </div>  <p class="rec-life">Clopidogrel and escitalopram are processed somewhat more slowly than average (intermediate metabolizer). You take clopidogrel and escitalopram, so show this to the prescriber who wrote it. Nothing about food, exercise, supplements, or how you feel today. You do not start, stop, or change a medicine on your own.</p>
+  <p class="rec-do"><strong>What to do:</strong> Mention this to your prescriber or pharmacist if any of the affected drugs come up, and ask whether confirmatory pharmacogenomic testing is warranted first.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Clopidogrel, escitalopram: you take this — CYP2C19 is Intermediate Metabolizer</p>    <p class="rec-why"><strong>Why:</strong> CYP2C19 was called as *1/*2, corresponding to Intermediate Metabolizer. CPIC Level A pair(s) for this call: clopidogrel. Your medication list includes clopidogrel and escitalopram, which PharmCAT reports for this gene.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>CPIC guidance is written for a prescriber choosing a specific drug for a specific person. It is not a reason to change an existing medication on your own.</li>      <li>This is a drug you are currently taking. It is still not a reason to change or stop anything on your own — take it to your prescriber or pharmacist.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">CPIC (Clinical Pharmacogenetics Implementation Consortium) guideline, applied by PharmCAT. cpicpgx.org</p>
+    <p class="note">Record: <code>CYP2C19 *1/*2</code></p>    <p class="note">On: CPIC Level A (CPIC gene-drug pair table, Level A only, transcribed 2026-08-14)</p>  </details>
+</div>
+<h3>To discuss with a prescriber or clinician</h3><p class="note">
+  Print the one-page GP card (<code>gp-card.html</code>) from this sample's
+  results folder and take that to a GP — not this whole report.
+</p><div class="rec rec-card rec-supported" data-kind="confirmatory testing" data-grade="supported" data-rec-category="confirmatory testing">
+  <div class="rec-head">
+    <strong class="rec-headline">Hereditary breast and ovarian cancer syndrome — confirm in a real lab first</strong>    <span class="badge moderate" title="Expert database consensus, not a practice guideline.">curated</span>  </div>  <p class="rec-life">The array flagged a variant in BRCA1 that a clinician would follow up if a real lab confirmed it. An array is not that lab. Until it is confirmed, this is a question to take to a GP or genetics service — not a diagnosis. Do not book scans or change anything yourself.</p>
+  <p class="rec-do"><strong>What to do:</strong> Take this to your GP or a clinical genetics service and ask for confirmatory testing in an accredited diagnostic laboratory. Do not change anything on the basis of this result alone.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Confirm a BRCA1 variant before acting on it</p>    <p class="rec-why"><strong>Why:</strong> This chip called rs80357906 as one copy. ClinVar classifies it as Pathogenic (BRCA1 (heterozygous, ClinVar rs80357906)), with 3 review stars.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>Carrying a variant classified as pathogenic is not the same as having, or going on to develop, the condition. Penetrance varies widely and is often much lower than the classification suggests.</li>      <li>This is a heterozygous call. For a recessive condition that means carrier status, which is usually relevant to relatives and reproductive planning rather than to personal health. Inheritance mode is not recorded here — a clinician can establish it for this specific condition.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">ClinVar, NCBI. Review status is ClinVar&#39;s own star rating for how well the classification is supported. ncbi.nlm.nih.gov/clinvar</p>
+    <p class="note">Record: <code>ClinVar rs80357906</code></p>    <p class="note">On: measured pathogenic call</p>  </details>
+</div>
+<div class="rec rec-card rec-supported" data-kind="family and reproductive" data-grade="supported" data-rec-category="family and reproductive">
+  <div class="rec-head">
+    <strong class="rec-headline">Carrier: haemochromatosis (iron overload)</strong>    <span class="badge moderate" title="Expert database consensus, not a practice guideline.">curated</span>  </div>  <p class="rec-life">You carry one copy of C282Y. About the same chance of iron overload as most people — one copy almost never makes you ill. Mention it if you plan a family. Not a diagnosis.</p>
+  <p class="rec-do"><strong>What to do:</strong> This is carrier status. Mention it if you are planning a family. It does not, on its own, need confirmatory testing or a genetics appointment.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Carrier: one copy of a variant in HFE</p>    <p class="rec-why"><strong>Why:</strong> This chip called rs1800562 as one copy. ClinVar classifies it as Pathogenic (HFE (heterozygous, ClinVar rs1800562)), with 2 review stars. One copy in HFE is carrier status, not the disease genotype.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>Carrying a variant classified as pathogenic is not the same as having, or going on to develop, the condition. Penetrance varies widely and is often much lower than the classification suggests.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">ClinVar, NCBI. Review status is ClinVar&#39;s own star rating for how well the classification is supported. ncbi.nlm.nih.gov/clinvar</p>
+    <p class="note">Record: <code>ClinVar rs1800562</code></p>    <p class="note">On: measured pathogenic call</p>  </details>
+</div>
+<div class="rec rec-card rec-supported" data-kind="family and reproductive" data-grade="supported" data-rec-category="family and reproductive">
+  <div class="rec-head">
+    <strong class="rec-headline">If confirmed, relatives may carry this Hereditary breast and ovarian cancer syndrome finding</strong>    <span class="badge moderate" title="Expert database consensus, not a practice guideline.">curated</span>  </div>  <p class="rec-life">If a real lab confirms this variant in BRCA1, blood relatives may carry it too. That conversation waits on confirmation. Do not raise an unconfirmed array call with relatives.</p>
+  <p class="rec-do"><strong>What to do:</strong> If confirmed, ask about implications for blood relatives and, if relevant, reproductive carrier screening for a partner.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Discuss family implications of a BRCA1 variant</p>    <p class="rec-why"><strong>Why:</strong> One copy of a Pathogenic variant in BRCA1 (heterozygous, ClinVar rs80357906) may be shared by first-degree relatives, who each have roughly a 50% chance of carrying it.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>Confirm the variant before raising it with relatives. An unconfirmed array call can cause real distress for no reason.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">ClinVar, NCBI. Review status is ClinVar&#39;s own star rating for how well the classification is supported. ncbi.nlm.nih.gov/clinvar</p>
+    <p class="note">Record: <code>ClinVar rs80357906</code></p>    <p class="note">On: measured pathogenic call</p>  </details>
+</div>
+</section>
+
+<details class="rest-of-report" id="rest-of-data">
+<summary>The rest of the data</summary>
+<p class="note">
+  Labels:
+  <strong>guideline</strong> — a practice guideline covers this.
+  <strong>curated</strong> — expert database, not a guideline.
+  <strong>association</strong> — a population statistic.
+  <strong>not a finding</strong> — a gap or a QC note, not a result to act on.
+</p>
+
+<nav class="view-nav" aria-label="Report views">
+  <button type="button" class="view-btn" data-view="overview" aria-pressed="true">Overview</button>
+  <button type="button" class="view-btn" data-view="categories" aria-pressed="false">By category</button>
+  <button type="button" class="view-btn" data-view="genotypes" aria-pressed="false">Your genotypes</button>
+  <button type="button" class="view-btn" data-view="topics" aria-pressed="false">Topics</button>
+  <button type="button" class="view-btn" data-view="medications" aria-pressed="false">Medications</button>
+  <button type="button" class="view-btn" data-view="clinical" aria-pressed="false">Clinical</button>
+  <button type="button" class="view-btn" data-view="ancestry" aria-pressed="false">Ancestry</button>
+  <button type="button" class="view-btn" data-view="run" aria-pressed="false">This run</button>
+</nav>
+
+<nav class="toolbar" aria-label="Report filters">
+  <div class="toolbar-top">
+    <input type="search" id="table-filter" placeholder="Search findings and tables…">
+    <button type="button" id="filter-clear">Show all</button>
+    <span id="filter-summary"></span>
+  </div>
+  <details class="filter-panel">
+    <summary>Filters</summary>
+    <div class="facets">
+      <fieldset class="facet facet-include" data-facet="include" data-for-views="overview">
+        <legend>Include</legend>
+        <div class="facet-options">          <label class="filter-chip"><input type="checkbox" name="include" value="knowing" checked> Worth knowing <span class="n">2</span></label>          <label class="filter-chip"><input type="checkbox" name="include" value="scores" checked> Just a number</label>          <label class="filter-chip"><input type="checkbox" name="include" value="screening"> Screening <span class="n">5</span></label>          <label class="filter-chip"><input type="checkbox" name="include" value="withheld"> Withheld <span class="n">1</span></label>        </div>
+      </fieldset>      <fieldset class="facet" data-facet="kind" data-for-views="overview">
+        <legend>Kind</legend>
+        <div class="facet-options">          <label class="filter-chip"><input type="checkbox" name="kind" value="data quality" checked> Data quality <span class="n">1</span></label>          <label class="filter-chip"><input type="checkbox" name="kind" value="current medications" checked> Current medications <span class="n">1</span></label>          <label class="filter-chip"><input type="checkbox" name="kind" value="pharmacogenomic" checked> Pharmacogenomic <span class="n">9</span></label>          <label class="filter-chip"><input type="checkbox" name="kind" value="confirmatory testing" checked> Confirmatory testing <span class="n">1</span></label>          <label class="filter-chip"><input type="checkbox" name="kind" value="family and reproductive" checked> Family <span class="n">2</span></label>          <label class="filter-chip"><input type="checkbox" name="kind" value="polygenic risk" checked> Polygenic <span class="n">2</span></label>        </div>
+      </fieldset>      <fieldset class="facet" data-facet="evidence" data-for-views="overview">
+        <legend>Evidence</legend>
+        <div class="facet-options">          <label class="filter-chip"><input type="checkbox" name="evidence" value="established" checked> Guideline <span class="n">1</span></label>          <label class="filter-chip"><input type="checkbox" name="evidence" value="supported" checked> Curated <span class="n">4</span></label>          <label class="filter-chip"><input type="checkbox" name="evidence" value="preliminary" checked> Association <span class="n">2</span></label>          <label class="filter-chip"><input type="checkbox" name="evidence" value="insufficient" checked> Not a finding <span class="n">9</span></label>        </div>
+      </fieldset>      <fieldset class="facet" data-facet="domain" data-for-views="categories">
+        <legend>Domain</legend>
+        <div class="facet-options">          <label class="filter-chip"><input type="checkbox" name="domain" value="data_quality" checked> Data quality</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="medications" checked> Medicines</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="cancer" checked> Cancer</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="heart_blood" checked> Heart, blood and circulation</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="metabolism" checked> Metabolism</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="nutrition" checked> Nutrition</label>          <label class="filter-chip"><input type="checkbox" name="domain" value="fitness_traits" checked> Fitness, appearance and other traits</label>        </div>
+      </fieldset>
+      <fieldset class="facet" data-facet="origin" data-for-views="medications clinical categories">
+        <legend>How called</legend>
+        <div class="facet-options">
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="measured" checked> Measured</label>
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="imputed" checked> Imputed</label>
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="artifact" checked> Artifact</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="callable" checked> Called</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="tagged" checked> Tagged proxy</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="uncallable" checked> Not callable</label>
+          <label class="filter-chip" data-for-views="categories"><input type="checkbox" name="origin" value="score" checked> Score</label>
+          <label class="filter-chip" data-for-views="categories"><input type="checkbox" name="origin" value="panel" checked> Catalogue</label>
+        </div>
+      </fieldset>
+      <fieldset class="facet" data-facet="confidence" data-for-views="medications clinical categories">
+        <legend>Confidence</legend>
+        <div class="facet-options">
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="high" checked> High</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="moderate" checked> Moderate</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="low" checked> Low</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="unreliable" checked> Unreliable</label>
+        </div>
+      </fieldset>
+    </div>
+  </details>
+</nav>
+
+<div class="view-panel" id="view-overview" data-view="overview">
+<section id="section-knowing" class="lane" data-section="knowing">
+<h2>Worth knowing</h2>
+<p class="note">
+  Real associations, no specific next step this week. Stronger evidence first.
+  Outer-tenth polygenic ranks sit here; they do not change screening on their own.
+</p><h3>Polygenic risk</h3><div class="rec rec-card rec-preliminary" data-kind="polygenic risk" data-grade="preliminary" data-rec-category="polygenic risk">
+  <div class="rec-head">
+    <strong class="rec-headline">Coronary artery disease — a genetic rank, not a test</strong>    <span class="badge low" title="A population association. Real, but weak for one person.">association</span>  </div>  <p class="rec-life">This is a genetic rank for Coronary artery disease, not a test for the disease. It sits higher than most people of similar ancestry (about 93 in 100 scored lower). Day to day: nothing changes. Australian screening still uses age, symptoms, and family history. Mention it only if you already talk to a GP about Coronary artery disease.</p>
+  <p class="note rec-do">Mention Coronary artery disease at a GP visit only if you already talk about this condition. Do not book extra tests, scans or specialist referrals from this number. No Australian screening program currently uses a polygenic score to decide who is tested.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Coronary artery disease: 93rd percentile</p>    <p class="rec-why"><strong>Why:</strong> A polygenic score is a rank, not a diagnosis. This one sits at the 93rd percentile of the EUR reference — higher than most people in that group. For most traits that still maps to a modest change in absolute chance. Computed from 980 of 1000 scoring variants.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>A polygenic score describes a tendency across a population. It is not a diagnosis, and a percentile in a tail often corresponds to a small absolute difference in risk.</li>      <li>Family history remains the stronger and better-validated signal for most of these traits.</li>      <li>20 of 1000 variants were filled from population frequency rather than measured, so that share of the score carries no personal data.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">PGS Catalog score, computed by just-prs. Percentiles are population statistics, not individual predictions. pgscatalog.org</p>
+    <p class="note">Record: <code>PGS000001</code></p>  </details>
+</div>
+<div class="rec rec-card rec-preliminary" data-kind="polygenic risk" data-grade="preliminary" data-rec-category="polygenic risk">
+  <div class="rec-head">
+    <strong class="rec-headline">LDL cholesterol — a genetic rank, not a test</strong>    <span class="badge low" title="A population association. Real, but weak for one person.">association</span>  </div>  <p class="rec-life">This is a genetic rank for LDL cholesterol, not a test for the disease. It sits higher than most people of similar ancestry (about 91 in 100 scored lower). Day to day: nothing changes. Australian screening still uses age, symptoms, and family history. Mention it only if you already talk to a GP about LDL cholesterol.</p>
+  <p class="note rec-do">Mention LDL cholesterol at a GP visit only if you already talk about this condition. Do not book extra tests, scans or specialist referrals from this number. No Australian screening program currently uses a polygenic score to decide who is tested.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">LDL cholesterol: 91st percentile</p>    <p class="rec-why"><strong>Why:</strong> A polygenic score is a rank, not a diagnosis. This one sits at the 91st percentile of the EUR reference — higher than most people in that group. For most traits that still maps to a modest change in absolute chance. Computed from 390 of 400 scoring variants.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>A polygenic score describes a tendency across a population. It is not a diagnosis, and a percentile in a tail often corresponds to a small absolute difference in risk.</li>      <li>Family history remains the stronger and better-validated signal for most of these traits.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">PGS Catalog score, computed by just-prs. Percentiles are population statistics, not individual predictions. pgscatalog.org</p>
+    <p class="note">Record: <code>PGS000003</code></p>  </details>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section>
+
+<section id="section-scores" class="lane lane-data" data-section="scores">
+<h2>Just a number</h2>
+<p class="note">
+  Typical results, shown so they are not silent. No action from anything in this lane.
+</p>
+<h3>About this file</h3>
+<p class="note">
+  QC notes, not findings. Nothing here is a reason to book a test or change a medicine.
+</p><div class="rec rec-card rec-insufficient" data-kind="data quality" data-grade="insufficient" data-rec-category="data quality">
+  <div class="rec-head">
+    <strong>The file did not label its genome map</strong>
+    <span class="badge unreliable" title="A gap or a QC note. Not a result to act on.">not a finding</span>
+  </div>
+  <p class="rec-why">The export did not say which genome map it used, so that was guessed from variant positions (build 37). Everything after that depends on the guess being right.</p>
+  <p class="note">No action. Listed so this is not silent.</p>
+</div>
+<p class="note">
+  1 gene called typical:  <code>ABCG2</code>.
+  No action from those calls. Full rows under Medications.
+</p>
+
+<h3>This chip could not read</h3>
+<p class="note">
+  8 medicine-related genes
+  could not be called from this chip. Treat as untested, not as normal.
+  They are listed once here rather than as 8 separate cards.
+  If any of these drugs come up, ask about dedicated testing.
+</p>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Why</th>
+      <th data-sortable>Drugs (first listed)</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>CYP2C9</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">warfarin, celecoxib</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>CYP2D6</code></td>
+      <td>Needs a dedicated gene test, not this chip</td>
+      <td class="muted">codeine, tramadol, atomoxetine</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>DPYD</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">fluorouracil, capecitabine</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>G6PD</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">dapsone, primaquine</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>HLA-B</code></td>
+      <td>Needs specialised HLA typing</td>
+      <td class="muted">abacavir, carbamazepine, allopurinol</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>SLCO1B1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">atorvastatin, simvastatin</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>TPMT</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">azathioprine, mercaptopurine</td>
+    </tr>    <tr data-origin="uncallable" data-kind="pharmacogenomic" data-grade="insufficient">
+      <td><code>UGT1A1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td class="muted">irinotecan, atazanavir</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="3" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><div class="explainer">  <p>A polygenic score adds up many small genetic effects and ranks you among people with similar ancestry. It is not a test for a disease. A high rank often means only a small extra chance of the condition.</p>  <p>Only scores where enough of the model&#39;s weight was actually read from the chip (default 80%) are shown. The rest are named under withheld, without a percentile — a number from half a model is not a rank.</p>  <p>About the 10th to 90th percentile is typical. Only the outer tenths become recommendations, and even those do not change screening or treatment. In Australia, screening is decided by age, sex, symptoms and family history — the programs listed separately in this report.</p>  <p>What to do: if a score is in the outer tenths and you already see a GP about that condition, mention it. Otherwise, nothing. Do not start supplements, extra scans, or medication changes from a percentile.</p></div><h3>Near the middle</h3>
+<p class="note">Shown so you can see they were computed, not hidden. No action.</p>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Trait</th>
+      <th data-sortable>Score</th>
+      <th data-sortable>Percentile</th>
+      <th></th>
+      <th data-sortable>Coverage</th>
+      <th data-sortable>Coverage confidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="score" data-grade="moderate">
+      <td>
+        Type 2 diabetes<br>
+        <span class="muted"><code>PGS000002</code> · vs EUR</span>
+      </td>
+      <td data-value="0.4">0.400</td>
+      <td data-value="48.0">
+        48      </td>
+      <td>        <div class="bar"><span style="left: 48.0%"></span></div>      </td>
+      <td data-value="0.88">
+        88%      </td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="score-meaning-row" data-origin="score" data-grade="moderate">
+      <td colspan="6" class="note">Near the middle of people in the EUR reference (about 48 in 100 scored lower than this). Typical. No action.</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="6" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><p class="note">
+  Catalogue: 5 sites measured,
+  0 imputed, 0 not on this chip;
+  2 of the measured ones differed from typical.  Unusual rows are under By category.
+</p><p class="empty section-empty">No matching findings in this part.</p>
+</section><section id="section-screening" class="lane" data-section="screening">
+<h2>Screening that applies to your age and sex</h2>
+<div class="guideline-box">
+<p class="note">
+  <strong>Nothing in this section came from your DNA.</strong> These are
+  Australian population screening guidelines that apply to anyone of your age
+  and sex recorded at birth. They sit below the genetic findings because they
+  are a reminder, not a result. They assume you have no symptoms and no strong
+  family history; either of those needs a doctor rather than a screening test.
+</p><div class="rec rec-card rec-established rec-guideline" data-kind="screening discussion" data-grade="guideline" data-rec-category="screening discussion">
+  <div class="rec-head">
+    <strong class="rec-headline">Bowel cancer screening is offered at your age</strong>    <span class="badge guideline">age and sex based</span>
+    <span class="badge guideline">not from your DNA</span>  </div>  <p class="rec-life">The National Bowel Cancer Screening Program offers a free iFOBT every two years to everyone aged 45 to 74. This applies because of your age, not because of anything in your DNA. Day to day: this is a screening appointment to discuss with your GP. It is not a result about your genome.</p>
+  <p class="rec-do"><strong>What to do:</strong> Ask your GP whether this program applies to you.</p>  <details class="rec-more">
+    <summary>Why this applies</summary>    <p class="rec-why"><strong>Why:</strong> The National Bowel Cancer Screening Program offers a free iFOBT every two years to everyone aged 45 to 74. This applies because of your age, not because of anything in your DNA.</p>    <ul class="rec-limits">      <li>Population screening assumes no symptoms and no strong family history. Bleeding, a change in bowel habit or a close relative with bowel cancer needs a doctor now, not a screening test.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">National Bowel Cancer Screening Program, Australian Government Department of Health, Disability and Ageing. health.gov.au</p>
+    <p class="note">Record: <code>National Bowel Cancer Screening Program</code></p>  </details>
+</div>
+<div class="rec rec-card rec-established rec-guideline" data-kind="screening discussion" data-grade="guideline" data-rec-category="screening discussion">
+  <div class="rec-head">
+    <strong class="rec-headline">Breast cancer screening is actively invited at your age</strong>    <span class="badge guideline">age and sex based</span>
+    <span class="badge guideline">not from your DNA</span>  </div>  <p class="rec-life">BreastScreen Australia actively invites women aged 50 to 74 for a free screening mammogram every two years. This applies because of your age and sex recorded at birth, not because of anything in your DNA. Day to day: this is a screening appointment to discuss with your GP. It is not a result about your genome.</p>
+  <p class="rec-do"><strong>What to do:</strong> Ask your GP whether this program applies to you.</p>  <details class="rec-more">
+    <summary>Why this applies</summary>    <p class="rec-why"><strong>Why:</strong> BreastScreen Australia actively invites women aged 50 to 74 for a free screening mammogram every two years. This applies because of your age and sex recorded at birth, not because of anything in your DNA.</p>    <ul class="rec-limits">      <li>Population screening assumes no symptoms and no strong family history. Any new breast lump, skin change or nipple discharge needs medical assessment promptly, not routine screening.</li>      <li>Women aged 40 to 49 and 75 and over are also eligible for free mammograms through BreastScreen Australia, but are not actively invited (13 20 50 or breastscreen.org.au).</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">BreastScreen Australia, Australian Government Department of Health, Disability and Ageing. health.gov.au</p>
+    <p class="note">Record: <code>BreastScreen Australia</code></p>  </details>
+</div>
+<div class="rec rec-card rec-established rec-guideline" data-kind="screening discussion" data-grade="guideline" data-rec-category="screening discussion">
+  <div class="rec-head">
+    <strong class="rec-headline">Cardiovascular disease risk assessment is recommended at your age</strong>    <span class="badge guideline">age and sex based</span>
+    <span class="badge guideline">not from your DNA</span>  </div>  <p class="rec-life">The 2023 Australian guideline for assessing and managing cardiovascular disease risk recommends formal risk assessment every two years for adults aged 45 to 79. This applies because of your age, not because of anything in your DNA. Day to day: this is a screening appointment to discuss with your GP. It is not a result about your genome.</p>
+  <p class="rec-do"><strong>What to do:</strong> Ask your GP whether this program applies to you.</p>  <details class="rec-more">
+    <summary>Why this applies</summary>    <p class="rec-why"><strong>Why:</strong> The 2023 Australian guideline for assessing and managing cardiovascular disease risk recommends formal risk assessment every two years for adults aged 45 to 79. This applies because of your age, not because of anything in your DNA.</p>    <ul class="rec-limits">      <li>Population risk assessment is for people without known cardiovascular disease. If you already have heart disease, stroke or known high-risk conditions, you are already at high risk and should be managed with your doctor directly.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">Australian Guideline for Assessing and Managing Cardiovascular Disease Risk (2023). cvdcheck.org.au</p>
+    <p class="note">Record: <code>Australian CVD Risk Assessment</code></p>  </details>
+</div>
+<div class="rec rec-card rec-established rec-guideline" data-kind="screening discussion" data-grade="guideline" data-rec-category="screening discussion">
+  <div class="rec-head">
+    <strong class="rec-headline">Cervical screening is offered at your age</strong>    <span class="badge guideline">age and sex based</span>
+    <span class="badge guideline">not from your DNA</span>  </div>  <p class="rec-life">The National Cervical Screening Program offers HPV screening every five years to people aged 25 to 74 with a cervix. This applies because of your age and sex recorded at birth, not because of anything in your DNA. Day to day: this is a screening appointment to discuss with your GP. It is not a result about your genome.</p>
+  <p class="rec-do"><strong>What to do:</strong> Ask your GP whether this program applies to you.</p>  <details class="rec-more">
+    <summary>Why this applies</summary>    <p class="rec-why"><strong>Why:</strong> The National Cervical Screening Program offers HPV screening every five years to people aged 25 to 74 with a cervix. This applies because of your age and sex recorded at birth, not because of anything in your DNA.</p>    <ul class="rec-limits">      <li>Population screening assumes no symptoms and no strong family history. Any unusual bleeding or discharge needs medical review now, regardless of when your last screening test was.</li>      <li>Screening is for people with a cervix who have ever been sexually active. Sex recorded at birth is an approximation.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">National Cervical Screening Program, Australian Government Department of Health, Disability and Ageing. health.gov.au</p>
+    <p class="note">Record: <code>National Cervical Screening Program</code></p>  </details>
+</div>
+<div class="rec rec-card rec-supported rec-guideline" data-kind="screening discussion" data-grade="guideline" data-rec-category="screening discussion">
+  <div class="rec-head">
+    <strong class="rec-headline">Type 2 diabetes risk assessment is recommended at your age</strong>    <span class="badge guideline">age and sex based</span>
+    <span class="badge guideline">not from your DNA</span>  </div>  <p class="rec-life">RACGP preventive guidelines recommend assessing type 2 diabetes risk using the AUSDRISK score every three years for people aged 40 to 74. This applies because of your age, not because of anything in your DNA. Day to day: this is a screening appointment to discuss with your GP. It is not a result about your genome.</p>
+  <p class="rec-do"><strong>What to do:</strong> Ask your GP whether this program applies to you.</p>  <details class="rec-more">
+    <summary>Why this applies</summary>    <p class="rec-why"><strong>Why:</strong> RACGP preventive guidelines recommend assessing type 2 diabetes risk using the AUSDRISK score every three years for people aged 40 to 74. This applies because of your age, not because of anything in your DNA.</p>    <ul class="rec-limits">      <li>Risk assessment is for people without diagnosed diabetes. Symptoms such as unexplained weight loss, excessive thirst or frequent urination warrant immediate clinical evaluation.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">Royal Australian College of General Practitioners (RACGP) Red Book preventive guidelines. racgp.org.au</p>
+    <p class="note">Record: <code>RACGP Type 2 Diabetes Risk Assessment</code></p>  </details>
+</div>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section id="section-withheld" data-section="withheld">
+<h3>Scores withheld</h3>
+<p class="note">
+  <strong>1</strong> score was
+  computed but withheld. Each is named here with the reason it was withheld, because a
+  gate you cannot see looks like an absence of findings. Reasons include failed coverage
+  floors, a trait that does not apply to the sample's sex, and no reference distribution
+  for the inferred ancestry. No percentile is shown for these: a percentile from a
+  fraction of a score's weight, from mostly population averages, or from a score nobody
+  can grade, is not a percentile.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Score</th><th data-sortable>Trait</th><th data-sortable>Why withheld</th></tr></thead>
+  <tbody>    <tr data-origin="withheld"><td>PGS000004</td><td>Breast cancer</td><td class="muted">only 40% of the score&#39;s effect-weight was observed (floor 80%)</td></tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="3" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+</section></div>
+
+
+<div class="view-panel" id="view-categories" data-view="categories" hidden>
+<h2>By category</h2>
+<p class="note">
+  The same findings as the rest of this report, grouped by life domain.
+  Empty categories are omitted. Catalogue rows describe associations, not
+  actions — they are not recommendations.
+</p><section class="category-block" data-category="data_quality" id="category-data_quality">
+<h2>Data quality</h2><div class="grid">  <div class="stat"><div class="label">Variants in the export</div><div class="value">600,000</div></div>  <div class="stat"><div class="label">After imputation</div><div class="value">1,200,000</div></div>  <div class="stat"><div class="label">Density gain</div><div class="value">24×</div></div>  <div class="stat"><div class="label">Filled-in DNA kept</div><div class="value">1,200,000 (DR2 ≥ 0.8)</div></div>  <div class="stat"><div class="label">Genome build</div><div class="value">GRCh38 (guessed from variant positions)</div></div>  <div class="stat"><div class="label">Chip</div><div class="value">Illumina GSA</div></div>  <div class="stat"><div class="label">Inferred sex</div><div class="value">female</div></div></div>
+
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="medications" id="category-medications">
+<h2>Medicines</h2><p class="note">
+  Drug-gene results. <strong>Never start, stop or change a dose based on this report.</strong>
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Call</th><th data-sortable>Phenotype</th><th data-sortable>Drugs</th><th data-sortable>Confidence</th></tr></thead>
+  <tbody>    <tr data-origin="callable" data-grade="moderate">
+      <td>CYP2C19</td>
+      <td><code>*1/*2</code></td>
+      <td>Intermediate Metabolizer</td>
+      <td>clopidogrel; citalopram; escitalopram</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>ABCG2</td>
+      <td><code>rs2231142 G/G</code></td>
+      <td>Normal Function</td>
+      <td>allopurinol; rosuvastatin</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><h3>Tagged proxy results (not sequenced types)</h3>
+<p class="note">
+  Tagged proxy results are single chip SNPs, not sequenced gene types; a negative result is untested, not clear.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Call</th><th data-sortable>Phenotype</th><th data-sortable>Drugs</th><th data-sortable>Confidence</th></tr></thead>
+  <tbody>    <tr data-origin="tagged" data-grade="moderate">
+      <td>HLA-B*57:01</td>
+      <td><code>rs2395029 T/T</code></td>
+      <td>This SNP not detected; other variants not tested</td>
+      <td>abacavir</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><h3>Not callable from this data</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Drugs affected</th><th data-sortable>Currently taking</th><th data-sortable>Why it could not be called</th></tr></thead>
+  <tbody>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>CYP2D6</td>
+      <td>codeine; tramadol; atomoxetine</td>
+      <td></td>
+      <td class="muted">CYP2D6 activity depends on copy number an array cannot see.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>CYP2C9</td>
+      <td>warfarin; celecoxib</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>SLCO1B1</td>
+      <td>atorvastatin; simvastatin</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>DPYD</td>
+      <td>fluorouracil; capecitabine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>TPMT</td>
+      <td>azathioprine; mercaptopurine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>HLA-B</td>
+      <td>abacavir; carbamazepine; allopurinol</td>
+      <td></td>
+      <td class="muted">HLA typing is not possible from this array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>G6PD</td>
+      <td>dapsone; primaquine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>UGT1A1</td>
+      <td>irinotecan; atazanavir</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="4" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="cancer" id="category-cancer">
+<h2>Cancer</h2><h3>Directly genotyped</h3>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Variant</th>
+      <th data-sortable>Genotype</th>
+      <th data-sortable>Significance</th>
+      <th data-sortable>Inheritance</th>      <th data-sortable>Condition</th>      <th data-sortable>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="measured" data-grade="high">
+      <td>BRCA1</td>
+      <td><code>rs80357906</code><br><span class="muted">C&rarr;T</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic</td>
+      <td>not recorded</td>      <td>Hereditary breast and ovarian cancer syndrome</td>      <td>
+        <span class="badge high">3★ high</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="7" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="heart_blood" id="category-heart_blood">
+<h2>Heart, blood and circulation</h2><h3>Directly genotyped</h3>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Variant</th>
+      <th data-sortable>Genotype</th>
+      <th data-sortable>Significance</th>
+      <th data-sortable>Inheritance</th>      <th data-sortable>Condition</th>      <th data-sortable>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="measured" data-grade="moderate">
+      <td>HFE</td>
+      <td><code>rs1800562</code><br><span class="muted">G&rarr;A</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic</td>
+      <td>not recorded</td>      <td>Hereditary haemochromatosis</td>      <td>
+        <span class="badge moderate">2★ moderate</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="7" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Trait</th>
+      <th data-sortable>Score</th>
+      <th data-sortable>Percentile</th>
+      <th></th>
+      <th data-sortable>Coverage</th>
+      <th data-sortable>Coverage confidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="score" data-grade="high">
+      <td>
+        Coronary artery disease<br>
+        <span class="muted"><code>PGS000001</code> · vs EUR</span>
+      </td>
+      <td data-value="1.41">1.410</td>
+      <td data-value="93.0">
+        93      </td>
+      <td>        <div class="bar"><span style="left: 93.0%"></span></div>      </td>
+      <td data-value="0.92">
+        92%<br><span class="muted">20 filled from population frequency</span>      </td>
+      <td><span class="badge high">high</span></td>
+    </tr>    <tr class="score-meaning-row" data-origin="score" data-grade="high">
+      <td colspan="6" class="note">Higher than about 93 in 100 people in the EUR reference. A rank, not a diagnosis. Mention at a GP visit if you already talk about this condition. Not a reason to book extra tests.</td>
+    </tr>    <tr data-origin="score" data-grade="high">
+      <td>
+        LDL cholesterol<br>
+        <span class="muted"><code>PGS000003</code> · vs EUR</span>
+      </td>
+      <td data-value="1.1">1.100</td>
+      <td data-value="91.0">
+        91      </td>
+      <td>        <div class="bar"><span style="left: 91.0%"></span></div>      </td>
+      <td data-value="0.9">
+        90%      </td>
+      <td><span class="badge high">high</span></td>
+    </tr>    <tr class="score-meaning-row" data-origin="score" data-grade="high">
+      <td colspan="6" class="note">Higher than about 91 in 100 people in the EUR reference. A rank, not a diagnosis. Mention at a GP visit if you already talk about this condition. Not a reason to book extra tests.</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="6" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><p class="note">
+  Catalogue: 1 measured, 0 imputed, 0 not on this chip.
+  1 of the measured ones differed from typical.  Catalogue rows describe associations, not actions.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Finding</th><th data-sortable>Genotype</th><th data-sortable>What it means</th><th data-sortable>Evidence</th></tr></thead>
+  <tbody>    <tr data-origin="panel" data-grade="moderate">
+      <td>F5</td>
+      <td>Factor V Leiden</td>
+      <td><code>0/1</code></td>
+      <td>One copy of factor V Leiden. Associated with higher venous thrombosis risk.</td>
+      <td>
+        <span class="badge moderate">supported</span>
+        <br><span class="muted">Bertina 1994, Nature</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="metabolism" id="category-metabolism">
+<h2>Metabolism</h2><div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Trait</th>
+      <th data-sortable>Score</th>
+      <th data-sortable>Percentile</th>
+      <th></th>
+      <th data-sortable>Coverage</th>
+      <th data-sortable>Coverage confidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="score" data-grade="moderate">
+      <td>
+        Type 2 diabetes<br>
+        <span class="muted"><code>PGS000002</code> · vs EUR</span>
+      </td>
+      <td data-value="0.4">0.400</td>
+      <td data-value="48.0">
+        48      </td>
+      <td>        <div class="bar"><span style="left: 48.0%"></span></div>      </td>
+      <td data-value="0.88">
+        88%      </td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="score-meaning-row" data-origin="score" data-grade="moderate">
+      <td colspan="6" class="note">Near the middle of people in the EUR reference (about 48 in 100 scored lower than this). Typical. No action.</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="6" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><p class="note">
+  Catalogue: 1 measured, 0 imputed, 0 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p>
+<p class="note also-checked">Also checked, usual result: <span class="checked-hit" data-snp="rs9939609" data-search="fto rs9939609 fto bmi tag a common weight variant, and still a small one. frayling’s seven adult population-based studies found a median per-study bmi difference of about 0.36 kg/m2 per a copy, across 19,424 white european adults. across 13 cohorts and 38,759 white european participants, the pooled obesity odds ratio was 1.31 per copy: a population association, not a verdict about an individual.">FTO BMI tag</span>.</p>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="nutrition" id="category-nutrition">
+<h2>Nutrition</h2><p class="note">
+  Catalogue: 2 measured, 0 imputed, 0 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p>
+<details class="rec-more">
+  <summary>1 typical genotype</summary>
+  <div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Finding</th><th data-sortable>Genotype</th><th data-sortable>What it means</th><th data-sortable>Evidence</th></tr></thead>
+  <tbody>    <tr data-origin="panel" data-grade="moderate">
+      <td>LCT</td>
+      <td>Lactase persistence tag</td>
+      <td><code>0/1</code></td>
+      <td>One copy of the European lactase-persistence allele. Usually enough for adult lactose digestion.</td>
+      <td>
+        <span class="badge moderate">supported</span>
+        <br><span class="muted">Enattah 2002</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+</details><p class="note also-checked">Also checked, usual result: <span class="checked-hit" data-snp="rs762551" data-search="cyp1a2 rs762551 cyp1a2 caffeine metabolism tag a caffeine-metabolism difference that appeared only in smokers. sachse’s study examined 185 healthy caucasian non-smokers and 51 smokers in berlin. the urinary ratio did not differ significantly between genotypes in non-smokers, while the 5-hour plasma ratio differed in smokers (p = 0.008), with means of 1.37 for a/a, 0.88 for c/a and 0.82 for c/c; this was a pharmacokinetic group comparison, not a clinical call.">CYP1A2 caffeine metabolism tag</span>.</p>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section><section class="category-block" data-category="fitness_traits" id="category-fitness_traits">
+<h2>Fitness, appearance and other traits</h2><p class="note">
+  Catalogue: 1 measured, 0 imputed, 0 not on this chip.
+  1 of the measured ones differed from typical.  Catalogue rows describe associations, not actions.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Finding</th><th data-sortable>Genotype</th><th data-sortable>What it means</th><th data-sortable>Evidence</th></tr></thead>
+  <tbody>    <tr data-origin="panel" data-grade="low">
+      <td>ACTN3</td>
+      <td>ACTN3 R577X</td>
+      <td><code>1/1</code></td>
+      <td>Two copies of the X allele, so no alpha-actinin-3 is made in fast-twitch muscle fibres.</td>
+      <td>
+        <span class="badge low">preliminary</span>
+        <br><span class="muted">Yang 2003, Am J Hum Genet</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><div class="curiosity">
+<h3>Haplogroups — for interest only</h3>
+<p>
+  A haplogroup is a branch of the human family tree: mitochondrial DNA traces
+  your mother's mother's line, and the Y chromosome traces your father's
+  father's line. They are ancestry labels. They say nothing about your health,
+  and nothing here is a medical finding.
+</p>
+<p>  Maternal line (mtDNA): <strong>H</strong>, from 4 mitochondrial site(s).  <br>  Paternal line (Y): not determined — not determined from this input</p>
+<p class="note">
+  Consumer arrays assay very few mitochondrial and Y positions, so these labels
+  are broad branches rather than precise ones; a deeper branch would need
+  sequencing. Called with haplogrep3  (phylotree-rcrs@17.2) and yhaplo .
+</p>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section></div>
+
+<div class="view-panel" id="view-medications" data-view="medications" hidden>
+<h2>Medications</h2>
+<p class="note">
+  Drug-gene results. <strong>Never start, stop or change a dose based on this report.</strong>
+  These are for a prescriber or pharmacist to interpret alongside everything else they know.
+</p><h3>Look up a drug</h3>
+<p class="note">
+  Look up a drug, not a gene. <strong>Never start, stop or change a dose based on this report.</strong>
+  Called = this chip produced a result for that gene. Tagged = one marker, not a full gene type.
+  Untested = the chip could not read that gene.
+</p><div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Drug</th>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Status</th>
+      <th data-sortable>What this chip showed</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        clopidogrel        <span class="badge moderate">taking now</span>      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        escitalopram        <span class="badge moderate">taking now</span>      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        allopurinol      </td>
+      <td><code>ABCG2</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Normal Function</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        citalopram      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        rosuvastatin      </td>
+      <td><code>ABCG2</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Normal Function</td>
+    </tr>    <tr data-origin="tagged" data-grade="low">
+      <td>
+        abacavir      </td>
+      <td><code>HLA-B*57:01</code></td>
+      <td><span class="badge low">tagged</span></td>
+      <td class="muted">tag SNP not detected; other variants not tested</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="4" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+<details class="rec-more">
+  <summary>All 24 drugs</summary>
+  <div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Drug</th>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Status</th>
+      <th data-sortable>What this chip showed</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        clopidogrel        <span class="badge moderate">taking now</span>      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        escitalopram        <span class="badge moderate">taking now</span>      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        allopurinol      </td>
+      <td><code>ABCG2</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Normal Function</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        citalopram      </td>
+      <td><code>CYP2C19</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Intermediate Metabolizer</td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>
+        rosuvastatin      </td>
+      <td><code>ABCG2</code></td>
+      <td><span class="badge moderate">called</span></td>
+      <td class="muted">Normal Function</td>
+    </tr>    <tr data-origin="tagged" data-grade="low">
+      <td>
+        abacavir      </td>
+      <td><code>HLA-B*57:01</code></td>
+      <td><span class="badge low">tagged</span></td>
+      <td class="muted">tag SNP not detected; other variants not tested</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        abacavir      </td>
+      <td><code>HLA-B</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        allopurinol      </td>
+      <td><code>HLA-B</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        atazanavir      </td>
+      <td><code>UGT1A1</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        atomoxetine      </td>
+      <td><code>CYP2D6</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        atorvastatin      </td>
+      <td><code>SLCO1B1</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        azathioprine      </td>
+      <td><code>TPMT</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        capecitabine      </td>
+      <td><code>DPYD</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        carbamazepine      </td>
+      <td><code>HLA-B</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        celecoxib      </td>
+      <td><code>CYP2C9</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        codeine      </td>
+      <td><code>CYP2D6</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        dapsone      </td>
+      <td><code>G6PD</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        fluorouracil      </td>
+      <td><code>DPYD</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        irinotecan      </td>
+      <td><code>UGT1A1</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        mercaptopurine      </td>
+      <td><code>TPMT</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        primaquine      </td>
+      <td><code>G6PD</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        simvastatin      </td>
+      <td><code>SLCO1B1</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        tramadol      </td>
+      <td><code>CYP2D6</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>
+        warfarin      </td>
+      <td><code>CYP2C9</code></td>
+      <td><span class="badge unreliable">untested</span></td>
+      <td class="muted">not called from this array</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="4" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+
+</details><h3>Touching a medication you take now</h3><div class="rec rec-card rec-established" data-kind="current medications" data-grade="established" data-rec-category="current medications">
+  <div class="rec-head">
+    <strong class="rec-headline">Clopidogrel and escitalopram — processed somewhat more slowly than average</strong>    <span class="badge high" title="A practice guideline covers this.">guideline</span>  </div>  <p class="rec-life">Clopidogrel and escitalopram are processed somewhat more slowly than average (intermediate metabolizer). You take clopidogrel and escitalopram, so show this to the prescriber who wrote it. Nothing about food, exercise, supplements, or how you feel today. You do not start, stop, or change a medicine on your own.</p>
+  <p class="rec-do"><strong>What to do:</strong> Mention this to your prescriber or pharmacist if any of the affected drugs come up, and ask whether confirmatory pharmacogenomic testing is warranted first.</p>  <details class="rec-more">
+    <summary>Gene, call, and limits</summary>    <p class="rec-kicker">Clopidogrel, escitalopram: you take this — CYP2C19 is Intermediate Metabolizer</p>    <p class="rec-why"><strong>Why:</strong> CYP2C19 was called as *1/*2, corresponding to Intermediate Metabolizer. CPIC Level A pair(s) for this call: clopidogrel. Your medication list includes clopidogrel and escitalopram, which PharmCAT reports for this gene.</p>    <ul class="rec-limits">      <li>This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result.</li>      <li>CPIC guidance is written for a prescriber choosing a specific drug for a specific person. It is not a reason to change an existing medication on your own.</li>      <li>This is a drug you are currently taking. It is still not a reason to change or stop anything on your own — take it to your prescriber or pharmacist.</li>    </ul>  </details>
+  <details class="rec-more">
+    <summary>Sources</summary>
+    <p class="note rec-source">CPIC (Clinical Pharmacogenetics Implementation Consortium) guideline, applied by PharmCAT. cpicpgx.org</p>
+    <p class="note">Record: <code>CYP2C19 *1/*2</code></p>    <p class="note">On: CPIC Level A (CPIC gene-drug pair table, Level A only, transcribed 2026-08-14)</p>  </details>
+</div>
+<h3>Called genes</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Call</th><th data-sortable>Phenotype</th><th data-sortable>Drugs</th><th data-sortable>Confidence</th></tr></thead>
+  <tbody>    <tr data-origin="callable" data-grade="moderate">
+      <td>CYP2C19</td>
+      <td><code>*1/*2</code></td>
+      <td>Intermediate Metabolizer</td>
+      <td>clopidogrel; citalopram; escitalopram</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr data-origin="callable" data-grade="moderate">
+      <td>ABCG2</td>
+      <td><code>rs2231142 G/G</code></td>
+      <td>Normal Function</td>
+      <td>allopurinol; rosuvastatin</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><h3>Tagged proxy results (not sequenced types)</h3>
+<p class="note">
+  Tagged proxy results are single chip SNPs, not sequenced gene types; a negative result is untested, not clear.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Call</th><th data-sortable>Phenotype</th><th data-sortable>Drugs</th><th data-sortable>Confidence</th></tr></thead>
+  <tbody>    <tr data-origin="tagged" data-grade="moderate">
+      <td>HLA-B*57:01</td>
+      <td><code>rs2395029 T/T</code></td>
+      <td>This SNP not detected; other variants not tested</td>
+      <td>abacavir</td>
+      <td><span class="badge moderate">moderate</span></td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><h3>Not callable from this data</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Drugs affected</th><th data-sortable>Currently taking</th><th data-sortable>Why it could not be called</th></tr></thead>
+  <tbody>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>CYP2D6</td>
+      <td>codeine; tramadol; atomoxetine</td>
+      <td></td>
+      <td class="muted">CYP2D6 activity depends on copy number an array cannot see.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>CYP2C9</td>
+      <td>warfarin; celecoxib</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>SLCO1B1</td>
+      <td>atorvastatin; simvastatin</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>DPYD</td>
+      <td>fluorouracil; capecitabine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>TPMT</td>
+      <td>azathioprine; mercaptopurine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>HLA-B</td>
+      <td>abacavir; carbamazepine; allopurinol</td>
+      <td></td>
+      <td class="muted">HLA typing is not possible from this array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>G6PD</td>
+      <td>dapsone; primaquine</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr data-origin="uncallable" data-grade="unreliable">
+      <td>UGT1A1</td>
+      <td>irinotecan; atazanavir</td>
+      <td></td>
+      <td class="muted">Defining positions were not all covered by the array.</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="4" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-clinical" data-view="clinical" hidden>
+<h2>Clinical variants</h2>
+<p class="note">
+  Star ratings are ClinVar's own review status: 4★ practice guideline, 3★ expert panel,
+  2★ multiple submitters without conflict. Only pathogenic and likely-pathogenic
+  classifications at 2★ or above are shown.
+  <strong>Every measured finding here requires confirmation by a clinical laboratory before it
+  means anything.</strong>
+</p><h3>Directly genotyped</h3>
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th data-sortable>Gene</th>
+      <th data-sortable>Variant</th>
+      <th data-sortable>Genotype</th>
+      <th data-sortable>Significance</th>
+      <th data-sortable>Inheritance</th>      <th data-sortable>Condition</th>      <th data-sortable>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>    <tr data-origin="measured" data-grade="high">
+      <td>BRCA1</td>
+      <td><code>rs80357906</code><br><span class="muted">C&rarr;T</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic</td>
+      <td>not recorded</td>      <td>Hereditary breast and ovarian cancer syndrome</td>      <td>
+        <span class="badge high">3★ high</span>
+      </td>
+    </tr>    <tr data-origin="measured" data-grade="moderate">
+      <td>HFE</td>
+      <td><code>rs1800562</code><br><span class="muted">G&rarr;A</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic</td>
+      <td>not recorded</td>      <td>Hereditary haemochromatosis</td>      <td>
+        <span class="badge moderate">2★ moderate</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="7" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-ancestry" data-view="ancestry" hidden>
+<h2>Ancestry</h2><p>
+  Closest reference super-population: <strong>EUR</strong>
+  — 4,000 of the model's sites observed (88% coverage).
+</p><p class="note">
+  Ancestry is reported because it determines which reference population the polygenic
+  score percentiles are computed against — not as an ancestry product in itself.</p><div class="curiosity">
+<h3>Haplogroups — for interest only</h3>
+<p>
+  A haplogroup is a branch of the human family tree: mitochondrial DNA traces
+  your mother's mother's line, and the Y chromosome traces your father's
+  father's line. They are ancestry labels. They say nothing about your health,
+  and nothing here is a medical finding.
+</p>
+<p>  Maternal line (mtDNA): <strong>H</strong>, from 4 mitochondrial site(s).  <br>  Paternal line (Y): not determined — not determined from this input</p>
+<p class="note">
+  Consumer arrays assay very few mitochondrial and Y positions, so these labels
+  are broad branches rather than precise ones; a deeper branch would need
+  sequencing. Called with haplogrep3  (phylotree-rcrs@17.2) and yhaplo .
+</p>
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-run" data-view="run" hidden>
+<h2>This run</h2>
+<div class="grid">
+  <div class="stat"><div class="label">Variants in the export</div><div class="value">600,000</div></div>  <div class="stat"><div class="label">After imputation</div><div class="value">1,200,000</div></div>
+  <div class="stat"><div class="label">Density gain</div><div class="value">24×</div></div>  <div class="stat"><div class="label">Genome build</div><div class="value">GRCh38</div></div>  <div class="stat"><div class="label">Chip</div><div class="value">Illumina GSA</div></div>  <div class="stat"><div class="label">Inferred sex</div><div class="value">female</div></div></div><h3>Imputation by chromosome</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Chr</th><th data-sortable>Array sites</th><th data-sortable>Conformed</th><th data-sortable>Dropped</th><th data-sortable>Retained</th><th data-sortable>Mean DR2</th></tr></thead>
+  <tbody>    <tr>
+      <td>1</td>
+      <td data-value="50000">50,000</td>
+      <td data-value="49000">49,000</td>
+      <td data-value="1000">1,000</td>
+      <td data-value="1200000">1,200,000</td>
+      <td data-value="0.94">0.940</td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="6" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">
+  Only the more certain fill-ins were kept (DR2 &ge; 0.8).
+  DR2 is how sure that guess is; weaker guesses are dropped so they do not pad the count.
+  Sites used only for ancestry matching are kept regardless and are not used as clinical findings.
+</p><p class="note">
+  Generated from constructed preview (not a pipeline run).
+  Polygenic scores from the PGS Catalog; clinical annotations from ClinVar;
+  pharmacogenomics from PharmCAT/CPIC; catalogue variants from the in-repo panel.</p>
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-genotypes" data-view="genotypes" hidden>
+<h2>Your genotypes</h2>
+<p class="note">What the catalogue variants on this chip say, what your call is, and what that call means for you. These describe associations, not actions. Nothing here is a recommendation.</p>
+<p class="note">
+  Catalogue: 5 measured, 0 imputed, 0 not on this chip.
+  2 of the measured ones differed from typical.  Catalogue rows describe associations, not actions.
+</p>
+<article class="snp-card" data-snp="rs1815739" data-search="actn3 rs1815739 actn3 r577x the “sprinter gene”, which explains very little. yang’s study compared elite white australian athletes with white controls. rr was 50% of sprint and power athletes versus 30% of controls, while xx was 6% versus 18%; the study reported group differences, not a prediction for one person." data-noteworthy="true">
+<header class="snp-head"><h4>ACTN3 — ACTN3 R577X</h4><span class="badge moderate">Noteworthy</span><span class="badge low">preliminary</span></header>
+<p class="snp-headline">The “sprinter gene”, which explains very little.</p><p class="snp-function"><strong>What the gene does.</strong> ACTN3 helps anchor actin filaments in fast skeletal muscle fibres.</p><p class="snp-genotype"><strong>Your genotype.</strong> <code>1/1</code></p>
+<p class="snp-for-you"><strong>What this means for you.</strong> In one Australian study, this call showed up less often among sprint and power athletes than among controls. About one in five Europeans have it. It does not say how you will perform.</p><p class="snp-story"><strong>What the paper found.</strong> Yang’s study compared elite white Australian athletes with white controls. RR was 50% of sprint and power athletes versus 30% of controls, while XX was 6% versus 18%; the study reported group differences, not a prediction for one person.</p><p class="snp-citation muted">Yang 2003, Am J Hum Genet</p>
+<p class="snp-guard muted">An association, not an instruction. Nothing here is a reason to start, stop or change anything.</p>
+</article>
+<h3>The rest of the catalogue results</h3><div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Gene</th><th data-sortable>Finding</th><th data-sortable>Genotype</th><th data-sortable>What it means</th><th data-sortable>Evidence</th></tr></thead>
+  <tbody>    <tr data-origin="panel" data-grade="moderate">
+      <td>LCT</td>
+      <td>Lactase persistence tag</td>
+      <td><code>0/1</code></td>
+      <td>One copy of the European lactase-persistence allele. Usually enough for adult lactose digestion.</td>
+      <td>
+        <span class="badge moderate">supported</span>
+        <br><span class="muted">Enattah 2002</span>
+      </td>
+    </tr>    <tr data-origin="panel" data-grade="moderate">
+      <td>F5</td>
+      <td>Factor V Leiden</td>
+      <td><code>0/1</code></td>
+      <td>One copy of factor V Leiden. Associated with higher venous thrombosis risk.</td>
+      <td>
+        <span class="badge moderate">supported</span>
+        <br><span class="muted">Bertina 1994, Nature</span>
+      </td>
+    </tr>    <tr class="no-filter-match-row" style="display:none;"><td colspan="5" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div><p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-topics" data-view="topics" hidden>
+<h2>Topics</h2><p class="note">Topic packs group the catalogue variants that speak to one subject. Only variants already in this catalogue appear here.</p>
+<div class="topic-strip"><a class="topic-chip" data-topic="apoe" href="#topic-apoe">APOE <span class="n">0</span></a><a class="topic-chip" data-topic="methylation" href="#topic-methylation">Methylation <span class="n">0</span></a><a class="topic-chip" data-topic="vitamin_d_iron" href="#topic-vitamin_d_iron">Vitamin D and iron <span class="n">0</span></a><a class="topic-chip" data-topic="caffeine_alcohol" href="#topic-caffeine_alcohol">Caffeine and alcohol <span class="n">0</span></a><a class="topic-chip" data-topic="fitness" href="#topic-fitness">Fitness <span class="n">1</span></a><a class="topic-chip" data-topic="weight_blood_sugar" href="#topic-weight_blood_sugar">Weight and blood sugar <span class="n">0</span></a><a class="topic-chip" data-topic="heart_lipids" href="#topic-heart_lipids">Heart and lipids <span class="n">0</span></a><a class="topic-chip" data-topic="taste" href="#topic-taste">Taste <span class="n">0</span></a></div>
+<section class="topic-pack" id="topic-apoe" data-topic="apoe"><h3>APOE</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-methylation" data-topic="methylation"><h3>Methylation</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-vitamin_d_iron" data-topic="vitamin_d_iron"><h3>Vitamin D and iron</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-caffeine_alcohol" data-topic="caffeine_alcohol"><h3>Caffeine and alcohol</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-fitness" data-topic="fitness"><h3>Fitness</h3><article class="snp-card" data-snp="rs1815739" data-search="actn3 rs1815739 actn3 r577x the “sprinter gene”, which explains very little. yang’s study compared elite white australian athletes with white controls. rr was 50% of sprint and power athletes versus 30% of controls, while xx was 6% versus 18%; the study reported group differences, not a prediction for one person." data-noteworthy="true">
+<header class="snp-head"><h4>ACTN3 — ACTN3 R577X</h4><span class="badge moderate">Noteworthy</span><span class="badge low">preliminary</span></header>
+<p class="snp-headline">The “sprinter gene”, which explains very little.</p><p class="snp-function"><strong>What the gene does.</strong> ACTN3 helps anchor actin filaments in fast skeletal muscle fibres.</p><p class="snp-genotype"><strong>Your genotype.</strong> <code>1/1</code></p>
+<p class="snp-for-you"><strong>What this means for you.</strong> In one Australian study, this call showed up less often among sprint and power athletes than among controls. About one in five Europeans have it. It does not say how you will perform.</p><p class="snp-story"><strong>What the paper found.</strong> Yang’s study compared elite white Australian athletes with white controls. RR was 50% of sprint and power athletes versus 30% of controls, while XX was 6% versus 18%; the study reported group differences, not a prediction for one person.</p><p class="snp-citation muted">Yang 2003, Am J Hum Genet</p>
+<p class="snp-guard muted">An association, not an instruction. Nothing here is a reason to start, stop or change anything.</p>
+</article>
+</section><section class="topic-pack" id="topic-weight_blood_sugar" data-topic="weight_blood_sugar"><h3>Weight and blood sugar</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-heart_lipids" data-topic="heart_lipids"><h3>Heart and lipids</h3><p class="empty">No stories in this topic yet.</p></section><section class="topic-pack" id="topic-taste" data-topic="taste"><h3>Taste</h3><p class="empty">No stories in this topic yet.</p></section><p class="empty section-empty">No matching findings in this part.</p>
+</div></details>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const filterInput = document.getElementById("table-filter");
+  const viewButtons = document.querySelectorAll(".view-btn");
+  const summary = document.getElementById("filter-summary");
+  const knownViews = ["overview", "categories", "genotypes", "topics", "medications", "clinical", "ancestry", "run"];
+  let view = "overview";
+
+  function viewsFor(el) {
+    const raw = el.getAttribute("data-for-views");
+    return raw ? raw.split(/\s+/) : null;
+  }
+
+  function syncFacetVisibility() {
+    document.querySelectorAll("[data-for-views]").forEach(function (el) {
+      const allowed = viewsFor(el);
+      el.hidden = allowed ? allowed.indexOf(view) === -1 : false;
+    });
+  }
+
+  function selected(facetName) {
+    const root = document.querySelector('.facet[data-facet="' + facetName + '"]');
+    if (!root || root.hidden) return null;
+    const boxes = [];
+    root.querySelectorAll('input[type="checkbox"]').forEach(function (box) {
+      const wrap = box.closest("[data-for-views]");
+      if (wrap && wrap.hidden) return;
+      boxes.push(box);
+    });
+    if (!boxes.length) return null;
+    const on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    if (on.length === boxes.length) return null;
+    return new Set(on);
+  }
+
+  function textMatch(el, q) {
+    if (!q) return true;
+    if (el.textContent.toLowerCase().indexOf(q) !== -1) return true;
+    // SNP cards carry gene/rsID/title/story in data-search: the rsID is not
+    // printed in the card, so textContent alone cannot match it.
+    const extra = el.getAttribute("data-search");
+    return !!extra && extra.toLowerCase().indexOf(q) !== -1;
+  }
+
+  function cardMatches(card, q, kind, evidence) {
+    if (!textMatch(card, q)) return false;
+    if (kind) {
+      const k = card.getAttribute("data-kind");
+      if (k && !kind.has(k)) return false;
+    }
+    if (evidence) {
+      const g = card.getAttribute("data-grade");
+      if (g && g !== "guideline" && !evidence.has(g)) return false;
+    }
+    return true;
+  }
+
+  function rowMatches(tr, q, origin, confidence) {
+    if (!textMatch(tr, q)) return false;
+    if (origin) {
+      const o = tr.getAttribute("data-origin");
+      if (o && !origin.has(o)) return false;
+    }
+    if (confidence) {
+      const g = tr.getAttribute("data-grade");
+      if (g && !confidence.has(g)) return false;
+    }
+    return true;
+  }
+
+  function filterTables(root, q, origin, confidence) {
+    let visible = 0;
+    let total = 0;
+    root.querySelectorAll("table").forEach(function (table) {
+      const rows = table.querySelectorAll("tbody tr:not(.no-filter-match-row)");
+      let visibleCount = 0;
+      rows.forEach(function (tr) {
+        total++;
+        const match = rowMatches(tr, q, origin, confidence);
+        tr.style.display = match ? "" : "none";
+        if (match) {
+          visibleCount++;
+          visible++;
+        }
+      });
+      const noMatchRow = table.querySelector(".no-filter-match-row");
+      if (noMatchRow) {
+        noMatchRow.style.display = (rows.length > 0 && visibleCount === 0) ? "" : "none";
+      }
+    });
+    return { visible: visible, total: total };
+  }
+
+  function filterCards(root, q, kind, evidence) {
+    let recVisible = 0;
+    let recTotal = 0;
+    root.querySelectorAll(".rec-card, .snp-card, .checked-hit").forEach(function (card) {
+      recTotal++;
+      const match = cardMatches(card, q, kind, evidence);
+      card.style.display = match ? "" : "none";
+      if (match) recVisible++;
+    });
+    const empty = root.querySelector(":scope > .section-empty");
+    if (empty && recTotal > 0) {
+      empty.style.display = (recVisible === 0) ? "block" : "none";
+    }
+    return { visible: recVisible, total: recTotal };
+  }
+
+  function applyFilters() {
+    const q = filterInput ? filterInput.value.trim().toLowerCase() : "";
+    const include = selected("include");
+    const kind = selected("kind");
+    const evidence = selected("evidence");
+    const domain = selected("domain");
+    const origin = selected("origin");
+    const confidence = selected("confidence");
+    let hidden = 0;
+
+    document.querySelectorAll(".view-panel").forEach(function (panel) {
+      const name = panel.getAttribute("data-view");
+      const show = name === view;
+      if (show) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+      if (!show) return;
+
+      if (name === "overview") {
+        panel.querySelectorAll("section[data-section]").forEach(function (sec) {
+          const secName = sec.getAttribute("data-section");
+          const showSection = !include || include.has(secName);
+          sec.style.display = showSection ? "" : "none";
+          if (!showSection) return;
+          const cards = filterCards(sec, q, kind, evidence);
+          const tables = filterTables(sec, q, origin, confidence);
+          hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+        });
+      } else if (name === "categories") {
+        let anyVisible = 0;
+        panel.querySelectorAll(".category-block").forEach(function (block) {
+          const key = block.getAttribute("data-category");
+          const showBlock = !domain || domain.has(key);
+          if (!showBlock) {
+            block.style.display = "none";
+            return;
+          }
+          const cards = filterCards(block, q, kind, evidence);
+          const tables = filterTables(block, q, origin, confidence);
+          hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+          const hasVisible = cards.visible + tables.visible > 0 || (!q && !origin && !confidence && cards.total + tables.total === 0);
+          block.style.display = hasVisible ? "" : "none";
+          if (hasVisible) anyVisible++;
+          const blockEmpty = block.querySelector(":scope > .section-empty");
+          if (blockEmpty) blockEmpty.style.display = "none";
+        });
+        const panelEmpty = panel.querySelector(":scope > .section-empty");
+        if (panelEmpty) {
+          panelEmpty.style.display = anyVisible === 0 ? "block" : "none";
+        }
+      } else {
+        const cards = filterCards(panel, q, kind, evidence);
+        const tables = filterTables(panel, q, origin, confidence);
+        hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+        if (name === "topics") {
+          panel.querySelectorAll(".topic-pack").forEach(function (pack) {
+            const anyVisible = !q || Array.prototype.some.call(
+              pack.querySelectorAll(".snp-card"),
+              function (c) { return c.style.display !== "none"; }
+            );
+            pack.style.display = anyVisible ? "" : "none";
+          });
+          panel.querySelectorAll(".topic-chip").forEach(function (chip) {
+            const key = chip.getAttribute("data-topic");
+            const pack = key && panel.querySelector('.topic-pack[data-topic="' + key + '"]');
+            chip.style.display = (pack && pack.style.display === "none") ? "none" : "";
+          });
+        }
+      }
+    });
+
+    if (summary) {
+      const active = include || kind || evidence || domain || origin || confidence || q;
+      summary.textContent = active ? (hidden + " hidden") : "";
+    }
+  }
+
+  function setView(next) {
+    if (knownViews.indexOf(next) === -1) next = "overview";
+    view = next;
+    viewButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-view") === view ? "true" : "false");
+    });
+    syncFacetVisibility();
+    if (location.hash.replace("#", "") !== view) {
+      history.replaceState(null, "", "#" + view);
+    }
+    applyFilters();
+  }
+
+  viewButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setView(btn.getAttribute("data-view") || "overview");
+    });
+  });
+
+  document.querySelectorAll('.facet input[type="checkbox"]').forEach(function (box) {
+    box.addEventListener("change", applyFilters);
+  });
+
+  const clearBtn = document.getElementById("filter-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      document.querySelectorAll('.facet input[type="checkbox"]').forEach(function (box) {
+        box.checked = true;
+      });
+      if (filterInput) filterInput.value = "";
+      applyFilters();
+    });
+  }
+
+  if (filterInput) {
+    filterInput.addEventListener("input", applyFilters);
+  }
+
+  document.querySelectorAll("th[data-sortable]").forEach(function (th) {
+    th.addEventListener("click", function () {
+      const table = th.closest("table");
+      const tbody = table.querySelector("tbody");
+      if (!tbody) return;
+      const thList = Array.from(th.parentNode.children);
+      const colIndex = thList.indexOf(th);
+      const isAsc = th.classList.contains("sort-asc");
+      thList.forEach(function (h) {
+        h.classList.remove("sort-asc", "sort-desc");
+      });
+      th.classList.add(isAsc ? "sort-desc" : "sort-asc");
+      const dir = isAsc ? -1 : 1;
+
+      const rows = Array.from(tbody.querySelectorAll("tr:not(.no-filter-match-row)"));
+      rows.sort(function (a, b) {
+        const cellA = a.children[colIndex];
+        const cellB = b.children[colIndex];
+        if (!cellA || !cellB) return 0;
+        const valA = cellA.dataset.value !== undefined ? cellA.dataset.value : cellA.textContent.trim();
+        const valB = cellB.dataset.value !== undefined ? cellB.dataset.value : cellB.textContent.trim();
+        const numA = parseFloat(valA);
+        const numB = parseFloat(valB);
+        if (!isNaN(numA) && !isNaN(numB) && !isNaN(valA) && !isNaN(valB)) {
+          return (numA - numB) * dir;
+        }
+        return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: "base" }) * dir;
+      });
+
+      rows.forEach(function (tr) {
+        tbody.appendChild(tr);
+      });
+      const noMatchRow = tbody.querySelector(".no-filter-match-row");
+      if (noMatchRow) {
+        tbody.appendChild(noMatchRow);
+      }
+    });
+  });
+
+  // Cosmetic only: the server ignores this parameter; do not make a copied URL look like an opt-in.
+  const params = new URLSearchParams(location.search);
+  if (params.has("limited")) {
+    params.delete("limited");
+    const q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  }
+  const initial = location.hash.replace("#", "");
+  setView(initial || "overview");
+});
+</script>
+</body>
+</html>

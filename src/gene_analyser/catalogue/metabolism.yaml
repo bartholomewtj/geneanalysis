@@ -1,0 +1,821 @@
+- id: rs7903146
+  gene: TCF7L2
+  name: TCF7L2 type 2 diabetes tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 10
+    pos: 112998590
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the type 2 diabetes risk allele at this site. Dupuis's Table 1 gives T an odds ratio of 1.40 for type 2 diabetes (95% CI 1.34 to 1.46, p 2e-51) in 8,130 cases and 38,987 controls of European ancestry - a DIAGRAM+ figure the table reproduces - and Dupuis's own measurement in about 45,000 non-diabetic Europeans puts each T copy 0.023 mmol/L higher on fasting glucose (se 0.004, p 3e-8), with lower beta-cell function. Not a diagnosis. rs12255372 below reads the same TCF7L2 signal from Grant's own tag - one finding, not two."
+    0/1: "One copy of T, the type 2 diabetes risk allele (odds ratio 1.40, 95% CI 1.34 to 1.46, in 8,130 cases and 38,987 controls of European ancestry; 0.023 mmol/L higher fasting glucose per copy in about 45,000 non-diabetic Europeans), and one copy of C. TCF7L2 carries the largest common-variant signal known for type 2 diabetes, but that is a population odds ratio, not a diagnosis. rs12255372 below reads the same TCF7L2 signal - one finding, not two."
+    1/1: "Two copies of T, the type 2 diabetes risk allele (odds ratio 1.40 per copy, 95% CI 1.34 to 1.46, in 8,130 cases and 38,987 controls of European ancestry; 0.023 mmol/L higher fasting glucose per copy in about 45,000 non-diabetic Europeans). T is on about 32% of European chromosomes, so this genotype is uncommon rather than rare. Not a diagnosis. rs12255372 below reads the same TCF7L2 signal - one finding, not two."
+  function: 'TCF7L2 helps regulate gene expression in pancreatic beta cells and glucose metabolism.'
+  headline: 'A diabetes association, not a diagnosis.'
+  story: 'Dupuis’s 2010 meta-analysis studied non-diabetic Europeans and reported 0.023 mmol/L higher fasting glucose per T copy in about 45,000 people. Its diabetes comparison gave an odds ratio of 1.40 per T copy in 8,130 cases and 38,987 controls of European ancestry.'
+  topics: [weight_blood_sugar]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, about the same chance of type 2 diabetes as people with no copies of the risk allele, in large European-ancestry studies. Not a diagnosis."
+    0/1: "You have a higher chance of type 2 diabetes than people with no copies of this risk allele, in large European-ancestry studies. Still a small piece of the picture. Not a diagnosis."
+    1/1: "You have a higher chance of type 2 diabetes than people with no copies of this risk allele, in large European-ancestry studies. Two copies raise the chance more than one. Still not a diagnosis."
+  citation: Dupuis 2010, Nat Genet
+
+- id: rs12255372
+  gene: TCF7L2
+  name: TCF7L2 rs12255372
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 10
+    pos: 113049143
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G. No copies of T, the type 2 diabetes risk allele at this site. Grant's own figure for this SNP is a relative risk of 1.52 per T copy (p 2.5e-16), combined across three European cohorts - Icelandic, Danish and US European-American. Grant's better-known relative risks of 1.45 and 2.41 belong to the DG10S478 microsatellite, not to this SNP; rs12255372 tags that microsatellite almost perfectly (r2 0.95 in CEU HapMap). The same TCF7L2 signal as rs7903146 above - one finding, not two."
+    0/1: "One copy of T, the type 2 diabetes risk allele (relative risk 1.52 per copy, p 2.5e-16, combined across Icelandic, Danish and US European-American cohorts), and one copy of G. Grant's 1.45 and 2.41 are the DG10S478 microsatellite's genotype relative risks, not this SNP's - T here tags that microsatellite's at-risk alleles at r2 0.95 in CEU HapMap. A population association, not a diagnosis. The same TCF7L2 signal as rs7903146 above - one finding, not two."
+    1/1: "Two copies of T, the type 2 diabetes risk allele (relative risk 1.52 per copy under a multiplicative model, p 2.5e-16, combined across Icelandic, Danish and US European-American cohorts). Grant gives no separate genotype figure for this SNP: the 1.45 for heterozygous and 2.41 for homozygous carriers are the DG10S478 microsatellite's, and this SNP tags it at r2 0.95 in CEU HapMap. Not a diagnosis. The same TCF7L2 signal as rs7903146 above - one finding, not two."
+  citation: Grant 2006, Nat Genet
+
+- id: rs9939609
+  gene: FTO
+  name: FTO obesity tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 53786615
+    ref: T
+    alt: A
+  genotypes:
+    0/0: "Two copies of T. No copies of A, the BMI-raising allele at this site. Across Frayling's seven adult population-based studies each A copy raised BMI by about 0.36 kg/m2 (median across studies, range 0.34 to 0.46) and raised the odds of obesity by 1.31 (95% CI 1.23 to 1.39, p 6e-16), in 38,759 white European participants across 13 cohorts. This is the same FTO intron-1 signal as rs1558902 below - one finding, not two."
+    0/1: "One copy of A, the BMI-raising allele (about 0.36 kg/m2 per copy, median across seven adult population-based studies; obesity odds ratio 1.31 per copy, 95% CI 1.23 to 1.39, in 38,759 white European participants), and one copy of T. A small effect next to everything else that sets body weight - the variant explains about 1% of BMI variation. The same FTO intron-1 signal as rs1558902 below - one finding, not two."
+    1/1: "Two copies of A, the BMI-raising allele. Frayling compared this genotype against TT directly: 1.67 times the odds of obesity (95% CI 1.47 to 1.89, p 1e-14) and about 3 kg more body weight, in white European adults. Per copy the effect is about 0.36 kg/m2, and the variant explains about 1% of BMI variation. The same FTO intron-1 signal as rs1558902 below - one finding, not two."
+  function: 'FTO is involved in energy balance, although the mechanism behind its common BMI association is not simple.'
+  headline: 'A common weight variant, and still a small one.'
+  story: 'Frayling’s seven adult population-based studies found a median per-study BMI difference of about 0.36 kg/m2 per A copy, across 19,424 white European adults. Across 13 cohorts and 38,759 white European participants, the pooled obesity odds ratio was 1.31 per copy: a population association, not a verdict about an individual.'
+  topics: [weight_blood_sugar]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, about the same chance of obesity as people with no copies of the BMI-raising allele, in European-ancestry studies. Weight is mostly everything else. Not a diagnosis."
+    0/1: "You have a slightly higher chance of obesity, and a little higher weight on average, than people with no copies of this allele, in European-ancestry studies. Small effect. Not a diagnosis."
+    1/1: "You have a higher chance of obesity, and a higher weight on average, than people with no copies of this allele, in European-ancestry studies. Still a small piece of body weight. Not a diagnosis."
+  citation: Frayling 2007, Science
+
+- id: rs1558902
+  gene: FTO
+  name: FTO rs1558902
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 53769662
+    ref: T
+    alt: A
+  genotypes:
+    0/0: "Two copies of T. No copies of A, the BMI-raising allele at this site. The same FTO signal is already listed above as rs9939609 - one finding, not two."
+    0/1: "One copy of A, the allele associated with higher BMI (0.39 kg/m2 higher per A allele, in adults of European descent), and one copy of T. A small effect next to everything else that sets body weight. The same FTO signal is already listed above as rs9939609 - one finding, not two."
+    1/1: "Two copies of A, the allele associated with higher BMI (0.39 kg/m2 higher per A allele, in adults of European descent). A small effect next to everything else that sets body weight. The same FTO signal is already listed above as rs9939609 - one finding, not two."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs17782313
+  gene: MC4R
+  name: MC4R obesity tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 18
+    pos: 60183864
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site. The MC4R entry below (rs571312) is the same signal read by a later study, not a second one."
+    0/1: "One copy of C, the allele associated with higher BMI (about 0.22 kg/m2 higher per C allele, in 77,228 adults of European descent), and one copy of T. Each copy also raised the odds of being obese by about 12%. The MC4R entry below (rs571312) is the same signal read by a later study, not a second one."
+    1/1: "Two copies of C, the allele associated with higher BMI (about 0.22 kg/m2 higher per C allele, in 77,228 adults of European descent). Each copy also raised the odds of being obese by about 12%. The MC4R entry below (rs571312) is the same signal read by a later study, not a second one."
+  citation: Loos 2008, Nat Genet
+
+- id: rs571312
+  gene: MC4R
+  name: MC4R rs571312
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 18
+    pos: 60172536
+    ref: C
+    alt: A
+  genotypes:
+    0/0: "Two copies of C. No copies of A, the BMI-raising allele at this site. This is the same MC4R signal as rs17782313 above, read in a larger study - one finding, not two."
+    0/1: "One copy of A, the allele associated with higher BMI (0.23 kg/m2 higher per A allele, in adults of European descent), and one copy of C. A small effect. This is the same MC4R signal as rs17782313 above, read in a larger study - one finding, not two."
+    1/1: "Two copies of A, the allele associated with higher BMI (0.23 kg/m2 higher per A allele, in adults of European descent). A small effect. This is the same MC4R signal as rs17782313 above, read in a larger study - one finding, not two."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs1801282
+  gene: PPARG
+  name: PPARG P12A
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 12351626
+    ref: C
+    alt: G
+  genotypes:
+    0/0: No copies of PPARG P12A.
+    0/1: One copy of P12A. The alanine allele is associated with slightly lower type 2 diabetes risk.
+    1/1: Two copies of P12A. Associated with slightly lower type 2 diabetes risk.
+  citation: Altshuler 2000, Nat Genet
+
+- id: rs5219
+  gene: KCNJ11
+  name: KCNJ11 E23K
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 17388025
+    ref: T
+    alt: C
+  genotypes:
+    0/0: Two copies of E23K, the allele associated with type 2 diabetes in GWAS. Not a diagnosis.
+    0/1: One copy of E23K, the allele associated with type 2 diabetes in GWAS, and one copy of the E23 form. Not a diagnosis.
+    1/1: No copies of E23K; two copies of the E23 form.
+  citation: Gloyn 2003, Diabetes
+
+- id: rs13266634
+  gene: SLC30A8
+  name: SLC30A8 R325W
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 8
+    pos: 117172544
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of Arg325 (the C allele), the form associated with higher type 2 diabetes risk in GWAS, and no copies of Trp325. Not a diagnosis."
+    0/1: "One copy of Arg325 (C), the allele associated with higher type 2 diabetes risk in GWAS, and one copy of Trp325 (T), the lower-risk form at this site. Not a diagnosis."
+    1/1: "Two copies of Trp325 (T), the lower-risk form at this site, and no copies of Arg325 (C). Not a diagnosis."
+  citation: Sladek 2007, Nature
+
+- id: rs4402960
+  gene: IGF2BP2
+  name: IGF2BP2 diabetes tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 185793899
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "No copies of T, the type 2 diabetes risk allele at this site. Two copies of G."
+    0/1: "One copy of T, the allele associated with type 2 diabetes (odds ratio 1.14 per T allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent), and one copy of G. A small effect, and not a diagnosis."
+    1/1: "Two copies of T, the allele associated with type 2 diabetes (odds ratio 1.14 per T allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent). A small effect, and not a diagnosis."
+  citation: Zeggini 2007, Science
+
+- id: rs10811661
+  gene: CDKN2A
+  name: CDKN2A/B diabetes tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 9
+    pos: 22134095
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, the allele associated with type 2 diabetes (odds ratio 1.20 per T allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent). T is the common form here, on about 83% of European chromosomes, so this is the usual genotype rather than an unusual one. A small effect, and not a diagnosis. This 9p21 variant is distinct from the coronary tags at the same locus."
+    0/1: "One copy of T, the allele associated with type 2 diabetes (odds ratio 1.20 per T allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent), and one copy of C. A small effect, and not a diagnosis. This 9p21 variant is distinct from the coronary tags at the same locus."
+    1/1: "Two copies of C. No copies of T, the type 2 diabetes risk allele at this site - C is the less common form, on about 17% of European chromosomes. This 9p21 variant is distinct from the coronary tags at the same locus."
+  citation: Zeggini 2007, Science
+
+- id: rs10946398
+  gene: CDKAL1
+  name: CDKAL1 rs10946398
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 20660803
+    ref: A
+    alt: C
+  genotypes:
+    0/0: "No copies of C, the type 2 diabetes risk allele at this site. Two copies of A."
+    0/1: "One copy of C, the allele associated with type 2 diabetes (odds ratio 1.12 per C allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent), and one copy of A. A small effect, and not a diagnosis."
+    1/1: "Two copies of C, the allele associated with type 2 diabetes (odds ratio 1.12 per C allele, in 14,586 people with type 2 diabetes and 17,968 controls of European descent). A small effect, and not a diagnosis."
+  citation: Zeggini 2007, Science
+
+- id: rs738409
+  gene: PNPLA3
+  name: PNPLA3 I148M
+  category: metabolism
+  tier: supported
+  grch38:
+    chrom: 22
+    pos: 43928847
+    ref: C
+    alt: G
+  genotypes:
+    0/0: No copies of PNPLA3 I148M.
+    0/1: One copy of I148M. Associated with higher liver-fat and NAFLD risk in population studies.
+    1/1: Two copies of I148M. Stronger association with liver fat and NAFLD than one copy.
+  citation: Romeo 2008, Nat Genet
+
+- id: rs58542926
+  gene: TM6SF2
+  name: TM6SF2 E167K
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 19268740
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of TM6SF2 E167K.
+    0/1: One copy of E167K. Associated with liver fat and lower circulating lipids.
+    1/1: Two copies of E167K. Same association, larger effect.
+  citation: Kozlitina 2014, Nat Genet
+
+- id: rs1260326
+  gene: GCKR
+  name: GCKR P446L
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 27508073
+    ref: T
+    alt: C
+  genotypes:
+    0/0: Two copies of P446L, the allele associated with higher triglycerides and lower fasting glucose.
+    0/1: One copy of P446L and one copy of the 446P form.
+    1/1: No copies of P446L; two copies of the 446P form.
+  citation: Orho-Melander 2008, Diabetes
+
+- id: rs964184
+  gene: ZPR1
+  name: ZPR1/APOA5 triglyceride tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 116778201
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of G, the allele associated with higher blood triglycerides (16.95 mg/dL higher per G allele, in 96,598 people of European descent). G is the less common form here, on about 13% of European chromosomes, so two copies is unusual. Diet, alcohol and body weight move triglycerides far more than this variant does."
+    0/1: "One copy of G, the allele associated with higher blood triglycerides (16.95 mg/dL higher per G allele, in 96,598 people of European descent), and one copy of C. Diet, alcohol and body weight move triglycerides far more than this variant does."
+    1/1: "Two copies of C. This is the lower-triglyceride form at this site; the raising allele here is G. Diet, alcohol and body weight move triglycerides far more than this variant does."
+  citation: Teslovich 2010, Nature
+
+- id: rs17321515
+  gene: TRIB1
+  name: TRIB1 triglyceride tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 8
+    pos: 125474167
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the triglyceride-lowering allele here, so this is the higher-triglyceride genotype rather than a no-copies result."
+    0/1: "One copy of G, associated with lower blood triglycerides, and one copy of A. Kathiresan reports 0.08 standard deviations lower per G copy on a standardised residual of log-transformed triglycerides adjusted for age, sex and diabetes status - it is not mg/dL. Measured in 2,758 discovery adults plus up to 18,554 European replication participants."
+    1/1: "Two copies of G, associated with lower triglycerides (0.08 standard deviations lower per copy on the standardised log-triglyceride scale, not mg/dL). The same allele went with slightly lower LDL and higher HDL. Measured in 2,758 discovery adults plus up to 18,554 European replication participants; a follow-up in 4,259 Chinese, Indian and Malay adults in Singapore did not replicate this locus."
+  citation: Kathiresan 2008, Nat Genet
+
+- id: rs662799
+  gene: APOA5
+  name: "APOA5 -1131T>C"
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 116792991
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "No copies of APOA5 -1131T>C."
+    0/1: One copy of a promoter variant associated with higher triglycerides.
+    1/1: Two copies of a promoter variant associated with higher triglycerides.
+  citation: Pennacchio 2001, Science
+
+- id: rs2231142
+  gene: ABCG2
+  name: ABCG2 Q141K (urate/gout)
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 88131171
+    ref: G
+    alt: T
+  genotypes:
+    0/0: No copies of ABCG2 Q141K.
+    0/1: One copy of Q141K. Associated with higher urate and gout risk.
+    1/1: Two copies of Q141K. Stronger urate/gout association than one copy.
+  citation: Dehghan 2008, Lancet
+
+- id: rs16890979
+  gene: SLC2A9
+  name: SLC2A9 urate tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 9920543
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the urate-lowering allele at this site, so this is the higher-urate genotype here. The effect on urate was much larger in women than in men. High urate is what causes gout, but this is one input among several and not a diagnosis."
+    0/1: "One copy of T, the allele associated with lower serum urate and lower odds of gout (odds ratio 0.58 for gout per T allele, in white participants of US and Dutch cohorts), and one copy of C. The effect on urate was much larger in women than in men, and it also held in African-American participants, though the gout association there was not significant. Not a diagnosis."
+    1/1: "Two copies of T, the allele associated with lower serum urate and lower odds of gout (odds ratio 0.58 for gout per T allele, in white participants of US and Dutch cohorts). The effect on urate was much larger in women than in men, and it also held in African-American participants, though the gout association there was not significant. Not a diagnosis."
+  citation: Dehghan 2008, Lancet
+
+- id: rs6548238
+  gene: TMEM18
+  name: TMEM18 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 634905
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site - and C is the common form here, on about 84% of European chromosomes, so this is the uncommon genotype. The TMEM18 entry below (rs2867125) is the same signal read by a later study, not a second one."
+    0/1: "One copy of C, the allele associated with higher BMI (0.26 kg/m2 higher per C allele, in adults of European descent), and one copy of T. A small effect. The TMEM18 entry below (rs2867125) is the same signal read by a later study, not a second one."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.26 kg/m2 higher per C allele, in adults of European descent). C is the common form here, so this is the usual genotype rather than an unusual one. A small effect. The TMEM18 entry below (rs2867125) is the same signal read by a later study, not a second one."
+  citation: Willer 2009, Nat Genet
+
+- id: rs10938397
+  gene: GNPDA2
+  name: GNPDA2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 45180510
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "No copies of G, the BMI-raising allele at this site. Two copies of A."
+    0/1: "One copy of G, the allele associated with higher BMI (0.19 kg/m2 higher per G allele, in adults of European descent), and one copy of A. A small effect."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.19 kg/m2 higher per G allele, in adults of European descent). A small effect."
+  citation: Willer 2009, Nat Genet
+
+- id: rs925946
+  gene: BDNF
+  name: BDNF-region BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 27645655
+    ref: T
+    alt: G
+  genotypes:
+    0/0: "Two copies of T, the BMI-associated allele (T is the reference here). Thorleifsson 2009 reported an obesity OR of 1.11 (95% CI 1.05–1.16, P = 3.5 × 10⁻⁵) for rs925946[T], and a combined BMI effect of 3.85 (s.e.m. 0.63), P = 8.5 × 10⁻¹⁰, in the paper's unit: percentile of s.d."
+    0/1: "One copy of T and one copy of G. The combined BMI effect for rs925946[T] was 3.85 (s.e.m. 0.63), P = 8.5 × 10⁻¹⁰, in the paper's unit: percentile of s.d.; the combined weight effect was 3.74 (0.64), P = 6.2 × 10⁻⁸."
+    1/1: "Two copies of G, the lower-BMI form relative to two copies of T. The paper reports the T allele's obesity association, not a separate G-genotype estimate: OR 1.11 (95% CI 1.05–1.16). The 11p14 signal was significant conditional on rs6265 (P = 0.000082), and the paper calls it probably independent."
+  function: 'BDNF is involved in neuronal signalling and energy balance.'
+  headline: 'A population BMI association, not a personal weight prediction.'
+  story: 'Thorleifsson 2009 reported rs925946[T] as an independent 11p14 signal: obesity OR 1.11 (95% CI 1.05–1.16), and BMI effect 3.85 (s.e.m. 0.63) in the paper’s unit, percentile of s.d. Its other 11p14 entries, rs6265 and rs10767664, sit in the same BDNF region; treat the region as read more than once rather than as three findings.'
+  topics: [weight_blood_sugar]
+  for_you:
+    0/0: "You have a slightly higher chance of obesity than people with two copies of the other form, in the studies this is based on. Small effect. Not a diagnosis."
+    0/1: "You have a slightly higher chance of obesity than people with two copies of the lower-BMI form, in the studies this is based on. Small effect. Not a diagnosis."
+    1/1: "From this variant, a slightly lower chance of obesity than people with two copies of the BMI-associated T allele, in the studies this is based on. Small effect. Not a diagnosis."
+  citation: Thorleifsson 2009, Nat Genet
+
+- id: rs7498665
+  gene: SH2B1
+  name: SH2B1 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 28871920
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site. The catalogue holds a second SH2B1 tag further down this file (rs7359397); the two read the same SH2B1 locus, not two."
+    0/1: "One copy of G, the allele associated with higher BMI (0.15 kg/m2 higher per G allele, in adults of European descent), and one copy of A. A small effect. The catalogue holds a second SH2B1 tag further down this file (rs7359397); the two read the same SH2B1 locus, not two."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.15 kg/m2 higher per G allele, in adults of European descent). A small effect. The catalogue holds a second SH2B1 tag further down this file (rs7359397); the two read the same SH2B1 locus, not two."
+  citation: Willer 2009, Nat Genet
+
+- id: rs11084753
+  gene: KCTD15
+  name: KCTD15 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 33831232
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site - and G is the common form here, on about two thirds of European chromosomes, so this is the uncommon genotype."
+    0/1: "One copy of G, the allele associated with higher BMI (0.06 kg/m2 higher per G allele, in adults of European descent), and one copy of A. This is the smallest effect of the six loci that study reported, and its confidence interval includes no change at all."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.06 kg/m2 higher per G allele, in adults of European descent). G is the common form here, so this is the usual genotype rather than an unusual one. This is the smallest effect of the six loci that study reported, and its confidence interval includes no change at all."
+  citation: Willer 2009, Nat Genet
+
+- id: rs2815752
+  gene: NEGR1
+  name: NEGR1 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 72346757
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G. No copies of A, the BMI-raising allele at this site."
+    0/1: "One copy of A, the allele associated with higher BMI (0.10 kg/m2 higher per A allele, in adults of European descent), and one copy of G. A small effect."
+    1/1: "Two copies of A, the allele associated with higher BMI (0.10 kg/m2 higher per A allele, in adults of European descent). A is the common form here, so this is the usual genotype rather than an unusual one. A small effect."
+  citation: Willer 2009, Nat Genet
+
+- id: rs7138803
+  gene: FAIM2
+  name: FAIM2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 12
+    pos: 49853685
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G. No copies of A, the BMI-raising allele at this site."
+    0/1: "One copy of A, the allele associated with higher BMI (0.12 kg/m2 higher per A allele, in adults of European descent), and one copy of G. A small effect."
+    1/1: "Two copies of A, the allele associated with higher BMI (0.12 kg/m2 higher per A allele, in adults of European descent). A small effect."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs2241423
+  gene: MAP2K5
+  name: MAP2K5 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 67794500
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G, the allele associated with higher BMI (0.13 kg/m2 higher per G allele, in adults of European descent). G is the reference base here and the common form, on about 78% of European chromosomes, so this is the usual genotype rather than an unusual one. A small effect."
+    0/1: "One copy of G, the allele associated with higher BMI (0.13 kg/m2 higher per G allele, in adults of European descent), and one copy of A. A small effect."
+    1/1: "Two copies of A. No copies of G, the BMI-raising allele at this site - this is the uncommon genotype here, not the notable one."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs2287019
+  gene: QPCTL
+  name: QPCTL BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 45698914
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with higher BMI (0.15 kg/m2 higher per C allele, in adults of European descent). C is the reference base here and the common form, on about 80% of European chromosomes, so this is the usual genotype rather than an unusual one. A small effect."
+    0/1: "One copy of C, the allele associated with higher BMI (0.15 kg/m2 higher per C allele, in adults of European descent), and one copy of T. A small effect."
+    1/1: "Two copies of T. No copies of C, the BMI-raising allele at this site - this is the uncommon genotype here, not the notable one."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs3817334
+  gene: MTCH2
+  name: MTCH2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 47629441
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the BMI-raising allele at this site."
+    0/1: "One copy of T, the allele associated with higher BMI (0.06 kg/m2 higher per T allele, in adults of European descent), and one copy of C. One of the smallest effects in this list."
+    1/1: "Two copies of T, the allele associated with higher BMI (0.06 kg/m2 higher per T allele, in adults of European descent). One of the smallest effects in this list."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs543874
+  gene: SEC16B
+  name: SEC16B rs543874
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 177920345
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site."
+    0/1: "One copy of G, the allele associated with higher BMI (0.22 kg/m2 higher per G allele, in adults of European descent), and one copy of A. One of the larger common-variant BMI effects, which is still small next to everything else that sets body weight."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.22 kg/m2 higher per G allele, in adults of European descent). One of the larger common-variant BMI effects, which is still small next to everything else that sets body weight."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs2867125
+  gene: TMEM18
+  name: TMEM18 rs2867125
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 622827
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site - and C is the common form here, on about 83% of European chromosomes, so this is the uncommon genotype. This is the same TMEM18 signal as rs6548238 above, read in a larger study - one finding, not two."
+    0/1: "One copy of C, the allele associated with higher BMI (0.31 kg/m2 higher per C allele, in adults of European descent), and one copy of T. The largest effect in this group of BMI tags after FTO, and still small next to everything else that sets body weight. This is the same TMEM18 signal as rs6548238 above, read in a larger study - one finding, not two."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.31 kg/m2 higher per C allele, in adults of European descent). C is the common form here, so this is the usual genotype rather than an unusual one. This is the same TMEM18 signal as rs6548238 above, read in a larger study - one finding, not two."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs1555543
+  gene: PTBP2
+  name: PTBP2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 96479241
+    ref: A
+    alt: C
+  genotypes:
+    0/0: "Two copies of A. No copies of C, the BMI-raising allele at this site."
+    0/1: "One copy of C, the allele associated with higher BMI (0.06 kg/m2 higher per C allele, in adults of European descent), and one copy of A. One of the smallest effects in this list."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.06 kg/m2 higher per C allele, in adults of European descent). C is the slightly more common form here, so this is not an unusual genotype. One of the smallest effects in this list."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs2112347
+  gene: FLJ35779
+  name: FLJ35779 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 75719417
+    ref: T
+    alt: G
+  genotypes:
+    0/0: "Two copies of T, the allele associated with higher BMI (0.10 kg/m2 higher per T allele, in adults of European descent). T is the reference base here and the more common form, on about 63% of European chromosomes, so this is the usual genotype rather than an unusual one. A small effect."
+    0/1: "One copy of T, the allele associated with higher BMI (0.10 kg/m2 higher per T allele, in adults of European descent), and one copy of G. A small effect."
+    1/1: "Two copies of G. No copies of T, the BMI-raising allele at this site."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs4836133
+  gene: ZNF608
+  name: ZNF608 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 124996410
+    ref: C
+    alt: A
+  genotypes:
+    0/0: "Two copies of C. No copies of A, the BMI-raising allele at this site."
+    0/1: "One copy of A, the allele associated with higher BMI (0.07 kg/m2 higher per A allele, in adults of European descent), and one copy of C. One of the smallest effects in this list."
+    1/1: "Two copies of A, the allele associated with higher BMI (0.07 kg/m2 higher per A allele, in adults of European descent). One of the smallest effects in this list."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs4929949
+  gene: RPL27A
+  name: RPL27A BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 8583046
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site."
+    0/1: "One copy of C, the allele associated with higher BMI (0.06 kg/m2 higher per C allele, in adults of European descent), and one copy of T. One of the smallest effects in this list."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.06 kg/m2 higher per C allele, in adults of European descent). One of the smallest effects in this list."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs206936
+  gene: NUDT3
+  name: NUDT3 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 34335092
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site."
+    0/1: "One copy of G, the allele associated with higher BMI (0.06 kg/m2 higher per G allele, in adults of European descent), and one copy of A. One of the smallest effects in this list."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.06 kg/m2 higher per G allele, in adults of European descent). One of the smallest effects in this list."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs1514175
+  gene: TNNI3K
+  name: TNNI3K BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 74525960
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, the allele associated with higher BMI (0.07 kg/m2 higher per A allele, in adults of European descent). One of the smallest effects in this list."
+    0/1: "One copy of A, associated with higher BMI (0.07 kg/m2 higher per A allele, in adults of European descent), and one copy of G. One of the smallest effects in this list."
+    1/1: "Two copies of G. This is the lower-BMI form at this site; the BMI-raising allele here is A. One of the smallest effects in this list either way."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs887912
+  gene: FANCL
+  name: FANCL BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 59075742
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, the allele associated with higher BMI (about 0.10 kg/m2 per T allele in Europeans). The effect is very small."
+    0/1: "One copy of T, associated with higher BMI (about 0.10 kg/m2 per T allele in Europeans), and one copy of C. The effect is very small."
+    1/1: "Two copies of C. This is the lower-BMI form at this site; the BMI-raising allele here is T. The effect is very small either way."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs13078807
+  gene: CADM2
+  name: CADM2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 85835000
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site."
+    0/1: "One copy of G, the allele associated with higher BMI (0.10 kg/m2 higher per G allele, in adults of European descent), and one copy of A. The effect is very small."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.10 kg/m2 higher per G allele, in adults of European descent). The effect is very small."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs11847697
+  gene: PRKD1
+  name: PRKD1 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 14
+    pos: 30045906
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the BMI-raising allele at this site. T is uncommon, so this is the usual genotype."
+    0/1: "One copy of T, the allele associated with higher BMI (0.17 kg/m2 higher per T allele, in adults of European descent), and one copy of C. A small effect, though one of the larger ones among the BMI tags here."
+    1/1: "Two copies of T, the allele associated with higher BMI (0.17 kg/m2 higher per T allele, in adults of European descent). T is uncommon, so two copies is a rare genotype. A small effect, though one of the larger ones among the BMI tags here."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs10150332
+  gene: NRXN3
+  name: NRXN3 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 14
+    pos: 79470621
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site."
+    0/1: "One copy of C, the allele associated with higher BMI (0.13 kg/m2 higher per C allele, in adults of European descent), and one copy of T. A small effect."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.13 kg/m2 higher per C allele, in adults of European descent). A small effect."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs713586
+  gene: RBJ
+  name: POMC/RBJ BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 24935139
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T. No copies of C, the BMI-raising allele at this site."
+    0/1: "One copy of C, the allele associated with higher BMI (0.14 kg/m2 higher per C allele, in adults of European descent), and one copy of T. A small effect."
+    1/1: "Two copies of C, the allele associated with higher BMI (0.14 kg/m2 higher per C allele, in adults of European descent). A small effect."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs12444979
+  gene: GPRC5B
+  name: GPRC5B BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 19922278
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with higher BMI (0.17 kg/m2 higher per C allele, in adults of European descent). C is the common form here, so this is the usual genotype rather than an unusual one. A small effect."
+    0/1: "One copy of C, associated with higher BMI (0.17 kg/m2 higher per C allele, in adults of European descent), and one copy of T. A small effect."
+    1/1: "Two copies of T. This is the lower-BMI form at this site; the BMI-raising allele here is C, and C is the common one, so two copies of T is the uncommon genotype. A small effect either way."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs7359397
+  gene: SH2B1
+  name: SH2B1 rs7359397
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 28874338
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the BMI-raising allele at this site. The catalogue holds a second SH2B1 tag further up this file (rs7498665); the two read the same SH2B1 locus, not two."
+    0/1: "One copy of T, the allele associated with higher BMI (0.15 kg/m2 higher per T allele, in adults of European descent), and one copy of C. A small effect. The catalogue holds a second SH2B1 tag further up this file (rs7498665); the two read the same SH2B1 locus, not two."
+    1/1: "Two copies of T, the allele associated with higher BMI (0.15 kg/m2 higher per T allele, in adults of European descent). A small effect. The catalogue holds a second SH2B1 tag further up this file (rs7498665); the two read the same SH2B1 locus, not two."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs9816226
+  gene: ETV5
+  name: ETV5 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 3
+    pos: 186116710
+    ref: A
+    alt: T
+  genotypes:
+    0/0: "Two copies of A. No copies of T, the BMI-raising allele at this site. T is the common form here, so this is the uncommon genotype."
+    0/1: "One copy of T, the allele associated with higher BMI (0.14 kg/m2 higher per T allele, in adults of European descent), and one copy of A. A small effect."
+    1/1: "Two copies of T, the allele associated with higher BMI (0.14 kg/m2 higher per T allele, in adults of European descent). T is the common form here, so this is the usual genotype rather than an unusual one. A small effect."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs10767664
+  gene: BDNF
+  name: BDNF BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 27704439
+    ref: T
+    alt: A
+  genotypes:
+    0/0: "Two copies of T. No copies of A, the BMI-raising allele at this site. A is the common form, so this is the uncommon genotype. Correlated with BDNF Val66Met (rs6265) in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings."
+    0/1: "One copy of A, associated with higher BMI (0.19 kg/m2 higher per A allele in adults of European descent), and one copy of T. A small effect. Correlated with BDNF Val66Met (rs6265) in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings."
+    1/1: "Two copies of A, associated with higher BMI (0.19 kg/m2 higher per A allele in adults of European descent). A is the common form, so this is the usual genotype. Correlated with BDNF Val66Met (rs6265) in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs10968576
+  gene: LINGO2
+  name: LINGO2 BMI tag
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 9
+    pos: 28414341
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A. No copies of G, the BMI-raising allele at this site."
+    0/1: "One copy of G, the allele associated with higher BMI (0.11 kg/m2 higher per G allele, in adults of European descent), and one copy of A. The effect is very small."
+    1/1: "Two copies of G, the allele associated with higher BMI (0.11 kg/m2 higher per G allele, in adults of European descent). The effect is very small."
+  citation: Speliotes 2010, Nat Genet
+
+- id: rs1801260
+  gene: CLOCK
+  name: CLOCK 3111T/C
+  category: metabolism
+  tier: preliminary
+  grch38:
+    chrom: 4
+    pos: 55435202
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, the major allele at this 3-prime UTR site (3111T on the CLOCK coding strand). In Shin's 1,839 Korean men followed for an average of nine years, AA was the reference genotype for incident metabolic syndrome. No association was reported in 1,769 Korean women (HR 1.13, 95% CI 0.96-1.35). A was 80.6% of this cohort, so this is the usual genotype."
+    0/1: "One copy of G, the minor allele (3111C on the CLOCK coding strand), and one copy of A. Korean men carrying G (AG or GG together) had a hazard ratio of 1.18 for incident metabolic syndrome (95% CI 1.00-1.40, p 0.047) against AA, in 1,839 men over about nine years. The interval includes 1.00. Women showed no significant association. Not a diagnosis."
+    1/1: "Two copies of G (3111C/C on the CLOCK coding strand). GG was 33 of 3,608 people (0.9%) in Shin's Korean cohort. The paper's metabolic-syndrome comparison grouped GG with AG, so it does not give a separate two-copy figure. Not a diagnosis."
+  function: 'CLOCK encodes a transcription factor in the core circadian clock, which also influences metabolic pathways.'
+  headline: 'A small, sex-specific metabolic-syndrome association in one cohort.'
+  story: 'Shin followed 3,608 Korean adults without metabolic syndrome at baseline for an average of nine years. In 1,839 men, G carriers (AG or GG) had a hazard ratio of 1.18 for incident metabolic syndrome against AA (95% CI 1.00-1.40, p 0.047) after adjustment for age, region, smoking, alcohol, activity, family history of type 2 diabetes and BMI. The interval includes 1.00. The same comparison in 1,769 women was not significant (HR 1.13, 95% CI 0.96-1.35). A population association in Korean men, not a diagnosis and not a finding in women in this study.'
+  topics: [weight_blood_sugar]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "From this variant, about the same chance of metabolic syndrome as the reference group in one Korean study. No finding in women in that study. Not a diagnosis."
+    0/1: "If you are a man, a slightly higher chance of metabolic syndrome later on than men with two A copies, in one Korean study whose range includes no difference. Not seen in women in that study. Not a diagnosis."
+    1/1: "If you are a man, a slightly higher chance of metabolic syndrome later on than men with two A copies, in one Korean study that grouped this rare genotype with heterozygotes. Not seen in women in that study. Not a diagnosis."
+  citation: Shin 2021, J Pers Med

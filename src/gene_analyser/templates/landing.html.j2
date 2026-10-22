@@ -1,0 +1,851 @@
+{%- from "_viewer_macros.html.j2" import rec_card, briefing_box, pgx_gaps_table, drug_index_table, prs_table, prs_explainer_block, typical_pgx_line, unusable_pgx_line, qc_notes_block -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic analysis — {{ result.provenance.sample_id }}</title>
+<style>
+  :root {
+    --bg: #0e1821; --fg: #f0f7fc; --muted: #8ba2b8; --line: #374048;
+    --panel: #162533; --accent: #2dd4bf; --accent-soft: #143a3d;
+    --high: #4ade80; --moderate: #818cf8; --low: #fb7185; --unreliable: #8ba2b8;
+    --navy: #818cf8; --ok: #4ade80; --warn: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+  h2 {
+    font-size: 1.2rem; margin: 2.5rem 0 .75rem;
+    padding-bottom: .4rem; border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--muted); font-weight: 600; }
+  h4 { font-size: .95rem; margin: 1.25rem 0 .4rem; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+  .disclaimer {
+    background: var(--panel); border-left: 4px solid var(--accent);
+    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0;
+    font-size: .9rem;
+  }
+  .disclaimer strong { display: block; margin-bottom: .3rem; }
+  .briefing {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 1.5rem 0;
+  }
+  .briefing strong { display: block; margin-bottom: .4rem; font-size: 1rem; }
+  .briefing p { margin: .35rem 0; }
+  .explainer {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem;
+    font-size: .9rem;
+  }
+  .explainer p { margin: .4rem 0; }
+  .explainer p:first-child { margin-top: 0; }
+  .explainer p:last-child { margin-bottom: 0; }
+  tr.score-meaning-row td { border-bottom: 2px solid var(--line); padding-top: 0; }
+  .synthetic {
+    background: #fff4e5; color: #6b3f00; border: 2px solid #d98324;
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 0 0 1.5rem;
+    font-size: .9rem;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1rem; }
+  @media (prefers-color-scheme: dark) {
+    .synthetic { background: #2e2113; color: #f2c98a; border-color: #b3701f; }
+  }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 34rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  th[data-sortable] { cursor: pointer; user-select: none; }
+  th[data-sortable]:hover { color: var(--fg); }
+  th[data-sortable]::after { content: " ⇅"; opacity: 0.4; font-size: .75em; }
+  th[data-sortable].sort-asc::after { content: " ▲"; opacity: 1; }
+  th[data-sortable].sort-desc::after { content: " ▼"; opacity: 1; }
+  .badge {
+    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    border: 1px solid currentColor;
+  }
+  .badge.high { color: var(--high); } .badge.moderate { color: var(--moderate); }
+  .badge.low { color: var(--low); } .badge.unreliable { color: var(--unreliable); }
+  .badge.guideline { color: var(--muted); }
+  .bar { position: relative; height: 6px; background: var(--line); border-radius: 3px; min-width: 5rem; }
+  .bar > span { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--accent); }
+  .bar.unmatched { background: transparent; border: 1px dashed var(--line); }
+  .bar.unmatched > span { background: var(--unreliable); }
+  ul.mix { list-style: none; margin: .5rem 0; padding: 0; }
+  ul.mix li { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
+  .mix-label { min-width: 14rem; }
+  .mix-track { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .mix-fill { display: block; height: 100%; background: var(--accent); }
+  .mix-pct { min-width: 3rem; text-align: right; }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; padding: .75rem 0; }
+  .snp-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .9rem 1.1rem; margin: .9rem 0; }
+  .snp-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .snp-head h4 { margin: 0; font-size: 1rem; }
+  .snp-card p { margin: .45rem 0; }
+  .snp-limited { border: 1px dashed var(--line); border-radius: 6px; padding: .6rem .8rem; margin: .7rem 0 .2rem; }
+  .snp-limited p { font-size: .9rem; }
+  .snp-limited-head { margin-top: 0; }
+  .snp-headline { font-weight: 600; }
+  .snp-citation, .snp-guard { font-size: .85rem; }
+  .topic-strip { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1.25rem; }
+  .topic-chip { border: 1px solid var(--line); border-radius: 999px; padding: .25rem .7rem; font-size: .85rem; text-decoration: none; color: inherit; }
+  .topic-pack { margin: 1.25rem 0; }
+  .note { font-size: .85rem; color: var(--muted); margin: .4rem 0 1rem; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: .85em; }
+  .lane {
+    border: 2px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.1rem 1.25rem; margin: 1.5rem 0;
+    background: var(--panel);
+  }
+  .lane > h2 { margin-top: 0; }
+  .lane-act {
+    background: var(--accent-soft); border-color: var(--accent);
+  }
+  .lane-act > h2 { color: var(--accent); border-bottom-color: var(--accent); }
+  .lane-data { opacity: 0.95; }
+  .lane-data > h2 { color: var(--muted); }
+  .rec { border-left: 3px solid var(--line); padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
+  .rec-established { border-left-color: var(--high); }
+  .rec-supported { border-left-color: var(--moderate); }
+  .rec-preliminary { border-left-color: var(--low); }
+  .rec-insufficient { border-left-color: var(--unreliable); }
+  .rec-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .rec-headline { font-size: 1.08rem; }
+  .rec-kicker { font-size: .85rem; color: var(--muted); }
+  .rec-why, .rec-do, .rec-life { margin: .4rem 0; }
+  .rec-life { font-size: 1.02rem; }
+  .rest-of-report { margin: 2rem 0; }
+  .rest-of-report > summary {
+    cursor: pointer; font-weight: 600; color: var(--accent);
+    font-size: 1rem; padding: .5rem 0;
+  }
+  .rec-limits { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; color: var(--muted); }
+  .rec-limits li { margin: .2rem 0; }
+  .guideline-box { border: 1px dashed var(--line); background: var(--panel);
+                   padding: .6rem 1rem; margin: 1rem 0; }
+  .rec-guideline { border-left-style: dashed; border-left-color: var(--muted); }
+  .toolbar {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg); padding: .75rem 0 1rem; margin: 0 0 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .toolbar-top {
+    display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center;
+    margin: 0 0 .65rem;
+  }
+  #table-filter {
+    flex: 1 1 16rem; max-width: 28rem; padding: .5rem .75rem;
+    border: 1px solid var(--line); border-radius: 6px; font-size: .9rem;
+    background: var(--panel); color: var(--fg);
+  }
+  #filter-clear {
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 6px; padding: .4rem .75rem; font-size: .85rem; cursor: pointer;
+    font-family: inherit;
+  }
+  #filter-clear:hover { border-color: var(--accent); }
+  #filter-summary { font-size: .85rem; color: var(--muted); }
+  .filter-panel { margin: 0; }
+  .filter-panel > summary {
+    cursor: pointer; font-size: .85rem; color: var(--muted); font-weight: 600;
+    list-style: none;
+  }
+  .filter-panel > summary::-webkit-details-marker { display: none; }
+  .filter-panel > summary::before { content: "▸ "; }
+  .filter-panel[open] > summary::before { content: "▾ "; }
+  .facets { margin-top: .65rem; display: flex; flex-direction: column; gap: .55rem; }
+  .facet {
+    margin: 0; padding: .5rem .7rem; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--panel); min-width: 0;
+  }
+  .facet[hidden], .filter-chip[hidden] { display: none !important; }
+  .facet legend {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); padding: 0 .25rem;
+  }
+  .facet-include {
+    border: 2px solid var(--accent); background: var(--bg);
+  }
+  .facet-include legend { color: var(--accent); font-weight: 700; }
+  .facet-options { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 6px; padding: .25rem .55rem; font-size: .85rem; cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-chip:hover { border-color: var(--accent); }
+  .filter-chip:has(input:checked) { border-color: var(--fg); }
+  .filter-chip input { margin: 0; accent-color: var(--accent); }
+  .filter-chip .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .rec-more { margin: .5rem 0 0; font-size: .9rem; }
+  .rec-more > summary { cursor: pointer; color: var(--muted); }
+  .rec-more[open] > summary { margin-bottom: .4rem; }
+  .section-empty { display: none; }
+  .view-nav {
+    display: flex; flex-wrap: wrap; gap: .4rem;
+    margin: 1.25rem 0 0;
+  }
+  .view-btn {
+    border: 2px solid var(--line); background: var(--bg); color: var(--fg);
+    border-radius: 10px; padding: .4rem .85rem; font-size: .9rem; cursor: pointer;
+    font-family: inherit; font-weight: 600;
+  }
+  .view-btn:hover { border-color: var(--accent); }
+  .view-btn[aria-pressed="true"] {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .view-panel[hidden] { display: none !important; }
+  .rec-source { margin: .2rem 0 .4rem; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .75rem; margin: 1rem 0;
+  }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .75rem .9rem; }
+  .stat .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 1.35rem; font-weight: 600; margin-top: .15rem; }
+  .curiosity {
+    margin-top: 1.25rem; padding: .75rem 1rem; border: 1px dashed var(--line);
+    border-radius: 6px; background: var(--panel);
+  }
+  .curiosity h3 { margin-top: 0; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main data-limited="{{ 'true' if limited else 'false' }}">
+{%- if result.provenance.synthetic %}
+
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  {% if result.provenance.source_files %}
+  This report was generated from <code>{{ result.provenance.source_files|join(", ") }}</code>.
+  {% else %}
+  This is synthetic demo data.
+  {% endif %}
+  It is not anybody's DNA, and no finding below is a result about a real
+  person. It exists so the pipeline can be demonstrated without a real genome.
+</div>
+{%- endif %}
+
+<h1>Genetic analysis</h1>
+<p class="sub">
+  Sample <code>{{ result.provenance.sample_id }}</code> ·
+  {{ result.provenance.source }} ·
+  generated {{ result.provenance.analysed_at.strftime("%d %B %Y") }}
+</p>
+{%- if profile %}
+<p class="sub">
+  Profile: {% if profile.age is not none %}age {{ profile.age }}{% endif %}{% if profile.sex_at_birth %}, {{ profile.sex_at_birth.value }} at birth{% endif %}{% if profile.medications %}, {{ profile.medications|length }} medication{{ "s" if profile.medications|length != 1 }} listed{% endif %}
+</p>
+{%- endif %}
+
+<div class="disclaimer">
+  <strong>This is not a medical test.</strong>
+  This report is generated from {{ words.html_disclaimer_source }} for personal interest.
+  It is not a clinical diagnostic, has not been validated against a clinical
+  reference standard, and must not be used to make medical decisions. {{ words.small_fraction }}{% if result.imputation_status != "skipped" and words.fill_in_sentence %},
+  and {{ words.fill_in_sentence }}{% endif %}.
+  Any finding that would change a health decision needs confirmation by an
+  accredited clinical laboratory, and interpretation by a clinician or genetic counsellor.
+</div>
+{%- if result.imputation_status == "skipped" %}
+<div class="disclaimer">
+  <strong>{{ words.measured_heading }}</strong>
+  Nothing was filled in from neighbouring DNA. {{ words.read_directly }}
+</div>
+{%- elif result.imputation_status == "stale" %}
+<div class="disclaimer">
+  <strong>Older filled-in DNA did not match this file.</strong>
+  Extra guesses from an earlier run were left out. Re-run that step to rebuild them. {{ words.read_directly }}
+</div>
+{%- elif result.imputation_status == "reused" %}
+<div class="disclaimer">
+  <strong>Filled-in DNA was reused from an earlier run.</strong>
+  Neighbouring-DNA guesses were not recomputed this time.
+</div>
+{%- endif %}
+
+{{ briefing_box(briefing) }}
+
+{%- set withheld_n = withheld_prs|length %}
+
+<section id="section-acting" class="lane lane-act" data-section="acting">
+<h2>Look into this</h2>
+<p class="note">
+  Things to mention — a conversation or a confirmatory test. Not a dose, a
+  supplement, or a scan booked from this report. Quieter results are under
+  The rest of the data.
+</p>
+{%- if worth_acting_on %}
+{%- for r in quality_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- if medication_actions %}
+<h3>Touching a medication you take now</h3>
+<p class="note">
+  {{ medication_actions|length }} finding{{ "s" if medication_actions|length != 1 }} about a drug on
+  your medication list. These come first because they are the only things in this report
+  that could plausibly change a prescription this week. Print the one-page
+  medicines card (<code>pgx-card.html</code>) from this sample's results folder and take
+  that to the prescriber — not this whole report. Do not change a dose on your own.
+</p>
+{%- for r in medication_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- endif %}
+{%- if discuss_actions %}
+<h3>To discuss with a prescriber or clinician</h3>
+{%- if gp_card_name %}
+<p class="note">
+  Print the one-page GP card (<code>gp-card.html</code>) from this sample's
+  results folder and take that to a GP — not this whole report.
+</p>
+{%- endif %}
+{%- for r in discuss_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- endif %}
+{%- else %}
+<p class="empty">
+  Nothing here is a conversation this week. Typical calls, untested genes, and
+  QC notes are under The rest of the data. That is not an all-clear.
+</p>
+{%- endif %}
+</section>
+
+<details class="rest-of-report" id="rest-of-data">
+<summary>The rest of the data</summary>
+<p class="note">
+  Labels:
+  <strong>guideline</strong> — a practice guideline covers this.
+  <strong>curated</strong> — expert database, not a guideline.
+  <strong>association</strong> — a population statistic.
+  <strong>not a finding</strong> — a gap or a QC note, not a result to act on.
+</p>
+
+<nav class="view-nav" aria-label="Report views">
+  <button type="button" class="view-btn" data-view="overview" aria-pressed="true">Overview</button>
+  <button type="button" class="view-btn" data-view="categories" aria-pressed="false">By category</button>
+  <button type="button" class="view-btn" data-view="genotypes" aria-pressed="false">Your genotypes</button>
+  <button type="button" class="view-btn" data-view="topics" aria-pressed="false">Topics</button>
+  <button type="button" class="view-btn" data-view="medications" aria-pressed="false">Medications</button>
+  <button type="button" class="view-btn" data-view="clinical" aria-pressed="false">Clinical</button>
+  <button type="button" class="view-btn" data-view="ancestry" aria-pressed="false">Ancestry</button>
+  <button type="button" class="view-btn" data-view="run" aria-pressed="false">This run</button>
+</nav>
+
+<nav class="toolbar" aria-label="Report filters">
+  <div class="toolbar-top">
+    <input type="search" id="table-filter" placeholder="Search findings and tables…">
+    <button type="button" id="filter-clear">Show all</button>
+    <span id="filter-summary"></span>
+  </div>
+  <details class="filter-panel">
+    <summary>Filters</summary>
+    <div class="facets">
+      <fieldset class="facet facet-include" data-facet="include" data-for-views="overview">
+        <legend>Include</legend>
+        <div class="facet-options">
+          {%- set knowing_count = sections_by_key["worth-knowing"].count if "worth-knowing" in sections_by_key else 0 %}
+          {%- if knowing_count %}
+          <label class="filter-chip"><input type="checkbox" name="include" value="knowing" checked> Worth knowing <span class="n">{{ knowing_count }}</span></label>
+          {%- endif %}
+          {%- if prs or typical_pgx_genes or unusable_pgx_genes or no_action_notes or pgx_gaps or catalogue_checked %}
+          <label class="filter-chip"><input type="checkbox" name="include" value="scores" checked> Just a number</label>
+          {%- endif %}
+          {%- if guideline_recommendations %}
+          <label class="filter-chip"><input type="checkbox" name="include" value="screening"> Screening <span class="n">{{ guideline_recommendations|length }}</span></label>
+          {%- endif %}
+          {%- if withheld_n %}
+          <label class="filter-chip"><input type="checkbox" name="include" value="withheld"> Withheld <span class="n">{{ withheld_n }}</span></label>
+          {%- endif %}
+        </div>
+      </fieldset>
+      {%- if genetic_recommendations %}
+      <fieldset class="facet" data-facet="kind" data-for-views="overview">
+        <legend>Kind</legend>
+        <div class="facet-options">
+          {%- for kind, label in [
+            ("data quality", "Data quality"),
+            ("current medications", "Current medications"),
+            ("pharmacogenomic", "Pharmacogenomic"),
+            ("confirmatory testing", "Confirmatory testing"),
+            ("family and reproductive", "Family"),
+            ("screening discussion", "Screening"),
+            ("polygenic risk", "Polygenic"),
+          ] %}
+            {%- set ns = namespace(n=0) %}
+            {%- for r in genetic_recommendations %}
+              {%- if r.category.value == kind %}{%- set ns.n = ns.n + 1 %}{%- endif %}
+            {%- endfor %}
+            {%- if ns.n %}
+          <label class="filter-chip"><input type="checkbox" name="kind" value="{{ kind }}" checked> {{ label }} <span class="n">{{ ns.n }}</span></label>
+            {%- endif %}
+          {%- endfor %}
+        </div>
+      </fieldset>
+      {%- endif %}
+      {%- if genetic_recommendations %}
+      <fieldset class="facet" data-facet="evidence" data-for-views="overview">
+        <legend>Evidence</legend>
+        <div class="facet-options">
+          {%- for grade, label in [
+            ("established", "Guideline"),
+            ("supported", "Curated"),
+            ("preliminary", "Association"),
+            ("curiosity", "Interest only"),
+            ("insufficient", "Not a finding"),
+          ] %}
+            {%- set ns = namespace(n=0) %}
+            {%- for r in genetic_recommendations %}
+              {%- if r.grade.value == grade %}{%- set ns.n = ns.n + 1 %}{%- endif %}
+            {%- endfor %}
+            {%- if ns.n %}
+          <label class="filter-chip"><input type="checkbox" name="evidence" value="{{ grade }}" checked> {{ label }} <span class="n">{{ ns.n }}</span></label>
+            {%- endif %}
+          {%- endfor %}
+        </div>
+      </fieldset>
+      {%- endif %}
+      <fieldset class="facet" data-facet="domain" data-for-views="categories">
+        <legend>Domain</legend>
+        <div class="facet-options">
+          {%- for section in categories %}
+            {%- if not section.empty or section.key == "data_quality" %}
+          <label class="filter-chip"><input type="checkbox" name="domain" value="{{ section.key }}" checked> {{ section.label }}</label>
+            {%- endif %}
+          {%- endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="facet" data-facet="origin" data-for-views="medications clinical categories">
+        <legend>How called</legend>
+        <div class="facet-options">
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="measured" checked> Measured</label>
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="imputed" checked> Imputed</label>
+          <label class="filter-chip" data-for-views="clinical categories"><input type="checkbox" name="origin" value="artifact" checked> Artifact</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="callable" checked> Called</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="tagged" checked> Tagged proxy</label>
+          <label class="filter-chip" data-for-views="medications categories"><input type="checkbox" name="origin" value="uncallable" checked> Not callable</label>
+          <label class="filter-chip" data-for-views="categories"><input type="checkbox" name="origin" value="score" checked> Score</label>
+          <label class="filter-chip" data-for-views="categories"><input type="checkbox" name="origin" value="panel" checked> Catalogue</label>
+        </div>
+      </fieldset>
+      <fieldset class="facet" data-facet="confidence" data-for-views="medications clinical categories">
+        <legend>Confidence</legend>
+        <div class="facet-options">
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="high" checked> High</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="moderate" checked> Moderate</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="low" checked> Low</label>
+          <label class="filter-chip"><input type="checkbox" name="confidence" value="unreliable" checked> Unreliable</label>
+        </div>
+      </fieldset>
+    </div>
+  </details>
+</nav>
+
+<div class="view-panel" id="view-overview" data-view="overview">
+<section id="section-knowing" class="lane" data-section="knowing">
+<h2>Worth knowing</h2>
+<p class="note">
+  Real associations, no specific next step this week. Stronger evidence first.
+  Outer-tenth polygenic ranks sit here; they do not change screening on their own.
+</p>
+{%- for group, items in grouped_recommendations %}
+<h3>{{ group|capitalize }}</h3>
+{%- for r in items %}
+{{ rec_card(r, mode="meaning") }}
+{%- endfor %}
+{%- else %}
+<p class="empty">Every recommendation is in the list above.</p>
+{%- endfor %}
+<p class="empty section-empty">No matching findings in this part.</p>
+</section>
+
+<section id="section-scores" class="lane lane-data" data-section="scores">
+<h2>Just a number</h2>
+<p class="note">
+  Typical results, shown so they are not silent. No action from anything in this lane.
+</p>
+{{ qc_notes_block(no_action_notes) }}
+{{ typical_pgx_line(typical_pgx_genes) }}
+{{ unusable_pgx_line(unusable_pgx_genes) }}
+{{ pgx_gaps_table(pgx_gaps, uncallable_pgx, words) }}
+{%- if prs %}
+{{ prs_explainer_block(prs_explainer) }}
+{%- endif %}
+{%- if not prs %}
+<p class="empty">No polygenic scores met the coverage threshold for reporting.</p>
+{%- else %}
+{%- if typical_prs %}
+<h3>Near the middle</h3>
+<p class="note">Shown so you can see they were computed, not hidden. No action.</p>
+{{ prs_table(typical_prs, prs_meaning, prs_notes) }}
+{%- endif %}
+{%- if unmatched_percentiles %}
+<p class="note">
+  Percentiles marked <span class="badge unreliable">unmatched</span> were computed
+  without an inferred ancestry, against a theoretical distribution rather than a
+  matched reference population. Treat their position as indicative only — the same
+  score can sit at very different percentiles in different populations. Running
+  <code>ingest</code> before <code>score</code> enables ancestry matching.
+</p>
+{%- endif %}
+{%- if absolute_risk_prs %}
+<p class="note">
+  <strong>Absolute risk</strong> is the chance of developing the condition itself,
+  which is what a percentile does not tell you: a high rank can still mean a small
+  chance. It is shown only where the scoring library supplied a figure computed for
+  exactly the percentile printed beside it, and is omitted entirely otherwise rather
+  than estimated. Where the percentile is marked
+  <span class="badge unreliable">unmatched</span>, the risk figure is unmatched too.
+</p>
+{%- endif %}
+{%- endif %}
+{%- if catalogue_checked or catalogue_imputed %}
+<p class="note">
+  Catalogue: {{ catalogue_checked }} site{{ "s" if catalogue_checked != 1 }} measured,
+  {{ catalogue_imputed }} imputed, {{ catalogue_not_on_chip }} {{ words.not_covered }};
+  {{ catalogue_exceptions }} of the measured ones differed from typical.
+  {%- if catalogue_exceptions == 0 %}
+  That is not an all-clear — this catalogue does not test every variant.
+  {%- endif %}
+  Unusual rows are under By category.
+</p>
+{%- endif %}
+<p class="empty section-empty">No matching findings in this part.</p>
+</section>
+
+{%- if guideline_recommendations %}
+<section id="section-screening" class="lane" data-section="screening">
+<h2>Screening that applies to your age and sex</h2>
+<div class="guideline-box">
+<p class="note">
+  <strong>Nothing in this section came from your DNA.</strong> These are
+  Australian population screening guidelines that apply to anyone of your age
+  and sex recorded at birth. They sit below the genetic findings because they
+  are a reminder, not a result. They assume you have no symptoms and no strong
+  family history; either of those needs a doctor rather than a screening test.
+</p>
+{%- for r in guideline_recommendations %}
+{{ rec_card(r, false, true) }}
+{%- endfor %}
+</div>
+<p class="empty section-empty">No matching findings in this part.</p>
+</section>
+{%- endif %}
+
+{%- if suppressed_prs %}
+<section id="section-withheld" data-section="withheld">
+<h3>Scores withheld</h3>
+<p class="note">
+  <strong>{{ suppressed_prs }}</strong> score{{ "s were" if suppressed_prs != 1 else " was" }}
+  computed but withheld. Each is named here with the reason it was withheld, because a
+  gate you cannot see looks like an absence of findings. Reasons include failed coverage
+  floors, a trait that does not apply to the sample's sex, and no reference distribution
+  for the inferred ancestry. No percentile is shown for these: a percentile from a
+  fraction of a score's weight, from mostly population averages, or from a score nobody
+  can grade, is not a percentile.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Score</th><th data-sortable>Trait</th><th data-sortable>Why withheld</th></tr></thead>
+  <tbody>
+  {%- for p, reason in withheld_prs %}
+    <tr data-origin="withheld"><td>{{ p.pgs_id }}</td><td>{{ p.trait or "—" }}</td><td class="muted">{{ reason }}</td></tr>
+  {%- endfor %}
+    <tr class="no-filter-match-row" style="display:none;"><td colspan="3" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+{%- endif %}
+</div>
+
+{% include "_viewer_views.html.j2" %}
+</details>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const filterInput = document.getElementById("table-filter");
+  const viewButtons = document.querySelectorAll(".view-btn");
+  const summary = document.getElementById("filter-summary");
+  const knownViews = ["overview", "categories", "genotypes", "topics", "medications", "clinical", "ancestry", "run"];
+  let view = "overview";
+
+  function viewsFor(el) {
+    const raw = el.getAttribute("data-for-views");
+    return raw ? raw.split(/\s+/) : null;
+  }
+
+  function syncFacetVisibility() {
+    document.querySelectorAll("[data-for-views]").forEach(function (el) {
+      const allowed = viewsFor(el);
+      el.hidden = allowed ? allowed.indexOf(view) === -1 : false;
+    });
+  }
+
+  function selected(facetName) {
+    const root = document.querySelector('.facet[data-facet="' + facetName + '"]');
+    if (!root || root.hidden) return null;
+    const boxes = [];
+    root.querySelectorAll('input[type="checkbox"]').forEach(function (box) {
+      const wrap = box.closest("[data-for-views]");
+      if (wrap && wrap.hidden) return;
+      boxes.push(box);
+    });
+    if (!boxes.length) return null;
+    const on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    if (on.length === boxes.length) return null;
+    return new Set(on);
+  }
+
+  function textMatch(el, q) {
+    if (!q) return true;
+    if (el.textContent.toLowerCase().indexOf(q) !== -1) return true;
+    // SNP cards carry gene/rsID/title/story in data-search: the rsID is not
+    // printed in the card, so textContent alone cannot match it.
+    const extra = el.getAttribute("data-search");
+    return !!extra && extra.toLowerCase().indexOf(q) !== -1;
+  }
+
+  function cardMatches(card, q, kind, evidence) {
+    if (!textMatch(card, q)) return false;
+    if (kind) {
+      const k = card.getAttribute("data-kind");
+      if (k && !kind.has(k)) return false;
+    }
+    if (evidence) {
+      const g = card.getAttribute("data-grade");
+      if (g && g !== "guideline" && !evidence.has(g)) return false;
+    }
+    return true;
+  }
+
+  function rowMatches(tr, q, origin, confidence) {
+    if (!textMatch(tr, q)) return false;
+    if (origin) {
+      const o = tr.getAttribute("data-origin");
+      if (o && !origin.has(o)) return false;
+    }
+    if (confidence) {
+      const g = tr.getAttribute("data-grade");
+      if (g && !confidence.has(g)) return false;
+    }
+    return true;
+  }
+
+  function filterTables(root, q, origin, confidence) {
+    let visible = 0;
+    let total = 0;
+    root.querySelectorAll("table").forEach(function (table) {
+      const rows = table.querySelectorAll("tbody tr:not(.no-filter-match-row)");
+      let visibleCount = 0;
+      rows.forEach(function (tr) {
+        total++;
+        const match = rowMatches(tr, q, origin, confidence);
+        tr.style.display = match ? "" : "none";
+        if (match) {
+          visibleCount++;
+          visible++;
+        }
+      });
+      const noMatchRow = table.querySelector(".no-filter-match-row");
+      if (noMatchRow) {
+        noMatchRow.style.display = (rows.length > 0 && visibleCount === 0) ? "" : "none";
+      }
+    });
+    return { visible: visible, total: total };
+  }
+
+  function filterCards(root, q, kind, evidence) {
+    let recVisible = 0;
+    let recTotal = 0;
+    root.querySelectorAll(".rec-card, .snp-card, .checked-hit").forEach(function (card) {
+      recTotal++;
+      const match = cardMatches(card, q, kind, evidence);
+      card.style.display = match ? "" : "none";
+      if (match) recVisible++;
+    });
+    const empty = root.querySelector(":scope > .section-empty");
+    if (empty && recTotal > 0) {
+      empty.style.display = (recVisible === 0) ? "block" : "none";
+    }
+    return { visible: recVisible, total: recTotal };
+  }
+
+  function applyFilters() {
+    const q = filterInput ? filterInput.value.trim().toLowerCase() : "";
+    const include = selected("include");
+    const kind = selected("kind");
+    const evidence = selected("evidence");
+    const domain = selected("domain");
+    const origin = selected("origin");
+    const confidence = selected("confidence");
+    let hidden = 0;
+
+    document.querySelectorAll(".view-panel").forEach(function (panel) {
+      const name = panel.getAttribute("data-view");
+      const show = name === view;
+      if (show) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+      if (!show) return;
+
+      if (name === "overview") {
+        panel.querySelectorAll("section[data-section]").forEach(function (sec) {
+          const secName = sec.getAttribute("data-section");
+          const showSection = !include || include.has(secName);
+          sec.style.display = showSection ? "" : "none";
+          if (!showSection) return;
+          const cards = filterCards(sec, q, kind, evidence);
+          const tables = filterTables(sec, q, origin, confidence);
+          hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+        });
+      } else if (name === "categories") {
+        let anyVisible = 0;
+        panel.querySelectorAll(".category-block").forEach(function (block) {
+          const key = block.getAttribute("data-category");
+          const showBlock = !domain || domain.has(key);
+          if (!showBlock) {
+            block.style.display = "none";
+            return;
+          }
+          const cards = filterCards(block, q, kind, evidence);
+          const tables = filterTables(block, q, origin, confidence);
+          hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+          const hasVisible = cards.visible + tables.visible > 0 || (!q && !origin && !confidence && cards.total + tables.total === 0);
+          block.style.display = hasVisible ? "" : "none";
+          if (hasVisible) anyVisible++;
+          const blockEmpty = block.querySelector(":scope > .section-empty");
+          if (blockEmpty) blockEmpty.style.display = "none";
+        });
+        const panelEmpty = panel.querySelector(":scope > .section-empty");
+        if (panelEmpty) {
+          panelEmpty.style.display = anyVisible === 0 ? "block" : "none";
+        }
+      } else {
+        const cards = filterCards(panel, q, kind, evidence);
+        const tables = filterTables(panel, q, origin, confidence);
+        hidden += (cards.total - cards.visible) + (tables.total - tables.visible);
+        if (name === "topics") {
+          panel.querySelectorAll(".topic-pack").forEach(function (pack) {
+            const anyVisible = !q || Array.prototype.some.call(
+              pack.querySelectorAll(".snp-card"),
+              function (c) { return c.style.display !== "none"; }
+            );
+            pack.style.display = anyVisible ? "" : "none";
+          });
+          panel.querySelectorAll(".topic-chip").forEach(function (chip) {
+            const key = chip.getAttribute("data-topic");
+            const pack = key && panel.querySelector('.topic-pack[data-topic="' + key + '"]');
+            chip.style.display = (pack && pack.style.display === "none") ? "none" : "";
+          });
+        }
+      }
+    });
+
+    if (summary) {
+      const active = include || kind || evidence || domain || origin || confidence || q;
+      summary.textContent = active ? (hidden + " hidden") : "";
+    }
+  }
+
+  function setView(next) {
+    if (knownViews.indexOf(next) === -1) next = "overview";
+    view = next;
+    viewButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-view") === view ? "true" : "false");
+    });
+    syncFacetVisibility();
+    if (location.hash.replace("#", "") !== view) {
+      history.replaceState(null, "", "#" + view);
+    }
+    applyFilters();
+  }
+
+  viewButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setView(btn.getAttribute("data-view") || "overview");
+    });
+  });
+
+  document.querySelectorAll('.facet input[type="checkbox"]').forEach(function (box) {
+    box.addEventListener("change", applyFilters);
+  });
+
+  const clearBtn = document.getElementById("filter-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      document.querySelectorAll('.facet input[type="checkbox"]').forEach(function (box) {
+        box.checked = true;
+      });
+      if (filterInput) filterInput.value = "";
+      applyFilters();
+    });
+  }
+
+  if (filterInput) {
+    filterInput.addEventListener("input", applyFilters);
+  }
+
+  document.querySelectorAll("th[data-sortable]").forEach(function (th) {
+    th.addEventListener("click", function () {
+      const table = th.closest("table");
+      const tbody = table.querySelector("tbody");
+      if (!tbody) return;
+      const thList = Array.from(th.parentNode.children);
+      const colIndex = thList.indexOf(th);
+      const isAsc = th.classList.contains("sort-asc");
+      thList.forEach(function (h) {
+        h.classList.remove("sort-asc", "sort-desc");
+      });
+      th.classList.add(isAsc ? "sort-desc" : "sort-asc");
+      const dir = isAsc ? -1 : 1;
+
+      const rows = Array.from(tbody.querySelectorAll("tr:not(.no-filter-match-row)"));
+      rows.sort(function (a, b) {
+        const cellA = a.children[colIndex];
+        const cellB = b.children[colIndex];
+        if (!cellA || !cellB) return 0;
+        const valA = cellA.dataset.value !== undefined ? cellA.dataset.value : cellA.textContent.trim();
+        const valB = cellB.dataset.value !== undefined ? cellB.dataset.value : cellB.textContent.trim();
+        const numA = parseFloat(valA);
+        const numB = parseFloat(valB);
+        if (!isNaN(numA) && !isNaN(numB) && !isNaN(valA) && !isNaN(valB)) {
+          return (numA - numB) * dir;
+        }
+        return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: "base" }) * dir;
+      });
+
+      rows.forEach(function (tr) {
+        tbody.appendChild(tr);
+      });
+      const noMatchRow = tbody.querySelector(".no-filter-match-row");
+      if (noMatchRow) {
+        tbody.appendChild(noMatchRow);
+      }
+    });
+  });
+
+  // Cosmetic only: the server ignores this parameter; do not make a copied URL look like an opt-in.
+  const params = new URLSearchParams(location.search);
+  if (params.has("limited")) {
+    params.delete("limited");
+    const q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  }
+  const initial = location.hash.replace("#", "");
+  setView(initial || "overview");
+});
+</script>
+</body>
+</html>

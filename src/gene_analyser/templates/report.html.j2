@@ -1,0 +1,1067 @@
+{%- from "_viewer_macros.html.j2" import snp_card, carrier_coverage_table, catalogue_coverage, named_catalogue_lines -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic analysis — {{ result.provenance.sample_id }}</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1d21; --muted: #5c6570; --line: #e3e7ec;
+    --panel: #f7f9fb; --accent: #2b6cb0;
+    --high: #1a7f4b; --moderate: #9a6700; --low: #b4530f; --unreliable: #8a8f98;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171a; --fg: #e6e9ed; --muted: #9aa4b0; --line: #2a2f36;
+      --panel: #1c2025; --accent: #7aa7d9;
+      --high: #4ade80; --moderate: #fbbf24; --low: #fb923c; --unreliable: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+  h2 {
+    font-size: 1.2rem; margin: 2.5rem 0 .75rem;
+    padding-bottom: .4rem; border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+  .disclaimer {
+    background: var(--panel); border-left: 4px solid var(--accent);
+    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0;
+    font-size: .9rem;
+  }
+  .disclaimer strong { display: block; margin-bottom: .3rem; }
+  .briefing {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 1.5rem 0;
+  }
+  .briefing strong { display: block; margin-bottom: .4rem; font-size: 1rem; }
+  .briefing p { margin: .35rem 0; }
+  .explainer {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem;
+    font-size: .9rem;
+  }
+  .explainer p { margin: .4rem 0; }
+  .explainer p:first-child { margin-top: 0; }
+  .explainer p:last-child { margin-bottom: 0; }
+  tr.score-meaning-row td { border-bottom: 2px solid var(--line); padding-top: 0; }
+  /* Deliberately louder than the disclaimer below it, and above the heading
+     rather than after it: someone who opens this file and reads one thing
+     must read this one. */
+  .synthetic {
+    background: #fff4e5; color: #6b3f00; border: 2px solid #d98324;
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 0 0 1.5rem;
+    font-size: .9rem;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1rem; }
+  @media (prefers-color-scheme: dark) {
+    .synthetic { background: #2e2113; color: #f2c98a; border-color: #b3701f; }
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .75rem; margin: 1rem 0;
+  }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .75rem .9rem; }
+  .stat .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 1.35rem; font-weight: 600; margin-top: .15rem; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 34rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    border: 1px solid currentColor;
+  }
+  .badge.high { color: var(--high); } .badge.moderate { color: var(--moderate); }
+  .badge.low { color: var(--low); } .badge.unreliable { color: var(--unreliable); }
+  .bar { position: relative; height: 6px; background: var(--line); border-radius: 3px; min-width: 5rem; }
+  .bar > span { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--accent); }
+  /* Drawn hollow when no reference population stands behind the percentile. */
+  .bar.unmatched { background: transparent; border: 1px dashed var(--line); }
+  .bar.unmatched > span { background: var(--unreliable); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; padding: .75rem 0; }
+  .snp-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .9rem 1.1rem; margin: .9rem 0; }
+  .snp-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .snp-head h4 { margin: 0; font-size: 1rem; }
+  .snp-card p { margin: .45rem 0; }
+  .snp-limited { border: 1px dashed var(--line); border-radius: 6px; padding: .6rem .8rem; margin: .7rem 0 .2rem; }
+  .snp-limited p { font-size: .9rem; }
+  .snp-limited-head { margin-top: 0; }
+  .snp-headline { font-weight: 600; }
+  .snp-citation, .snp-guard { font-size: .85rem; }
+  .note { font-size: .85rem; color: var(--muted); margin: .4rem 0 1rem; }
+  #drug-index-filter {
+    display: block; width: 100%; max-width: 28rem;
+    margin: .25rem 0 1rem; padding: .5rem .75rem;
+    border: 1px solid var(--line); border-radius: 6px; font-size: .9rem;
+    background: var(--panel); color: var(--fg); font-family: inherit;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
+  .rec { border-left: 3px solid var(--line); padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
+  .rec-established { border-left-color: var(--high); }
+  .rec-supported { border-left-color: var(--moderate); }
+  .rec-preliminary { border-left-color: var(--low); }
+  .rec-insufficient { border-left-color: var(--unreliable); }
+  .rec-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .rec-headline { font-size: 1.08rem; }
+  .rec-kicker { font-size: .85rem; color: var(--muted); }
+  .rec-why, .rec-do, .rec-life { margin: .4rem 0; }
+  .rec-life { font-size: 1.02rem; }
+  details.rec-more { margin: .6rem 0; }
+  details.rec-more summary { cursor: pointer; color: var(--muted); }
+  .rec-limits { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; color: var(--muted); }
+  .rec-limits li { margin: .2rem 0; }
+  .curiosity {
+    margin-top: 1.25rem; padding: .75rem 1rem; border: 1px dashed var(--line);
+    border-radius: 6px; background: var(--panel);
+  }
+  .curiosity h3 { margin-top: 0; }
+  .guideline-box { border: 1px dashed var(--line); background: var(--panel);
+                   padding: .6rem 1rem; margin: 1rem 0; }
+  .rec-guideline { border-left-style: dashed; border-left-color: var(--muted); }
+  .badge.guideline { color: var(--muted); }
+  nav.jump { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1.25rem 0; font-size: .85rem; }
+  nav.jump a { color: var(--accent); text-decoration: none; border: 1px solid var(--line);
+               border-radius: 999px; padding: .05rem .6rem; }
+  nav.jump a:hover { text-decoration: underline; }
+  details.report-section { margin: 1.5rem 0; }
+  details.report-section > summary { cursor: pointer; }
+  details.report-section > summary h2 { display: inline-block; margin: .5rem 0 .25rem;
+                                        padding-bottom: 0; border-bottom: 0; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+{%- if result.provenance.synthetic %}
+
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  {% if result.provenance.source_files %}
+  This report was generated from <code>{{ result.provenance.source_files|join(", ") }}</code>.
+  {% else %}
+  This is synthetic demo data.
+  {% endif %}
+  It is not anybody's DNA, and no finding below is a result about a real
+  person. It exists so the pipeline can be demonstrated without a real genome.
+</div>
+{%- endif %}
+
+<h1>Genetic analysis</h1>
+<p class="sub">
+  Sample <code>{{ result.provenance.sample_id }}</code> ·
+  {{ result.provenance.source }} ·
+  Data analysed {{ result.provenance.analysed_at.strftime("%d %B %Y") }} ·
+  Report rendered {{ rendered_at.strftime("%d %B %Y") }}
+</p>
+{%- if profile %}
+<p class="sub">
+  Profile: {% if profile.age is not none %}age {{ profile.age }}{% endif %}{% if profile.sex_at_birth %}, {{ profile.sex_at_birth.value }} at birth{% endif %}{% if profile.medications %}, {{ profile.medications|length }} medication{{ "s" if profile.medications|length != 1 }} listed{% endif %}
+</p>
+{%- endif %}
+<p class="sub">{{ quality_verdict }}</p>
+{%- if profile_missing %}
+<p class="sub">No profile supplied. Add <code>results/&lt;sample&gt;/profile.json</code> (age, sex at birth, medicines) for medication matching and age-based screening.</p>
+{%- endif %}
+
+<div class="disclaimer">
+  <strong>This is not a medical test.</strong>
+  This report is generated from {{ words.html_disclaimer_source }} for personal interest.
+  It is not a clinical diagnostic, has not been validated against a clinical
+  reference standard, and must not be used to make medical decisions. {{ words.small_fraction }}{% if result.imputation_status != "skipped" and words.fill_in_sentence %},
+  and {{ words.fill_in_sentence }}{% endif %}.
+  Any finding that would change a health decision needs confirmation by an
+  accredited clinical laboratory, and interpretation by a clinician or genetic counsellor.
+</div>
+{%- if result.imputation_status == "skipped" %}
+<div class="disclaimer">
+  <strong>{{ words.measured_heading }}</strong>
+  Nothing was filled in from neighbouring DNA. {{ words.read_directly }}
+</div>
+{%- elif result.imputation_status == "stale" %}
+<div class="disclaimer">
+  <strong>Older filled-in DNA did not match this file.</strong>
+  Extra guesses from an earlier run were left out. Re-run that step to rebuild them. {{ words.read_directly }}
+</div>
+{%- elif result.imputation_status == "reused" %}
+<div class="disclaimer">
+  <strong>Filled-in DNA was reused from an earlier run.</strong>
+  Neighbouring-DNA guesses were not recomputed this time.
+</div>
+{%- endif %}
+
+{%- if report_nav %}
+<nav class="jump" aria-label="Report sections">
+  {%- for item in report_nav %}
+  <a href="#{{ item.id }}">{{ item.label }}{% if item.count %} ({{ item.count }}){% endif %}</a>
+  {%- endfor %}
+</nav>
+{%- endif %}
+
+{%- macro rec_card(r, show_actionability_source=false, guideline=false, mode="action") %}
+<div class="rec rec-{{ r.grade.value }}{{ ' rec-guideline' if guideline }}">
+  <div class="rec-head">
+    <strong class="rec-headline">{{ r.headline or r.title }}</strong>
+    {%- if not guideline %}
+    <span class="badge {{ 'high' if r.grade.value == 'established' else 'moderate' if r.grade.value == 'supported' else 'low' if r.grade.value == 'preliminary' else 'unreliable' }}" title="{{ grade_means.get(r.grade.value, '') }}">{{ grade_labels.get(r.grade.value, r.grade.value) }}</span>
+    {%- endif %}
+  </div>
+  {%- if r.found_line %}
+  <p class="rec-found"><strong>What was found:</strong> {{ r.found_line }}</p>
+  {%- endif %}
+  <p class="rec-life">{{ (r.meaning or r.rationale)|no_shared }}</p>
+  <p class="rec-do"><strong>What to do:</strong> {{ r.action }}</p>
+  {%- if r.how_sure %}
+  <p class="note rec-sure"><strong>How sure:</strong> {{ r.how_sure }}</p>
+  {%- endif %}
+  <details class="rec-more rec-fold">
+    <summary>Details</summary>
+    {%- if guideline %}
+    <p>
+      <span class="badge guideline">age and sex based</span>
+      <span class="badge guideline">not from your DNA</span>
+    </p>
+    {%- else %}
+    <p class="rec-kicker">{{ r.title }}</p>
+    {%- endif %}
+    <p class="rec-why"><strong>Why:</strong> {{ r.rationale }}</p>
+    {%- set card_caveats = [] %}
+    {%- for caveat in r.caveats %}
+      {%- if caveat not in shared_caveats %}
+        {%- set _ = card_caveats.append(caveat) %}
+      {%- endif %}
+    {%- endfor %}
+    {%- if card_caveats %}
+    <ul class="rec-limits">
+      {%- for caveat in card_caveats %}
+      <li>{{ caveat }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    <p class="note"><strong>Sources:</strong> {{ r.citation }}</p>
+    <p class="note"><strong>Record:</strong> <code>{{ r.source }}</code></p>
+    {%- if show_actionability_source and r.actionability_source %}
+    <p class="note">On: {{ r.actionability_source }}</p>
+    {%- endif %}
+  </details>
+</div>
+{%- endmacro %}
+{%- macro prs_trait_table(rows, with_notes=true) %}
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Trait</th><th>Rank</th><th>Models</th><th>Coverage</th><th>Coverage confidence</th></tr>
+  </thead>
+  <tbody>
+  {%- for row in rows %}
+    <tr>
+      <td>
+        {{ row.trait }}{% if row.tag %} · <span class="badge {{ 'unreliable' if row.primary.ancestry_match == 'mismatched' else 'muted' }}">{{ row.tag }}</span>{% endif %}<br>
+        <span class="muted"><code>{{ row.primary.pgs_id }}</code>
+        {%- if row.primary.ancestry_used %} · vs {{ row.primary.ancestry_used }}{% endif %}</span>
+      </td>
+      <td>
+        {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}
+        {%- if row.primary.percentile is not none and not row.primary.ancestry_used %}
+        <br><span class="badge unreliable">unmatched</span>
+        {%- endif %}
+        {%- if row.primary.absolute_risk_pct is not none %}
+        <br><span class="muted">{{ row.primary.absolute_risk_pct|risk }} absolute risk</span>
+        {%- endif %}
+        {%- if row.primary.percentile is not none %}
+        <div class="bar{{ ' unmatched' if not row.primary.ancestry_used }}"><span style="left: {{ row.primary.percentile }}%"></span></div>
+        {%- endif %}
+      </td>
+      <td>{{ row.models_text }}</td>
+      <td>
+        {{ "%.0f%%"|format(row.primary.weight_mass_coverage * 100) }}
+        {%- if row.primary.variants_proxied %}<br><span class="muted">{{ row.primary.variants_proxied }} via LD proxy</span>{% endif %}
+        {%- if row.primary.variants_maf_filled %}<br><span class="muted">{{ row.primary.variants_maf_filled }} filled from population frequency</span>{% endif %}
+      </td>
+      <td><span class="badge {{ row.primary.confidence.value }}">{{ row.primary.confidence.value }}</span></td>
+    </tr>
+    {%- if with_notes and (row.meaning or row.caveat or row.note) %}
+    <tr class="score-meaning-row">
+      <td colspan="5" class="note">{{ row.meaning }}{% if row.caveat %}<br>{{ row.caveat }}{% endif %}{% if row.note %}<br>{{ row.note }}{% endif %}</td>
+    </tr>
+    {%- endif %}
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+{%- macro chapter_findings(section) %}
+{%- if section.measured_clinical %}
+<h3>Directly genotyped</h3>
+<p class="note">{{ measured_table_lead }}</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Inheritance</th><th>Condition</th><th>Population frequency</th><th>Evidence</th></tr></thead>
+  <tbody>
+  {%- for c in section.measured_clinical %}
+    {%- set ref = c.rsid or (c.chrom ~ ":" ~ c.pos ~ c.ref ~ ">" ~ c.alt) %}
+    <tr>
+      <td>{{ c.gene or "—" }}</td>
+      <td><code>{{ c.rsid or (c.chrom ~ ":" ~ c.pos) }}</code><br><span class="muted">{{ c.ref }}&rarr;{{ c.alt }}</span></td>
+      <td>{{ c.zygosity|replace("_alt", "")|replace("_", " ")|capitalize }}</td>
+      <td>{{ c.clinical_significance|plain_significance }}</td>
+      <td>{{ c|inheritance }}</td>
+      <td>{{ c|plain_condition(catalogue_names) }}</td>
+      <td>{{ c|population_frequency(ancestry_group) }}{% if rare_het_caveats.get(ref) %}<br><span class="muted">{{ rare_het_caveats[ref] }}</span>{% endif %}</td>
+      <td>
+        <span class="badge {{ c.confidence.value }}">{{ c.review_stars }}★ {{ c.confidence.value }}</span>
+      </td>
+    </tr>
+    {%- if c.rsid and c.rsid in catalogue_text %}
+    <tr><td colspan="8" class="muted">{{ catalogue_text[c.rsid] }}</td></tr>
+    {%- endif %}
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if section.imputed_clinical %}
+<h3>Imputed — lower confidence</h3>
+<p class="note">
+  These variants were not measured directly. They were inferred from surrounding
+  genotypes, and imputation is least reliable precisely for the rare variants that
+  clinical annotation concerns. These rows are listed for completeness, not as findings
+  to act on — an imputed variant on its own is <strong>not a reason to book a genetics test</strong>;
+  if testing is ever prompted by a measured finding or family history, these positions can
+  be checked then.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Inheritance</th><th>DR2</th><th>Population frequency</th><th>Evidence</th></tr></thead>
+  <tbody>
+  {%- for c in section.imputed_clinical %}
+    <tr>
+      <td>{{ c.gene or "—" }}</td>
+      <td><code>{{ c.rsid or (c.chrom ~ ":" ~ c.pos) }}</code></td>
+      <td>{{ c.zygosity|replace("_alt", "")|replace("_", " ")|capitalize }}</td>
+      <td>{{ c.clinical_significance|plain_significance }}</td>
+      <td>{{ c|inheritance }}</td>
+      <td>{{ "%.2f"|format(c.dr2) if c.dr2 is not none else "—" }}</td>
+      <td>{{ c|population_frequency(ancestry_group) }}</td>
+      <td><span class="badge {{ c.confidence.value }}">{{ c.review_stars }}★ {{ c.confidence.value }}</span></td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if section.measured_clinical or section.imputed_clinical %}
+<p class="note">
+  Star ratings are ClinVar's own review status: 4★ practice guideline, 3★ expert panel,
+  2★ multiple submitters without conflict. Only pathogenic and likely-pathogenic
+  classifications at {{ min_stars }}★ or above are shown; variants of uncertain
+  significance are excluded because they carry no interpretable meaning for an individual.
+  {%- if section.measured_clinical %}
+  <strong>Every finding here requires confirmation by a clinical laboratory before it
+  means anything.</strong>
+  {%- endif %}
+</p>
+{%- endif %}
+{%- if section.artifact_clinical %}
+<h3>Set aside as probable genotyping artifacts</h3>
+<p class="note">
+  These calls are implausible on population-genetic grounds — chiefly homozygotes for
+  variants far too rare to have them. Under Hardy-Weinberg a variant at frequency
+  <em>af</em> produces homozygotes at <em>af&sup2;</em>, which for these is well below {{ words.per_call_error }}, so a misread is the better explanation. Single-copy calls
+  (a male's X, or Y, or mitochondrial DNA) are judged against the frequency itself
+  rather than its square, because there is no second copy. Mitochondrial calls set
+  aside here may instead carry a sample-level QC flag: this sample's own mitochondrial
+  reads were too noisy against their haplogroup for any single rare MT call to be
+  trusted — the platform again, not the person. They are listed
+  for transparency, not as findings, and are excluded from the tables above.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Variant</th><th>Gene</th><th>Zygosity</th><th>Significance</th><th>Population frequency</th></tr></thead>
+  <tbody>
+  {%- for c in section.artifact_clinical %}
+    <tr>
+      <td><code>{{ c.rsid or (c.chrom ~ ":" ~ c.pos) }}</code></td>
+      <td>{{ c.gene or "—" }}</td>
+      <td>{{ c.zygosity|replace("_", " ") }}</td>
+      <td>{{ c.clinical_significance|plain_significance }}</td>
+      <td>{% if c.population_af is not none %}{{ "%.2g"|format(c.population_af) }}{% if c.population_af_source %} ({{ c.population_af_source }}){% endif %}{% else %}not recorded{% endif %}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">
+  Several of these in one report is {{ words.statement_about_platform }}.
+</p>
+{%- endif %}
+{%- if section.key == "other_unsorted" and section.prs_rows %}
+<p class="note">
+  These traits matched no chapter rule. They are listed so nothing computed is silently hidden; the grouping is organisational, not medical.
+</p>
+{{ prs_trait_table(section.prs_rows, true) }}
+{%- elif section.key == "research_only" and section.prs_rows %}
+<p class="note">
+  Imaging and behavioural phenotypes from research cohorts — research measurements, not health conditions; they carry no recommendation.
+</p>
+{{ prs_trait_table(section.prs_rows, false) }}
+{%- elif section.prs_rows %}
+{{ prs_trait_table(section.prs_rows, true) }}
+{%- if unmatched_percentiles %}
+<p class="note">
+  Percentiles marked <span class="badge unreliable">unmatched</span> were computed
+  without an inferred ancestry, against a theoretical distribution rather than a
+  matched reference population. Treat their position as indicative only — the same
+  score can sit at very different percentiles in different populations. Running
+  <code>ingest</code> before <code>score</code> enables ancestry matching.
+</p>
+{%- endif %}
+{%- if absolute_risk_prs %}
+<p class="note">
+  <strong>Absolute risk</strong> is the chance of developing the condition itself,
+  which is what a percentile does not tell you: a high rank can still mean a small
+  chance. It is shown only where the scoring library supplied a figure computed for
+  exactly the percentile printed beside it, and is omitted entirely otherwise rather
+  than estimated. Where the percentile is marked
+  <span class="badge unreliable">unmatched</span>, the risk figure is unmatched too.
+</p>
+{%- endif %}
+{%- endif %}
+{%- if section.key == "medications" and not pgx_stage_ran %}
+<p class="empty">The pharmacogenomics stage did not run.</p>
+{%- endif %}
+{%- if section.callable_pgx %}
+<h3>Called genes</h3>
+<p class="note">
+  Drug-gene results. <strong>Never start, stop or change a dose based on this report.</strong>
+  These are for a prescriber or pharmacist to interpret alongside everything else they know.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Call</th><th>Phenotype</th><th>Drugs</th><th>Confidence</th></tr></thead>
+  <tbody>
+  {%- for g in section.callable_pgx %}
+    {%- set phrase = g|pgx_phrase %}
+    <tr>
+      <td>{{ g.gene }}</td>
+      <td><code>{{ g.diplotype or "—" }}</code></td>
+      <td>{{ (phrase ~ '<br><span class="muted">genotype result, not a metaboliser class</span>')|safe if phrase else (g.phenotype or "—") }}</td>
+      <td>{{ g.drugs|join("; ") if g.drugs else "—" }}</td>
+      <td><span class="badge {{ g.confidence.value }}">{{ g.confidence.value }}</span></td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if section.tagged_pgx %}
+<h3>Tagged proxy results (not sequenced types)</h3>
+<p class="note">
+  Tagged proxy results are {{ words.tagged_proxy_noun }}, not sequenced gene types; a negative result is untested, not clear.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Call</th><th>Phenotype</th><th>Drugs</th><th>Confidence</th></tr></thead>
+  <tbody>
+  {%- for g in section.tagged_pgx %}
+    <tr>
+      <td>{{ g.gene }}</td>
+      <td><code>{{ g.diplotype or "—" }}</code></td>
+      <td>{{ g.phenotype or "—" }}</td>
+      <td>{{ g.drugs|join("; ") if g.drugs else "—" }}</td>
+      <td><span class="badge {{ g.confidence.value }}">{{ g.confidence.value }}</span></td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if section.fda_label_flags %}
+<p><strong>Regulator labels ({{ section.fda_label_flags[0].regulator }}).</strong></p>
+<ul>
+{% for f in section.fda_label_flags %}
+  <li>{{ f.gene }}: {% if f.boxed_warning_drugs %}boxed warning — {{ f.boxed_warning_drugs|join(", ") }}{% endif %}{% if f.boxed_warning_drugs and f.dose_section_drugs %}; {% endif %}{% if f.dose_section_drugs %}dosage section — {{ f.dose_section_drugs|join(", ") }}{% endif %}</li>
+{% endfor %}
+</ul>
+<p class="note">{{ fda_label_caveat }}</p>
+{%- endif %}
+{%- if section.uncallable_pgx %}
+<h3>Untested genes</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Why</th><th>{{ words.positions_column }}</th><th>Drugs</th></tr></thead>
+  <tbody>
+  {%- for g in section.uncallable_pgx %}
+    <tr>
+      <td><code>{{ g.gene }}</code></td>
+      <td>{{ g.uncallable_reason|short_gap(words) }}</td>
+      <td>{{ g|positions_on_chip }}</td>
+      <td class="muted">{{ g.drugs|compact_drug_list }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">{{ pgx_reference_allele_note }}</p>
+{%- for g in section.uncallable_pgx %}
+<details>
+  <summary>{{ g.gene }}</summary>
+  <p>{{ g.uncallable_reason|strip_ref_sentence }}</p>
+</details>
+{%- endfor %}
+{%- endif %}
+{%- if section.genotype_cards %}
+{%- for card in section.genotype_cards %}
+{{ snp_card(card, limited) }}
+{%- endfor %}
+{%- endif %}
+{%- set panel_checked = section.panel_typical|length + section.panel_exceptions|length %}
+{{ catalogue_coverage(panel_checked, section.panel_exceptions|length, section.panel_imputed|length, section.panel_not_on_chip|length, words) }}
+{%- if section.panel_exceptions %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>What it means</th><th>Evidence</th></tr></thead>
+  <tbody>
+  {%- for f in section.panel_exceptions %}
+    <tr>
+      <td>{{ f.gene or "—" }}</td>
+      <td>{{ f.name }}</td>
+      <td><code>{{ f.genotype or f.status.value }}</code></td>
+      <td>{{ f.interpretation }}</td>
+      <td><span class="badge {{ 'moderate' if f.tier == 'supported' else 'low' if f.tier == 'preliminary' else 'unreliable' }}">{{ f.tier }}</span></td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if section.panel_typical_rest %}
+<details class="rec-more">
+  <summary>{{ section.panel_typical_rest|length }} typical genotype{{ "s" if section.panel_typical_rest|length != 1 }}</summary>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>What it means</th><th>Evidence</th></tr></thead>
+    <tbody>
+    {%- for f in section.panel_typical_rest %}
+      <tr>
+        <td>{{ f.gene or "—" }}</td>
+        <td>{{ f.name }}</td>
+        <td><code>{{ f.genotype or f.status.value }}</code></td>
+        <td>{{ f.interpretation }}</td>
+        <td><span class="badge {{ 'moderate' if f.tier == 'supported' else 'low' if f.tier == 'preliminary' else 'unreliable' }}">{{ f.tier }}</span></td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{%- endif %}
+{{ named_catalogue_lines(section) }}
+{%- if section.panel_imputed %}
+<h3>Catalogue — imputed, lower confidence</h3>
+<p class="note">These catalogue calls were statistically inferred from nearby measured variants, {{ words.not_read_off }}. Imputation is a good guess, not an observation, and it is least accurate for exactly the rarer variants. DR2 is Beagle's confidence in each one. Associations, not actions — nothing here is a recommendation.</p>
+<div class="scroll"><table><thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>DR2</th><th>What it means</th><th>Evidence</th></tr></thead><tbody>
+{%- for f in section.panel_imputed %}<tr><td>{{ f.gene or "—" }}</td><td>{{ f.name }}</td><td><code>{{ f.genotype or f.status.value }}</code></td><td>{{ "%.2f"|format(f.dr2) if f.dr2 is not none else "—" }}</td><td>{{ f.interpretation }}</td><td>{{ f.tier }}</td></tr>{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+{%- if section.curiosity %}
+<div class="curiosity">
+<h3>For interest only — not health information</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>What it means</th></tr></thead>
+  <tbody>
+  {%- for f in section.curiosity %}
+    <tr>
+      <td>{{ f.gene or "—" }}</td>
+      <td>{{ f.name }}</td>
+      <td><code>{{ f.genotype or f.status.value }}</code></td>
+      <td>{{ f.interpretation }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{%- endif %}
+{%- if section.key == "data_quality" %}
+<div class="grid">
+  {%- for tile in quality_tiles %}
+  <div class="stat"><div class="label">{{ tile.label }}</div><div class="value">{{ tile.value }}</div></div>
+  {%- endfor %}
+</div>
+{%- for line in mt_qc_lines %}
+<p class="note">{{ line }}</p>
+{%- endfor %}
+{%- if imputation_rows %}
+<h3>Imputation by chromosome</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Chr</th><th>Array sites</th><th>Conformed</th><th>Dropped</th><th>Retained</th><th>Mean DR2</th></tr></thead>
+  <tbody>
+  {%- for r in imputation_rows %}
+    <tr>
+      <td>{{ r.chrom }}</td>
+      <td>{{ r.input }}</td>
+      <td>{{ r.conformed }}</td>
+      <td>{{ r.dropped }}</td>
+      <td>{{ r.retained }}</td>
+      <td>{{ r.dr2 }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">{{ imputation_dr2_note }}</p>
+{%- endif %}
+<h3>Genetic ancestry</h3>
+{%- for line in ancestry_lines %}
+  {%- if line.key == "coverage" %}
+<p>{{ line.text|safe }}</p>
+  {%- elif line.key == "not_inferred" %}
+<p class="empty">{{ line.text|safe }}</p>
+  {%- else %}
+<p class="note">{{ line.text|safe }}</p>
+  {%- endif %}
+{%- endfor %}
+{%- if not prs %}
+<p class="empty">No polygenic scores met the coverage threshold for reporting.</p>
+{%- endif %}
+{%- if suppressed_prs %}
+<h3>Scores withheld</h3>
+<p class="note">
+  <strong>{{ suppressed_prs }}</strong> score{{ "s were" if suppressed_prs != 1 else " was" }}
+  computed but withheld. Each is named here with the reason it was withheld, because a
+  gate you cannot see looks like an absence of findings. Reasons include failed coverage
+  floors, a trait that does not apply to the sample's sex, and no reference distribution
+  for the inferred ancestry. No percentile is shown for these: a percentile from a
+  fraction of a score's weight, from mostly population averages, or from a score nobody
+  can grade, is not a percentile.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Score</th><th>Trait</th><th>Why withheld</th></tr></thead>
+  <tbody>
+  {%- for p, reason in withheld_prs %}
+    <tr><td>{{ p.pgs_id }}</td><td>{{ p.trait or "—" }}</td><td class="muted">{{ reason }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if not measured_clinical and not imputed_clinical %}
+<p class="empty">
+  No pathogenic or likely-pathogenic variants were found at the required evidence level.
+  This is the common result, and it is not a clean bill of health: this analysis covers
+  {{ words.present_on_input }}.
+</p>
+{%- endif %}
+{%- endif %}
+{%- endmacro %}
+{%- for s in sections %}
+{%- if s.kind == "briefing" %}
+<div class="briefing" id="in-brief">
+  <strong>In brief</strong>
+  {%- for line in briefing %}
+  <p>{{ line }}</p>
+  {%- endfor %}
+  <p class="note">Nothing here is a diagnosis or a reason to start, stop, or change a medicine on your own.</p>
+</div>
+{%- else %}
+<details class="report-section" id="{{ s.anchor }}"{% if s.open_by_default %} open{% endif %} data-count="{{ s.count }}">
+<summary><h2>{{ s.label }}</h2></summary>
+{%- if s.kind == "actions" %}
+{%- if recommendations %}
+<p class="note">
+  Things to mention — a conversation or a confirmatory test. Not a dose, a
+  supplement, or a scan booked from this report. Quieter results are under
+  Worth knowing.
+</p>
+{%- if worth_acting_on %}
+{%- if action_shared_caveats %}
+<p class="note section-caveats">{% for c in action_shared_caveats %}{{ c }} {% endfor %}</p>
+{%- endif %}
+{%- for r in quality_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- if medication_actions %}
+<h4>Touching a medication you take now</h4>
+<p class="note">
+  {{ medication_actions|length }} finding{{ "s" if medication_actions|length != 1 }} about a drug on
+  your medication list. These come first because they are the only things in this report
+  that could plausibly change a prescription this week. Print the one-page
+  medicines card (<a href="pgx-card.html"><code>pgx-card.html</code></a>) and take
+  that to the prescriber — not this whole report. Do not change a dose on your own.
+</p>
+{%- for r in medication_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- endif %}
+{%- if discuss_actions %}
+<h4>To discuss with a prescriber or clinician</h4>
+{%- if gp_card_name %}
+<p class="note">
+  Print the one-page GP card (<a href="gp-card.html"><code>gp-card.html</code></a>)
+  and take that to a GP — not this whole report.
+</p>
+{%- endif %}
+{%- for r in discuss_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- endif %}
+{%- else %}
+<p class="empty">
+  Nothing here is a conversation this week. Typical calls, untested genes, and
+  QC notes are further down. That is not an all-clear.
+</p>
+{%- endif %}
+{%- else %}
+<p class="empty">
+  No recommendations were generated. That is a statement about this input rather than a
+  clean bill of health: {{ words.not_clean_bill_genome }}, and the stages that
+  produce most recommendations may not have run.
+</p>
+{%- endif %}
+{%- elif s.kind == "worth_knowing" %}
+<p class="note">
+  Labels:
+  <strong>guideline</strong> — {{ grade_means.established }}
+  <strong>curated</strong> — {{ grade_means.supported }}
+  <strong>association</strong> — {{ grade_means.preliminary }}
+  <strong>not a finding</strong> — {{ grade_means.insufficient }}
+</p>
+{%- if recommendations %}
+<p class="note">
+  Real associations, no specific next step this week. Stronger evidence first.
+  Full tables by topic are further down.
+</p>
+{%- if worth_knowing_shared_caveats %}
+<p class="note section-caveats">{% for c in worth_knowing_shared_caveats %}{{ c }} {% endfor %}</p>
+{%- endif %}
+{%- for group, items in grouped_recommendations %}
+{%- if group in ("confirmatory testing", "family and reproductive") and items %}
+<details open class="rec-group">
+  <summary><h4>{{ group|capitalize }}</h4></summary>
+  {%- for r in items %}
+  {{ rec_card(r, false, false, "meaning") }}
+  {%- endfor %}
+</details>
+{%- elif group == "polygenic risk" %}
+<h4>{{ group|capitalize }}</h4>
+<p class="note">{{ polygenic_group_explainer }}</p>
+<p class="note">{{ polygenic_group_action }}</p>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Trait</th><th>Rank</th><th>Models</th><th>Chapter</th></tr>
+  </thead>
+  <tbody>
+  {%- for row in polygenic_table %}
+    <tr>
+      <td>{{ row.trait }}</td>
+      <td>
+        {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}
+        {%- if row.primary.percentile is not none and not row.primary.ancestry_used %}
+        <br><span class="badge unreliable">unmatched</span>
+        {%- endif %}
+        {%- if row.primary.absolute_risk_pct is not none %}
+        <br><span class="muted">{{ row.primary.absolute_risk_pct|risk }} absolute risk</span>
+        {%- endif %}
+      </td>
+      <td>{{ row.models_text }}</td>
+      <td>{{ row.chapter }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- else %}
+<h4>{{ group|capitalize }}</h4>
+{%- for r in items %}
+{{ rec_card(r, false, false, "meaning") }}
+{%- endfor %}
+{%- endif %}
+{%- else %}
+<p class="empty">Every recommendation is in the list above.</p>
+{%- endfor %}
+{%- endif %}
+{%- elif s.kind == "chapter" %}
+{{ chapter_findings(s.section) }}
+{%- elif s.kind == "medicines" %}
+{{ chapter_findings(s.section) }}
+{%- if typical_pgx_genes %}
+<p class="note">
+  {{ typical_pgx_genes|length }} gene{{ "s" if typical_pgx_genes|length != 1 }} called typical:
+  {%- for g in typical_pgx_genes %}
+  <code>{{ g }}</code>{% if not loop.last %},{% endif %}
+  {%- endfor %}.
+  No action from those calls.
+</p>
+{%- endif %}
+{%- if unusable_pgx_genes %}
+<p class="note">
+  {{ unusable_pgx_genes|length }} drug-gene test{{ "s" if unusable_pgx_genes|length != 1 }} did not produce a usable class:
+  {%- for g in unusable_pgx_genes %}
+  <code>{{ g }}</code>{% if not loop.last %},{% endif %}
+  {%- endfor %}.
+  That is not a result to act on.
+</p>
+{%- endif %}
+{%- elif s.kind == "carrier" %}
+{%- if carrier_coverage %}<section id="carrier-coverage">{{ carrier_coverage_table(carrier_coverage, words) }}</section>{%- endif %}
+{{ chapter_findings(s.section) }}
+{%- elif s.kind == "ancestry" %}
+{%- if result.ancestry %}
+<p>Closest reference super-population: <strong>{{ result.ancestry.superpopulation }}</strong>.</p>
+{%- endif %}
+{%- if result.haplogroups %}
+{%- set h = result.haplogroups %}
+<div class="curiosity">
+<h3>Haplogroups — for interest only</h3>
+<p>
+  A haplogroup is a branch of the human family tree: mitochondrial DNA traces
+  your mother's mother's line, and the Y chromosome traces your father's
+  father's line. They are ancestry labels. They say nothing about your health,
+  and nothing here is a medical finding.
+</p>
+<p>
+  {%- if h.mt_haplogroup %}
+  Maternal line (mtDNA): <strong>{{ h.mt_haplogroup }}</strong>, from {{ h.mt_sites_used }} mitochondrial site(s).
+  {%- if h.mt_private_mutations is not none %}
+  {{ h.mt_private_mutations }} unexplained change{{ "s" if h.mt_private_mutations != 1 }} ({{ h.mt_private_nonsynonymous }} amino-acid changing) against the haplogroup.{% if h.mt_qc_status == "noisy" %} <strong>Noisy</strong> — this sample's mitochondrial reads look like the platform, not the person.{% endif %}
+  {%- endif %}
+  {%- else %}
+  Maternal line (mtDNA): not determined — {{ h.mt_reason }}
+  {%- endif %}
+  <br>
+  {%- if h.y_haplogroup %}
+  Paternal line (Y): <strong>{{ h.y_haplogroup }}</strong> — from {{ h.y_sites_used }} Y site(s).
+  {%- else %}
+  Paternal line (Y): not determined — {{ h.y_reason }}
+  {%- endif %}
+</p>
+<p class="note">
+  {{ words.sparse_sex_chrom }}, so these labels
+  are broad branches rather than precise ones; a deeper branch would need
+  sequencing. Called with {{ h.mt_tool }} {{ h.mt_tool_version or "" }} ({{ h.mt_tree }}) and {{ h.y_tool }} {{ h.y_tool_version or "" }}.
+</p>
+</div>
+{%- endif %}
+{%- elif s.kind == "appendix" %}
+<h3>Data quality</h3>
+{{ chapter_findings(data_quality_section) }}
+{%- if no_action_notes or mt_qc_unavailable or homozygous_artifact_count %}
+<h4>About this file</h4>
+<p class="note">QC notes, not findings. Nothing here is a reason to book a test or change a medicine. No action from anything here. Listed so this is not silent.</p>
+{%- if mt_qc_unavailable %}
+<p class="note">{{ mt_qc_unavailable_text }}</p>
+{%- endif %}
+{%- if homozygous_artifact_count %}
+<p class="note">
+  {{ homozygous_artifact_count }} homozygous pathogenic call{{ "s were" if homozygous_artifact_count != 1 else " was" }} set aside as probable genotyping errors. Several in one file is the platform showing its error rate at rare sites, not a statement about the person.
+</p>
+{%- endif %}
+{%- if no_action_notes %}
+<ul>
+  {%- for r in no_action_notes %}
+  <li><strong>{{ r.title }}</strong> — {{ r.rationale }}</li>
+  {%- endfor %}
+</ul>
+{%- endif %}
+{%- endif %}
+{%- if catalogue_not_on_chip %}
+<p class="muted">{{ catalogue_not_on_chip }} catalogue entr{{ "y" if catalogue_not_on_chip == 1 else "ies" }} {{ words.not_measured_on }}.</p>
+{%- endif %}
+{%- if family_checks %}
+<h3>Family cross-checks</h3>
+<p class="note">
+  These checks compare this report's sample with another sample analysed on this
+  machine. Nothing about the other person is shown beyond whether a call is
+  present, absent or not covered by their data, and they are named only by their
+  relation.
+</p>
+{%- for c in family_checks %}
+<h4>Compared with the {{ c.relation }}</h4>
+{%- if not c.genotypes_available %}
+<p>{{ c.no_genotypes_note }}</p>
+{%- else %}
+{%- if c.relation == "mother" %}
+<p>{{ c.mt_line_note }}</p>
+{%- if c.mt_calls %}
+<ul>
+  {%- for row in c.mt_calls %}
+  <li><strong>{{ row.gene or row.ref }}</strong> — {{ row.line }}</li>
+  {%- endfor %}
+</ul>
+{%- endif %}
+{%- endif %}
+{%- if c.het_calls %}
+<ul>
+  {%- for row in c.het_calls %}
+  <li><strong>{{ row.gene or row.ref }}</strong> — {{ row.line }}</li>
+  {%- endfor %}
+</ul>
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{%- if family_absent_in_both_parents %}
+<h4>Present in neither parent</h4>
+<ul>
+  {%- for row in family_absent_in_both_parents %}
+  <li><strong>{{ row.gene or row.ref }}</strong> — {{ row.line }}</li>
+  {%- endfor %}
+</ul>
+{%- endif %}
+{%- endif %}
+{%- if not other_unsorted_section.empty %}
+<h3>{{ other_unsorted_section.label }}</h3>
+{{ chapter_findings(other_unsorted_section) }}
+{%- endif %}
+{%- if not research_only_section.empty %}
+<h3>{{ research_only_section.label }}</h3>
+{{ chapter_findings(research_only_section) }}
+{%- endif %}
+{%- if drug_index %}
+<section id="drug-index">
+<h3>Look up a drug</h3>
+<p class="note">
+  {{ drug_index_summary }}
+  <strong>Never start, stop or change a dose based on this report.</strong>
+</p>
+<p>
+  <label for="drug-index-filter" class="muted">Filter by drug or gene</label>
+  <input type="search" id="drug-index-filter" placeholder="Filter by drug or gene">
+</p>
+{%- if drug_index_lead %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Drug</th><th>Gene</th><th>Status</th><th>{{ words.showed_column }}</th></tr></thead>
+  <tbody>
+  {%- for row in drug_index_lead %}
+    <tr>
+      <td>{{ row.drug }}{% if row.current %} (taking now){% endif %}</td>
+      <td><code>{{ row.gene }}</code></td>
+      <td>{{ row.status }}</td>
+      <td class="muted">{{ row.detail }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- if drug_index|length > drug_index_lead|length %}
+<details>
+  <summary>All {{ drug_index|length }} drugs</summary>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Drug</th><th>Gene</th><th>Status</th><th>{{ words.showed_column }}</th></tr></thead>
+    <tbody>
+    {%- for row in drug_index %}
+      <tr>
+        <td>{{ row.drug }}{% if row.current %} (taking now){% endif %}</td>
+        <td><code>{{ row.gene }}</code></td>
+        <td>{{ row.status }}</td>
+        <td class="muted">{{ row.detail }}</td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{%- endif %}
+</section>
+<script>
+(function(doc) {
+  var input = doc.getElementById("drug-index-filter");
+  if (!input) return;
+  var section = doc.getElementById("drug-index");
+  if (!section) return;
+  var details = section.querySelector("details");
+  input.addEventListener("input", function(_e) {
+    var q = input.value.trim(0).toLowerCase(0);
+    var rows = section.querySelectorAll("tbody tr");
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (!q || row.textContent.toLowerCase(0).indexOf(q) !== -1) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    }
+    if (details) {
+      details.open = Boolean(q);
+    }
+  });
+})(document);
+</script>
+{%- endif %}
+{%- if guideline_recommendations %}
+<h3>Screening that applies to your age and sex</h3>
+<div class="guideline-box">
+<p class="note">
+  <strong>Nothing in this section came from your DNA.</strong> These are
+  Australian population screening guidelines that apply to anyone of your age
+  and sex recorded at birth. They are here because a genetic report is a
+  natural place to be reminded of them, not because anything in your genome
+  prompted them. They assume you have no symptoms and no strong family
+  history; either of those needs a doctor rather than a screening test.
+</p>
+{%- if guideline_shared_caveats %}
+<p class="note section-caveats">{% for c in guideline_shared_caveats %}{{ c }} {% endfor %}</p>
+{%- endif %}
+{%- for r in guideline_recommendations %}
+{{ rec_card(r, false, true) }}
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if limited_clinical %}
+<h3>Limited evidence (single submitter) - shown because you asked</h3>
+<p class="note"><strong>Take with a grain of salt.</strong> You asked for these. Each one is a pathogenic or likely-pathogenic ClinVar record backed by a single submitter - one star - which is weaker evidence than anything above it on this page. They are counted nowhere else in this report, they produced no recommendations, and nothing has been acted on.</p>
+<table><thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Origin</th><th>Evidence</th></tr></thead><tbody>
+{%- for c in limited_clinical %}<tr><td>{{ c.gene or "-" }}</td><td>{{ c.rsid or (c.chrom ~ ":" ~ c.pos) }}</td><td><code>{{ c.genotype }}</code></td><td>{{ c.clinical_significance|plain_significance }}</td><td>{{ c.origin.value }}{% if c.dr2 is not none %} (DR2 {{ "%.2f"|format(c.dr2) }}){% endif %}</td><td>{{ c.review_stars }}★ {{ c.confidence.value }}</td></tr>{%- endfor %}
+</tbody></table>
+{%- if limited_artifact_clinical %}<p class="note">A further {{ limited_artifact_clinical|length }} call(s) at this evidence level were set aside as probable genotyping artifacts and are not listed.</p>{%- endif %}
+{%- endif %}
+<h3>How this report was made</h3>
+<ul>
+  {%- for line in how_made_lines %}
+  <li>{{ line }}</li>
+  {%- endfor %}
+</ul>
+{%- if prs %}
+<div class="explainer">
+  {%- for p in prs_explainer %}
+  <p>{{ p }}</p>
+  {%- endfor %}
+</div>
+{%- endif %}
+{%- endif %}
+</details>
+{%- endif %}
+{%- endfor %}
+
+<footer>
+  Generated by gene-analyser from {{ result.provenance.source_files|join(", ") }}.
+  Polygenic scores from the PGS Catalog; clinical annotations from ClinVar;
+  pharmacogenomics from PharmCAT/CPIC; catalogue variants from the in-repo panel.
+  {% if result.provenance.just_prs_version or result.provenance.clinvar_file_date or result.provenance.pharmcat_version %}
+  Versions:
+  {%- if result.provenance.just_prs_version %} just-prs {{ result.provenance.just_prs_version }}.{% endif %}
+  {%- if result.provenance.clinvar_file_date %} ClinVar {{ result.provenance.clinvar_file_date }}.{% endif %}
+  {%- if result.provenance.pharmcat_version %} PharmCAT {{ result.provenance.pharmcat_version }}.{% endif %}
+  {% endif %}
+  This report is for personal education and is not medical advice.
+</footer>
+
+</main>
+</body>
+</html>

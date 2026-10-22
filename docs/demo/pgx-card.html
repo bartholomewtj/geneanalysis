@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacogenomic summary — demo</title><style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1rem; background: #ffffff; color: #111111;
+    font: 11pt/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 100%; }
+  h1 { font-size: 1.4rem; margin: 0 0 .2rem; }
+  h2 {
+    font-size: 1.05rem; margin: 1.2rem 0 .5rem;
+    padding-bottom: .3rem; border-bottom: 2px solid #111111;
+    page-break-after: avoid;
+  }
+  .sub { color: #333333; margin: 0 0 .8rem; font-size: .95rem; }
+  .instruction {
+    border: 2px solid #111111; padding: .7rem .9rem; margin: .8rem 0 1.2rem;
+    font-size: .95rem;
+  }
+  .instruction strong { display: block; margin-bottom: .3rem; }
+  .summary { border-left: 4px solid #111111; padding: .2rem 0 .2rem .8rem; margin: 0 0 1.1rem; }
+  .summary p { margin: .25rem 0; font-size: 1rem; }
+  /* This card is meant to be printed and handed to a prescriber, so the
+     warning has to survive being photocopied in black and white: heavy border
+     and bold text rather than a background colour. */
+  .synthetic {
+    border: 3px solid #111111; padding: .7rem .9rem; margin: 0 0 1rem;
+    font-size: .95rem; font-weight: 600;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1.05rem; }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 10pt; margin: .4rem 0 1rem;
+  }
+  th, td {
+    text-align: left; padding: .4rem .5rem; border: 1px solid #666666;
+    vertical-align: top;
+  }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; background: #f5f5f5; }
+  tr { page-break-inside: avoid; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95em; }
+  .note { font-size: .9rem; color: #333333; margin: .4rem 0; }
+  .empty { font-style: italic; margin: .5rem 0; }
+  footer { margin-top: 1.5rem; padding-top: .6rem; border-top: 1px solid #666666; font-size: .8rem; color: #333333; }
+  @media print {
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  This card was generated from <code>demo-sample.txt</code>.
+  It is not anybody's DNA. Do not file it in a record, and do not act on it.
+</div>
+<h1>Pharmacogenomic summary</h1>
+<p class="sub">
+  Sample <code>demo</code> ·
+  23andMe ·
+  generated 04 September 2026 · data analysed 31 August 2026</p>
+
+<div class="instruction">
+  <strong>This is not a medical test. Do not file this card in a clinical record; it is not an accredited pharmacogenomic test.</strong>
+  <strong>For the prescriber or pharmacist.</strong>
+  These results come from a consumer genotyping array, not from an accredited clinical laboratory. They have not been confirmed by a clinical test. This card carries
+  <strong>no dosing advice</strong> — it exists so that a drug-gene interaction is known
+  about before a prescription is written, not to recommend a drug or a dose. If a listed
+  drug is being considered, CPIC guidance for that drug-gene pair (cpicpgx.org) is the
+  source to check, and confirmatory testing is the appropriate step before acting on
+  anything here.
+</div><div class="summary">  <p>No gene could be called from this data.</p>  <p>23 genes untested; a dedicated pharmacogenomic panel is needed before any of their drugs.</p></div><div class="note">
+  <p>No profile supplied. Add <code>results/&lt;sample&gt;/profile.json</code> (age, sex at birth, medicines) for medication matching and age-based screening.</p>
+</div>
+<h2>Genes that could be called</h2><p class="empty">
+  No gene could be called from this data. That is a limitation of the input, not a
+  normal result.
+</p>
+<h2>Genes that could NOT be called</h2>
+<p class="note">
+  These genes were refused rather than guessed. Nothing is known about them from
+  this data — treat each as untested, not as normal.
+</p><table>
+  <thead>
+    <tr><th>Gene</th><th>Drugs affected</th><th>Why</th><th>Positions on input</th></tr>
+  </thead>
+  <tbody>    <tr>
+      <td>ABCG2</td>
+      <td>allopurinol; rosuvastatin</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CACNA1S</td>
+      <td>desflurane; enflurane; halothane; isoflurane; methoxyflurane; sevoflurane; succinylcholine</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CFTR</td>
+      <td>ivacaftor</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP2B6</td>
+      <td>efavirenz; sertraline</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP2C19</td>
+      <td>abrocitinib; amitriptyline; belzutifan; brivaracetam; carisoprodol; citalopram; clobazam; clomipramine and 16 more (full list in report.html)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>0 of 33</td>
+    </tr>    <tr>
+      <td>CYP2C9</td>
+      <td>avatrombopag; celecoxib; deuruxolitinib; dronabinol; erdafitinib; flurbiprofen; fluvastatin; fosphenytoin and 11 more (full list in report.html)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP2D6</td>
+      <td>paracetamol (acetaminophen) / caffeine / dihydrocodeine; amitriptyline; amoxapine; amfetamine (amphetamine); aripiprazole; aripiprazole lauroxil; atomoxetine; brexpiprazole and 55 more (full list in report.html)</td>
+      <td>Needs a dedicated gene test, not this chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP3A4</td>
+      <td>quetiapine</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP3A5</td>
+      <td>tacrolimus</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>CYP4F2</td>
+      <td>warfarin</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>DPYD</td>
+      <td>capecitabine; flucytosine; fluorouracil; tegafur</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>G6PD</td>
+      <td>Ascorbic acid (vitamin C), combinations; Ascorbic acid (vitamin C), plain; articaine / adrenaline (epinephrine); bupivacaine; chloroquine; chlorpropamide; dabrafenib; dapsone and 24 more (full list in report.html)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>HLA-A</td>
+      <td>carbamazepine</td>
+      <td>Needs specialised HLA typing</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>HLA-B</td>
+      <td>abacavir; allopurinol; carbamazepine; flucloxacillin; fosphenytoin; lamotrigine; oxcarbazepine; pazopanib and 1 more (full list in report.html)</td>
+      <td>Needs specialised HLA typing</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>IFNL3</td>
+      <td>peginterferon alfa-2a; peginterferon alfa-2b; ribavirin</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>MT-RNR1</td>
+      <td>amikacin; dibekacin; gentamicin; kanamycin; neomycin; netilmicin; paromomycin; plazomicin and 3 more (full list in report.html)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>NAT2</td>
+      <td>amifampridine; amifampridine phosphate; hydralazine; isoniazid; procainamide; sulphamethoxazole (sulfamethoxazole) / trimethoprim; sulfasalazine</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>NUDT15</td>
+      <td>azathioprine; mercaptopurine; tioguanine (thioguanine)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>RYR1</td>
+      <td>desflurane; enflurane; halothane; isoflurane; methoxyflurane; sevoflurane; succinylcholine</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>SLCO1B1</td>
+      <td>atorvastatin; elagolix; fluvastatin; lovastatin; pitavastatin; pravastatin; rosuvastatin; simvastatin</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>TPMT</td>
+      <td>azathioprine; mercaptopurine; tioguanine (thioguanine)</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>UGT1A1</td>
+      <td>atazanavir; belinostat; dolutegravir; irinotecan; nilotinib; pazopanib; raltegravir; sacituzumab govitecan</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>    <tr>
+      <td>VKORC1</td>
+      <td>acenocoumarol; phenprocoumon; warfarin</td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+    </tr>  </tbody>
+</table>
+<p class="note">A star allele is assigned the reference form when nothing contradicts it, so a diplotype built from the remaining positions would report positions that were never assayed as normal.</p>
+<footer>
+  Generated by gene-analyser from PharmCAT/CPIC annotations.
+  Versions: just-prs 0.7.7. ClinVar 2026-07-28. PharmCAT 3.4.0.  This is not a clinical test result and has not been confirmed by an accredited laboratory.
+</footer>
+
+</main>
+</body>
+</html>

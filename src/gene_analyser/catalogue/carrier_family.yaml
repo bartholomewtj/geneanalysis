@@ -1,0 +1,258 @@
+- id: rs113993960
+  gene: CFTR
+  name: CFTR deltaF508
+  named: true
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 117559590
+    ref: ATCT
+    alt: A
+  genotypes:
+    0/0: No copies of CFTR deltaF508. The most common cystic fibrosis variant is absent.
+    0/1: One copy of deltaF508. Carrier for the most common cystic fibrosis variant; relevant to relatives.
+    1/1: Two copies of deltaF508. The most common cystic fibrosis genotype; needs clinical confirmation.
+  citation: ClinVar VCV000007105; Kerem 1989, Science
+
+- id: rs113993959
+  gene: CFTR
+  name: CFTR G542X
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 117587778
+    ref: G
+    alt: T
+  genotypes:
+    0/0: No copies of CFTR G542X.
+    0/1: One copy of G542X, a cystic fibrosis nonsense variant. Carrier status.
+    1/1: Two copies of G542X. Needs clinical confirmation.
+  citation: ClinVar VCV000007115
+
+- id: rs78802634
+  gene: CFTR
+  name: CFTR W1282X
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 117611707
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of CFTR W1282X.
+    0/1: One copy of W1282X. Carrier for a cystic fibrosis variant more common in some populations.
+    1/1: Two copies of W1282X. Needs clinical confirmation.
+  citation: ClinVar VCV000007194
+
+- id: rs80034486
+  gene: CFTR
+  name: CFTR N1303K
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 117652877
+    ref: C
+    alt: G
+  genotypes:
+    0/0: No copies of CFTR N1303K.
+    0/1: One copy of N1303K. Carrier for a cystic fibrosis missense variant.
+    1/1: Two copies of N1303K. Needs clinical confirmation.
+  citation: ClinVar VCV000007136
+
+- id: rs78655421
+  gene: CFTR
+  name: CFTR R117H
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 117530975
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of CFTR R117H.
+    0/1: One copy of R117H. Variable cystic fibrosis variant; often milder. Carrier-relevant.
+    1/1: Two copies of R117H. Variable expressivity; needs clinical interpretation.
+  citation: ClinVar VCV000007109
+
+- id: rs334
+  gene: HBB
+  name: Sickle cell (HbS)
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 5227002
+    ref: T
+    alt: A
+  genotypes:
+    0/0: "No copies of A, the sickle-cell allele (HbS). Two copies of T, the ordinary form at this site. HbS is the A allele in genome orientation; HBB sits on the opposite strand, where the same change is written c.20A>T and known as Glu6Val."
+    0/1: "One copy of A, the sickle-cell allele (HbS). Sickle cell trait: a carrier state, relevant to relatives and usually not a personal disease state."
+    1/1: "Two copies of A, the sickle-cell allele (HbS). This is the sickle cell disease genotype and needs clinical confirmation."
+  citation: ClinVar VCV000015333; Ingram 1957, Nature
+
+- id: rs33930165
+  gene: HBB
+  name: Haemoglobin C
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 5227003
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of haemoglobin C.
+    0/1: One copy of HbC. Carrier; compound states with HbS matter clinically.
+    1/1: Two copies of HbC. Haemoglobin C disease is usually milder than sickle cell.
+  citation: ClinVar VCV000015126
+
+- id: rs33950507
+  gene: HBB
+  name: Haemoglobin E
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 5226943
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of haemoglobin E.
+    0/1: One copy of HbE. Common in some Southeast Asian populations; carrier-relevant.
+    1/1: Two copies of HbE. Usually mild; compound states with beta-thalassaemia matter more.
+  citation: ClinVar VCV000015161
+
+- id: rs28929474
+  gene: SERPINA1
+  name: Alpha-1 antitrypsin PiZ
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 14
+    pos: 94378610
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of PiZ.
+    0/1: One copy of PiZ. Carrier for alpha-1 antitrypsin deficiency; relevant to relatives.
+    1/1: Two copies of PiZ. The genotype behind most severe alpha-1 antitrypsin deficiency; needs confirmation.
+  citation: ClinVar VCV000017967; Laurell 1963
+
+- id: rs17580
+  gene: SERPINA1
+  name: Alpha-1 antitrypsin PiS
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 14
+    pos: 94380925
+    ref: T
+    alt: A
+  genotypes:
+    0/0: No copies of PiS.
+    0/1: One copy of PiS. Milder than PiZ; SZ compound heterozygosity is the usual concern.
+    1/1: Two copies of PiS. Milder deficiency than ZZ.
+  citation: ClinVar VCV000017969
+
+- id: rs72474224
+  gene: GJB2
+  name: GJB2 V37I
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 13
+    pos: 20189473
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of GJB2 V37I.
+    0/1: One copy of V37I, a common GJB2 hearing-loss variant. Carrier-relevant.
+    1/1: Two copies of V37I. Associated with mild to moderate hearing loss; needs clinical confirmation.
+  citation: ClinVar VCV000017023
+
+- id: rs80338939
+  gene: GJB2
+  name: GJB2 35delG
+  named: true
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 13
+    pos: 20189546
+    ref: AC
+    alt: A
+  genotypes:
+    0/0: No copies of GJB2 35delG.
+    0/1: One copy of 35delG. The most common GJB2 hearing-loss variant in European populations. Carrier-relevant.
+    1/1: Two copies of 35delG. A common recessive hearing-loss genotype; needs confirmation.
+  citation: ClinVar VCV000017004
+
+- id: rs5030849
+  gene: PAH
+  name: PAH R261Q
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 12
+    pos: 102852875
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of PAH R261Q.
+    0/1: One copy of R261Q, a phenylketonuria variant. Carrier-relevant.
+    1/1: Two copies of R261Q. A PKU genotype; needs clinical confirmation.
+  citation: ClinVar VCV000585208
+
+- id: rs5030858
+  gene: PAH
+  name: PAH R408W
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 12
+    pos: 102840493
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of PAH R408W.
+    0/1: One copy of R408W, the commonest European phenylketonuria variant. Carrier-relevant.
+    1/1: Two copies of R408W. A classic PKU genotype; needs clinical confirmation.
+  citation: ClinVar VCV000000577
+
+- id: rs13078881
+  gene: BTD
+  name: BTD D444H
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 3
+    pos: 15645186
+    ref: G
+    alt: C
+  genotypes:
+    0/0: No copies of BTD D444H.
+    0/1: One copy of D444H, a common biotinidase variant. Often mild; carrier-relevant.
+    1/1: Two copies of D444H. Associated with partial biotinidase deficiency.
+  citation: ClinVar VCV000001900
+
+- id: rs76763715
+  gene: GBA1
+  name: GBA1 N370S (N409S)
+  category: carrier_family
+  tier: supported
+  grch38:
+    chrom: 1
+    pos: 155235843
+    ref: T
+    alt: C
+  genotypes:
+    0/0: No copies of GBA1 N370S (N409S).
+    0/1: One copy of N370S. Carrier for Gaucher disease, and a recognised Parkinson disease risk factor.
+    1/1: Two copies of N370S. Usually non-neuronopathic (type 1) Gaucher disease; needs clinical confirmation.
+  citation: ClinVar VCV000004290
+

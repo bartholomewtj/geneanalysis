@@ -1,0 +1,11 @@
+{
+  "age": 47,
+  "sex_at_birth": "female",
+  "medications": [
+    "escitalopram 10mg daily",
+    "sodium valproate",
+    "clopidogrel 75mg",
+    "sulfamethoxazole + trimethoprim",
+    "metformin 1g bd"
+  ]
+}

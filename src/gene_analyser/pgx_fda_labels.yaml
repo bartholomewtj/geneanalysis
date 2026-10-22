@@ -1,0 +1,94 @@
+name: FDA pharmacogenomic label flags
+version: transcribed 2026-09-04
+regulator: US FDA
+citation: >-
+  United States Food and Drug Administration prescribing information for the
+  named products, plus the FDA Table of Pharmacogenetic Associations.
+url: https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations
+notes: >-
+  Transcribed by hand, offline. Nothing fetches this file or any FDA endpoint
+  at runtime. These are United States labels: the Therapeutic Goods
+  Administration is the regulator in Australia and the Australian Product
+  Information for the same medicine may differ or may carry no
+  pharmacogenomic statement. A curator should diff this file against the cited
+  labels before a release. Drop an entry you cannot stand behind rather than
+  softening its wording.
+pair_count: 12
+entries:
+  - gene: CYP2D6
+    drug: codeine
+    section: boxed_warning
+    summary: >-
+      Boxed warning: death related to ultra-rapid metabolism of codeine to
+      morphine, including in children.
+    checked: "2026-09-04"
+  - gene: CYP2D6
+    drug: tramadol
+    section: boxed_warning
+    summary: >-
+      Boxed warning: death related to ultra-rapid metabolism of tramadol to
+      morphine, including in children.
+    checked: "2026-09-04"
+  - gene: CYP2C19
+    drug: clopidogrel
+    section: boxed_warning
+    summary: >-
+      Boxed warning: reduced effectiveness in CYP2C19 poor metabolisers.
+    checked: "2026-09-04"
+  - gene: HLA-B
+    drug: abacavir
+    section: boxed_warning
+    summary: >-
+      Boxed warning: hypersensitivity; screen for HLA-B*5701 before starting.
+    checked: "2026-09-04"
+  - gene: HLA-B
+    drug: carbamazepine
+    section: boxed_warning
+    summary: >-
+      Boxed warning: serious dermatologic reactions; HLA-B*1502 testing in
+      patients of Asian ancestry.
+    checked: "2026-09-04"
+  - gene: G6PD
+    drug: rasburicase
+    section: boxed_warning
+    summary: >-
+      Boxed warning: haemolysis in G6PD deficiency.
+    checked: "2026-09-04"
+  - gene: CYP2C19
+    drug: citalopram
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: maximum 20 mg/day in CYP2C19 poor
+      metabolisers.
+    checked: "2026-09-04"
+  - gene: CYP2C9
+    drug: warfarin
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: genotype-informed dosing table.
+    checked: "2026-09-04"
+  - gene: VKORC1
+    drug: warfarin
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: genotype-informed dosing table.
+    checked: "2026-09-04"
+  - gene: TPMT
+    drug: mercaptopurine
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: dose reduction by TPMT status.
+    checked: "2026-09-04"
+  - gene: NUDT15
+    drug: mercaptopurine
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: dose reduction by NUDT15 status.
+    checked: "2026-09-04"
+  - gene: UGT1A1
+    drug: irinotecan
+    section: dosage_and_administration
+    summary: >-
+      Dosage and administration: reduced starting dose in UGT1A1*28
+      homozygotes.
+    checked: "2026-09-04"

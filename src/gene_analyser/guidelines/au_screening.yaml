@@ -1,0 +1,141 @@
+name: Australian preventive screening
+version: Transcribed 2026-08-16 from the sources named per entry; actions standardised per issue #120
+citation: >-
+  Australian national cancer screening programs (health.gov.au), the 2023
+  Australian guideline for assessing and managing cardiovascular disease risk,
+  and RACGP guidance on type 2 diabetes risk assessment.
+url: https://www.health.gov.au/topics/cancer/screening-for-cancer
+notes: >-
+  Transcribed by hand from the cited sources. Nothing fetches this file at
+  runtime and nothing in the report renders `url`. These are population
+  screening recommendations for people with no symptoms and no relevant family
+  history; a person with either is outside them and should be seeing a doctor
+  regardless. Eligibility ages change -- bowel screening's lower bound moved
+  from 50 to 45 on 1 July 2024 -- so a curator should diff this against the
+  cited sources before a release and bump `version`. Lung cancer screening is
+  deliberately absent: eligibility turns on smoking pack-years, which
+  profile.json does not record, and guessing it would be inventing a finding.
+  These entries are keyed to age and sex at birth only. Aboriginal and Torres
+  Strait Islander people have earlier and additional recommendations that this
+  list does not carry, because profile.json records no such field and it must
+  not be inferred.
+entry_count: 5
+entries:
+  - id: bowel-nbcsp
+    program: National Bowel Cancer Screening Program
+    title: Bowel cancer screening is offered at your age
+    interval: every 2 years
+    age_min: 45
+    age_max: 74
+    sex: any
+    grade: established
+    action: Ask your GP whether this program applies to you.
+    rationale: >-
+      The National Bowel Cancer Screening Program offers a free iFOBT every two
+      years to everyone aged 45 to 74. This applies because of your age, not
+      because of anything in your DNA.
+    citation: >-
+      National Bowel Cancer Screening Program, Australian Government Department
+      of Health, Disability and Ageing. health.gov.au
+    caveats:
+      - >-
+        Population screening assumes no symptoms and no strong family history.
+        Bleeding, a change in bowel habit or a close relative with bowel cancer
+        needs a doctor now, not a screening test.
+
+  - id: cervical-ncsp
+    program: National Cervical Screening Program
+    title: Cervical screening is offered at your age
+    interval: every 5 years
+    age_min: 25
+    age_max: 74
+    sex: female
+    grade: established
+    action: Ask your GP whether this program applies to you.
+    rationale: >-
+      The National Cervical Screening Program offers HPV screening every five
+      years to people aged 25 to 74 with a cervix. This applies because of your
+      age and sex recorded at birth, not because of anything in your DNA.
+    citation: >-
+      National Cervical Screening Program, Australian Government Department of
+      Health, Disability and Ageing. health.gov.au
+    caveats:
+      - >-
+        Population screening assumes no symptoms and no strong family history.
+        Any unusual bleeding or discharge needs medical review now, regardless of
+        when your last screening test was.
+      - >-
+        Screening is for people with a cervix who have ever been sexually
+        active. Sex recorded at birth is an approximation.
+
+  - id: breast-breastscreen
+    program: BreastScreen Australia
+    title: Breast cancer screening is actively invited at your age
+    interval: every 2 years
+    age_min: 50
+    age_max: 74
+    sex: female
+    grade: established
+    action: Ask your GP whether this program applies to you.
+    rationale: >-
+      BreastScreen Australia actively invites women aged 50 to 74 for a free
+      screening mammogram every two years. This applies because of your age
+      and sex recorded at birth, not because of anything in your DNA.
+    citation: >-
+      BreastScreen Australia, Australian Government Department of Health,
+      Disability and Ageing. health.gov.au
+    caveats:
+      - >-
+        Population screening assumes no symptoms and no strong family history.
+        Any new breast lump, skin change or nipple discharge needs medical
+        assessment promptly, not routine screening.
+      - >-
+        Women aged 40 to 49 and 75 and over are also eligible for free
+        mammograms through BreastScreen Australia, but are not actively
+        invited (13 20 50 or breastscreen.org.au).
+
+  - id: cvd-risk-assessment
+    program: Australian CVD Risk Assessment
+    title: Cardiovascular disease risk assessment is recommended at your age
+    interval: every 2 years
+    age_min: 45
+    age_max: 79
+    sex: any
+    grade: established
+    action: Ask your GP whether this program applies to you.
+    rationale: >-
+      The 2023 Australian guideline for assessing and managing cardiovascular
+      disease risk recommends formal risk assessment every two years for
+      adults aged 45 to 79. This applies because of your age, not because of
+      anything in your DNA.
+    citation: >-
+      Australian Guideline for Assessing and Managing Cardiovascular Disease
+      Risk (2023). cvdcheck.org.au
+    caveats:
+      - >-
+        Population risk assessment is for people without known cardiovascular
+        disease. If you already have heart disease, stroke or known high-risk
+        conditions, you are already at high risk and should be managed with
+        your doctor directly.
+
+  - id: diabetes-ausdrisk
+    program: RACGP Type 2 Diabetes Risk Assessment
+    title: Type 2 diabetes risk assessment is recommended at your age
+    interval: every 3 years
+    age_min: 40
+    age_max: 74
+    sex: any
+    grade: supported
+    action: Ask your GP whether this program applies to you.
+    rationale: >-
+      RACGP preventive guidelines recommend assessing type 2 diabetes risk
+      using the AUSDRISK score every three years for people aged 40 to 74.
+      This applies because of your age, not because of anything in your DNA.
+    citation: >-
+      Royal Australian College of General Practitioners (RACGP) Red Book
+      preventive guidelines. racgp.org.au
+    caveats:
+      - >-
+        Risk assessment is for people without diagnosed diabetes. Symptoms such
+        as unexplained weight loss, excessive thirst or frequent urination
+        warrant immediate clinical evaluation.

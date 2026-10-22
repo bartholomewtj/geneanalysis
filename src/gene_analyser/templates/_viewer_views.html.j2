@@ -1,0 +1,371 @@
+{# Extra Gate B views. Included from landing.html.j2 after macros are imported.
+   Markup and honesty wording copied from report.html.j2; the viewer does not
+   recompute anything. #}
+{% from "_viewer_macros.html.j2" import
+    rec_card, clinical_table, artifact_table, prs_table, research_prs_table,
+    pgx_callable_table, pgx_uncallable_table, panel_table, panel_imputed_table,
+    curiosity_table, haplogroup_block, drug_index_table,
+    catalogue_coverage, snp_card, carrier_coverage_table, named_catalogue_lines
+%}
+
+<div class="view-panel" id="view-categories" data-view="categories" hidden>
+<h2>By category</h2>
+<p class="note">
+  The same findings as the rest of this report, grouped by life domain.
+  Empty categories are omitted. Catalogue rows describe associations, not
+  actions — they are not recommendations.
+</p>
+{%- for section in categories %}
+{%- if not section.empty or section.key == "data_quality" %}
+<section class="category-block" data-category="{{ section.key }}" id="category-{{ section.key }}">
+<h2>{{ section.label }}</h2>
+
+{%- if section.key == "data_quality" %}
+<div class="grid">
+  {%- for tile in quality_tiles %}
+  <div class="stat"><div class="label">{{ tile.label }}</div><div class="value">{{ tile.value }}</div></div>
+  {%- endfor %}
+</div>
+{%- if result.provenance.heterozygous_mt_count > 0 %}
+<p class="note">
+  <strong>{{ result.provenance.heterozygous_mt_count }}</strong> heterozygous mitochondrial
+  calls were found. The mitochondrial genome is haploid, so these indicate genotyping
+  noise or sample contamination and are a reason to treat marginal findings cautiously.
+</p>
+{%- endif %}
+{%- endif %}
+
+{%- if section.measured_clinical %}
+<h3>Directly genotyped</h3>
+{{ clinical_table(section.measured_clinical, false, catalogue_text, catalogue_names) }}
+{%- endif %}
+{%- if section.imputed_clinical %}
+<h3>Imputed — lower confidence</h3>
+<p class="note">
+  These variants were not measured directly. They were inferred from surrounding
+  genotypes, and imputation is least reliable precisely for the rare variants that
+  clinical annotation concerns. These rows are listed for completeness, not as findings
+  to act on — an imputed variant on its own is <strong>not a reason to book a genetics test</strong>.
+</p>
+{{ clinical_table(section.imputed_clinical, true, catalogue_text, catalogue_names) }}
+{%- endif %}
+{%- if section.artifact_clinical %}
+<h3>Set aside as probable genotyping artifacts</h3>
+<p class="note">
+  These calls are implausible on population-genetic grounds — chiefly homozygotes for
+  variants far too rare to have them. They are listed for transparency, not as findings.
+</p>
+{{ artifact_table(section.artifact_clinical) }}
+{%- endif %}
+{%- if section.key == "other_unsorted" and section.prs %}
+<p class="note">
+  These traits matched no chapter rule. They are listed so nothing computed is silently hidden; the grouping is organisational, not medical.
+</p>
+{{ prs_table(section.prs, prs_meaning, prs_notes) }}
+{%- elif section.key == "research_only" and section.prs %}
+<p class="note">
+  Imaging and behavioural phenotypes from research cohorts — research measurements, not health conditions; they carry no recommendation.
+</p>
+{{ research_prs_table(section.prs) }}
+{%- elif section.prs %}
+{{ prs_table(section.prs, prs_meaning, prs_notes) }}
+{%- endif %}
+{%- if section.key == "medications" and not pgx_stage_ran %}
+<p class="empty">The pharmacogenomics stage did not run.</p>
+{%- endif %}
+{%- if section.callable_pgx %}
+<p class="note">
+  Drug-gene results. <strong>Never start, stop or change a dose based on this report.</strong>
+</p>
+{{ pgx_callable_table(section.callable_pgx) }}
+{%- endif %}
+{%- if section.tagged_pgx %}
+<h3>Tagged proxy results (not sequenced types)</h3>
+<p class="note">
+  Tagged proxy results are {{ words.tagged_proxy_noun }}, not sequenced gene types; a negative result is untested, not clear.
+</p>
+{{ pgx_callable_table(section.tagged_pgx, "tagged") }}
+{%- endif %}
+{%- if section.uncallable_pgx %}
+<h3>Not callable from this data</h3>
+{{ pgx_uncallable_table(section.uncallable_pgx, taken_drugs) }}
+{%- endif %}
+{%- set panel_checked = section.panel_typical|length + section.panel_exceptions|length %}
+{{ catalogue_coverage(panel_checked, section.panel_exceptions|length, section.panel_imputed|length, section.panel_not_on_chip|length, words) }}
+{{ panel_table(section.panel_exceptions) }}
+{%- if section.panel_typical_rest %}
+<details class="rec-more">
+  <summary>{{ section.panel_typical_rest|length }} typical genotype{{ "s" if section.panel_typical_rest|length != 1 }}</summary>
+  {{ panel_table(section.panel_typical_rest) }}
+</details>
+{%- endif %}
+{{ named_catalogue_lines(section) }}
+{%- if section.panel_imputed %}
+<details class="rec-more"><summary>{{ section.panel_imputed|length }} imputed catalogue call{{ "s" if section.panel_imputed|length != 1 }}</summary>{{ panel_imputed_table(section.panel_imputed, words) }}</details>
+{%- endif %}
+{{ curiosity_table(section.curiosity_exceptions) }}
+{%- if section.curiosity_typical %}
+<details class="rec-more">
+  <summary>{{ section.curiosity_typical|length }} typical, for interest only</summary>
+  {{ curiosity_table(section.curiosity_typical) }}
+</details>
+{%- endif %}
+{{ haplogroup_block(section.haplogroups, words) }}
+<p class="empty section-empty">No matching findings in this part.</p>
+</section>
+{%- endif %}
+{%- endfor %}
+</div>
+
+<div class="view-panel" id="view-medications" data-view="medications" hidden>
+<h2>Medications</h2>
+<p class="note">
+  Drug-gene results. <strong>Never start, stop or change a dose based on this report.</strong>
+  These are for a prescriber or pharmacist to interpret alongside everything else they know.
+</p>
+{%- if drug_index %}
+<h3>Look up a drug</h3>
+{{ drug_index_table(drug_index, drug_index_lead, words) }}
+{%- endif %}
+{%- if medication_actions %}
+<h3>Touching a medication you take now</h3>
+{%- for r in medication_actions %}
+{{ rec_card(r, true) }}
+{%- endfor %}
+{%- endif %}
+{%- if not pgx_stage_ran %}
+<p class="empty">The pharmacogenomics stage did not run.</p>
+{%- else %}
+{%- if callable_pgx %}
+<h3>Called genes</h3>
+{{ pgx_callable_table(callable_pgx) }}
+{%- endif %}
+{%- if tagged_pgx %}
+<h3>Tagged proxy results (not sequenced types)</h3>
+<p class="note">
+  Tagged proxy results are {{ words.tagged_proxy_noun }}, not sequenced gene types; a negative result is untested, not clear.
+</p>
+{{ pgx_callable_table(tagged_pgx, "tagged") }}
+{%- endif %}
+{%- if uncallable_pgx %}
+<h3>Not callable from this data</h3>
+{{ pgx_uncallable_table(uncallable_pgx, taken_drugs) }}
+{%- endif %}
+{%- if unmatched_medications %}
+<p class="note">
+  These medications from your list were not matched to a gene-drug pair in this run:
+  {{ unmatched_medications|join("; ") }}.
+</p>
+{%- endif %}
+{%- if not callable_pgx and not tagged_pgx and not uncallable_pgx %}
+<p class="empty">No pharmacogenomic gene results were produced.</p>
+{%- endif %}
+{%- endif %}
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-clinical" data-view="clinical" hidden>
+<h2>Clinical variants</h2>
+<p class="note">
+  Star ratings are ClinVar's own review status: 4★ practice guideline, 3★ expert panel,
+  2★ multiple submitters without conflict. Only pathogenic and likely-pathogenic
+  classifications at {{ min_stars }}★ or above are shown.
+  <strong>Every measured finding here requires confirmation by a clinical laboratory before it
+  means anything.</strong>
+</p>
+{%- if measured_clinical %}
+<h3>Directly genotyped</h3>
+{{ clinical_table(measured_clinical, false, catalogue_text, catalogue_names) }}
+{%- endif %}
+{%- if imputed_clinical %}
+<h3>Imputed — lower confidence</h3>
+<p class="note">
+  These variants were not measured directly. They were inferred from surrounding
+  genotypes, and imputation is least reliable precisely for the rare variants that
+  clinical annotation concerns. These rows are listed for completeness, not as findings
+  to act on — an imputed variant on its own is <strong>not a reason to book a genetics test</strong>.
+</p>
+{{ clinical_table(imputed_clinical, true, catalogue_text, catalogue_names) }}
+{%- endif %}
+{%- if artifact_clinical %}
+<h3>Set aside as probable genotyping artifacts</h3>
+<p class="note">
+  These calls are implausible on population-genetic grounds — chiefly homozygotes for
+  variants far too rare to have them. They are listed for transparency, not as findings,
+  and are excluded from the tables above.
+</p>
+{{ artifact_table(artifact_clinical) }}
+{%- endif %}
+{%- if not measured_clinical and not imputed_clinical and not artifact_clinical %}
+<p class="empty">
+  No pathogenic or likely-pathogenic variants were found at the required evidence level.
+  This is the common result, and it is not a clean bill of health: this analysis covers
+  {{ words.present_on_input }}.
+</p>
+{%- endif %}
+{% if limited_clinical %}
+<details><summary>Limited evidence (single submitter) - shown because you asked</summary>
+<p class="note"><strong>Take with a grain of salt.</strong> You asked for these. Each one is a pathogenic or likely-pathogenic ClinVar record backed by a single submitter - one star - which is weaker evidence than anything above it on this page. They are counted nowhere else in this report, they produced no recommendations, and nothing has been acted on.</p>
+<table><thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Origin</th><th>Evidence</th></tr></thead><tbody>{% for c in limited_clinical %}<tr><td>{{ c.gene or "-" }}</td><td>{{ c.rsid or (c.chrom ~ ":" ~ c.pos) }}</td><td>{{ c.genotype }}</td><td>{{ c.clinical_significance|plain_significance }}</td><td>{{ c.origin.value }}{% if c.dr2 is not none %} (DR2 {{ "%.2f"|format(c.dr2) }}){% endif %}</td><td>{{ c.review_stars }}★ {{ c.confidence.value }}</td></tr>{% endfor %}</tbody></table>
+{% if limited_artifact_clinical %}<p class="note">A further {{ limited_artifact_clinical|length }} call(s) at this evidence level were set aside as probable genotyping artifacts and are not listed.</p>{% endif %}
+</details>
+{% endif %}
+{{ carrier_coverage_table(carrier_coverage, words) }}
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-ancestry" data-view="ancestry" hidden>
+<h2>Ancestry</h2>
+{%- if result.ancestry %}
+<p>
+  Closest reference super-population: <strong>{{ result.ancestry.superpopulation }}</strong>
+  — {{ "{:,}".format(result.ancestry.n_variants_used) }} of the model's sites observed ({{ "%.0f%%"|format(result.ancestry.coverage * 100) }} coverage).
+</p>
+{%- set voting_panels = {} %}
+{%- set dropped_panels = [] %}
+{%- for p, v in result.ancestry.panel_superpopulations.items() %}
+  {%- if v == "dropped (coverage < floor)" %}
+    {%- set _ = dropped_panels.append(p) %}
+  {%- else %}
+    {%- set _ = voting_panels.update({p: v}) %}
+  {%- endif %}
+{%- endfor %}
+{%- if voting_panels|length > 1 %}
+{%- set agreed = voting_panels.values()|unique|list|length == 1 %}
+<p class="note">
+  Fused across {{ voting_panels|length }} reference panels, which
+  {% if agreed %}agreed{% else %}<strong>disagreed</strong>{% endif %}:
+  {% for panel, pop in voting_panels|dictsort %}{{ panel }} → {{ pop }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  {%- if not agreed %}
+  The label above is the fused posterior, not any one panel's call.
+  {%- endif %}
+</p>
+{%- endif %}
+{%- for p in dropped_panels|sort %}
+<p class="note">{{ p }} was not fused (coverage below floor).</p>
+{%- endfor %}
+{%- if ancestry_composition %}
+<h3>Estimated composition — for interest</h3>
+{%- if ancestry_composition.rows %}
+<ul class="mix">
+  {%- for row in ancestry_composition.rows %}
+  <li>
+    <span class="mix-label">{{ row.label }} <span class="muted">({{ row.code }})</span></span>
+    <span class="mix-track"><span class="mix-fill" style="width: {{ row.bar_width }}%"></span></span>
+    <span class="mix-pct">{{ row.percent_text }}</span>
+  </li>
+  {%- endfor %}
+</ul>
+<p class="note">
+  {{ ancestry_composition.method_text }}. These are model estimates against one
+  set of reference panels — not a family tree, a nationality, or a health
+  finding. They are shown only because the coverage gate accepted this call,
+  and nothing in this report is computed from them.
+  {{ ancestry_composition.small_note }}
+</p>
+{%- else %}
+<p class="note">{{ ancestry_composition.reason }}</p>
+{%- endif %}
+{%- endif %}
+<p class="note">
+  Ancestry is reported because it determines which reference population the polygenic
+  score percentiles are computed against — not as an ancestry product in itself.
+  {%- if not result.ancestry.is_reliable %}
+  <strong>This call is based on low model coverage</strong>, so the percentiles that depend on it
+  should be read as approximate.
+  {%- endif %}
+</p>
+{%- else %}
+<p class="empty">
+  Ancestry could not be inferred. Percentiles fall back to each score's own
+  reference distribution and are not matched to this sample's ancestry.
+</p>
+{%- endif %}
+{{ haplogroup_block(result.haplogroups, words) }}
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-run" data-view="run" hidden>
+<h2>This run</h2>
+<div class="grid">
+  <div class="stat"><div class="label">Variants in the export</div><div class="value">{{ "{:,}".format(result.provenance.snp_count) }}</div></div>
+  {%- if result.provenance.duplicate_positions_removed %}
+  <div class="stat"><div class="label">Variants analysed</div><div class="value">{{ "{:,}".format(result.provenance.snp_count - result.provenance.duplicate_positions_removed) }}</div></div>
+  {%- endif %}
+  {%- if result.imputation %}
+  <div class="stat"><div class="label">After imputation</div><div class="value">{{ "{:,}".format(result.imputation.total_retained) }}</div></div>
+  <div class="stat"><div class="label">Density gain</div><div class="value">{{ "%.0f×"|format(result.imputation.density_gain or 0) }}</div></div>
+  {%- endif %}
+  <div class="stat"><div class="label">Genome build</div><div class="value">GRCh{{ result.provenance.build_final }}</div></div>
+  {%- if result.provenance.chip %}
+  <div class="stat"><div class="label">Chip</div><div class="value">{{ result.provenance.chip }}</div></div>
+  {%- endif %}
+  {%- if result.provenance.inferred_sex %}
+  <div class="stat"><div class="label">Inferred sex</div><div class="value">{{ result.provenance.inferred_sex }}</div></div>
+  {%- endif %}
+</div>
+{%- if result.provenance.heterozygous_mt_count > 0 %}
+<p class="note">
+  <strong>{{ result.provenance.heterozygous_mt_count }}</strong> heterozygous mitochondrial
+  calls were found. The mitochondrial genome is haploid, so these indicate genotyping
+  noise or sample contamination and are a reason to treat marginal findings cautiously.
+</p>
+{%- endif %}
+{%- if result.imputation %}
+<h3>Imputation by chromosome</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th data-sortable>Chr</th><th data-sortable>Array sites</th><th data-sortable>Conformed</th><th data-sortable>Dropped</th><th data-sortable>Retained</th><th data-sortable>Mean DR2</th></tr></thead>
+  <tbody>
+  {%- for c in result.imputation.chromosomes %}
+    <tr>
+      <td>{{ c.chrom }}</td>
+      <td data-value="{{ c.sites_input if c.sites_input is not none else -1 }}">{{ "{:,}".format(c.sites_input) if c.sites_input is not none else "—" }}</td>
+      <td data-value="{{ c.sites_conformed if c.sites_conformed is not none else -1 }}">{{ "{:,}".format(c.sites_conformed) if c.sites_conformed is not none else "—" }}</td>
+      <td data-value="{{ c.sites_dropped_conform if c.sites_dropped_conform is not none else -1 }}">{{ "{:,}".format(c.sites_dropped_conform) if c.sites_dropped_conform is not none else "—" }}</td>
+      <td data-value="{{ c.sites_retained if c.sites_retained is not none else -1 }}">{{ "{:,}".format(c.sites_retained) if c.sites_retained is not none else "—" }}</td>
+      <td data-value="{{ c.mean_dr2 if c.mean_dr2 else -1 }}">{{ "%.3f"|format(c.mean_dr2) if c.mean_dr2 else "—" }}</td>
+    </tr>
+  {%- endfor %}
+    <tr class="no-filter-match-row" style="display:none;"><td colspan="6" class="empty">No matching rows</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">
+  Only the more certain fill-ins were kept (DR2 &ge; {{ result.imputation.min_dr2 }}).
+  DR2 is how sure that guess is; weaker guesses are dropped so they do not pad the count.
+  Sites used only for ancestry matching are kept regardless and are not used as clinical findings.
+</p>
+{%- endif %}
+<p class="note">
+  Generated from {{ result.provenance.source_files|join(", ") }}.
+  Polygenic scores from the PGS Catalog; clinical annotations from ClinVar;
+  pharmacogenomics from PharmCAT/CPIC; catalogue variants from the in-repo panel.
+  {%- if result.provenance.just_prs_version or result.provenance.clinvar_file_date or result.provenance.pharmcat_version %}
+  Versions:
+  {%- if result.provenance.just_prs_version %} just-prs {{ result.provenance.just_prs_version }}.{% endif %}
+  {%- if result.provenance.clinvar_file_date %} ClinVar {{ result.provenance.clinvar_file_date }}.{% endif %}
+  {%- if result.provenance.pharmcat_version %} PharmCAT {{ result.provenance.pharmcat_version }}.{% endif %}
+  {%- endif %}
+</p>
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-genotypes" data-view="genotypes" hidden>
+<h2>Your genotypes</h2>
+<p class="note">{{ words.catalogue_on_input }}, what your call is, and what that call means for you. These describe associations, not actions. Nothing here is a recommendation.</p>
+{{ catalogue_coverage(catalogue_checked, catalogue_exceptions, catalogue_imputed, catalogue_not_on_chip, words) }}
+{% for card in genotype_cards %}{{ snp_card(card, limited) }}{% endfor %}
+{% if genotype_rows %}<h3>The rest of the catalogue results</h3>{{ panel_table(genotype_rows) }}{% endif %}
+{% if panel_imputed %}<h3>Imputed catalogue calls</h3>{{ panel_imputed_table(panel_imputed, words) }}{% endif %}
+{% if genotype_unmeasured %}<details class="rec-more"><summary>{{ genotype_unmeasured|length }} catalogue entr{{ "y" if genotype_unmeasured|length == 1 else "ies" }} {{ words.not_measured_on }}</summary>{{ panel_table(genotype_unmeasured) }}</details>{% endif %}
+{% if not genotype_cards and not genotype_rows %}<p class="empty">No catalogue variants were scored from this input.</p>{% endif %}
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>
+
+<div class="view-panel" id="view-topics" data-view="topics" hidden>
+<h2>Topics</h2><p class="note">Topic packs group the catalogue variants that speak to one subject. Only variants already in this catalogue appear here.</p>
+<div class="topic-strip">{% for pack in topic_packs %}<a class="topic-chip" data-topic="{{ pack.key }}" href="#topic-{{ pack.key }}">{{ pack.label }} <span class="n">{{ pack.cards|length }}</span></a>{% endfor %}</div>
+{% for pack in topic_packs %}<section class="topic-pack" id="topic-{{ pack.key }}" data-topic="{{ pack.key }}"><h3>{{ pack.label }}</h3>{% if pack.cards %}{% for card in pack.cards %}{{ snp_card(card, limited) }}{% endfor %}{% else %}<p class="empty">No stories in this topic yet.</p>{% endif %}</section>{% endfor %}
+<p class="empty section-empty">No matching findings in this part.</p>
+</div>

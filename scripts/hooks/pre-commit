@@ -1,0 +1,264 @@
+#!/bin/sh
+# Refuse to commit personal genomic data.
+#
+# Also refuse while Git Bash Docker-mount accident directories (*;C) exist
+# at the repo root (issue #179). Those dirs mean a docker -v run mounted
+# nothing and tested the image's baked-in copies.
+#
+# .gitignore is the first line of defence, but it is defeated by `git add -f`,
+# by a raw export saved under a filename the patterns miss, and by a genotype
+# table pasted into a notebook or test fixture. This hook checks *content* of
+# what is actually staged, so none of those get through.
+#
+# It also refuses everything the pipeline *derives* from a raw export -- VCF
+# bodies, the findings JSONs, and a rendered report or card -- because those
+# are just as identifying as the input they were computed from.
+#
+# Install with: scripts/install-hooks.ps1   (or: git config core.hooksPath scripts/hooks)
+#
+# Usage:
+#   scripts/hooks/pre-commit               # checks what git has staged
+#   sh scripts/hooks/pre-commit <files...> # checks specific files directly
+#
+# Override for a single commit, only if you are certain the content is synthetic:
+#   ALLOW_GENOMIC_COMMIT=1 git commit ...
+
+set -eu
+
+# Git Bash rewrites Docker -v C:/.../src:/app/src into a semicolon path list,
+# which creates empty host directories named <mount>;C at the repo root.
+# Do not delete them here -- just refuse so they get noticed.
+root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd)
+stray=""
+for d in "$root"/*";C"; do
+    [ -d "$d" ] || continue
+    stray="$stray\n  $(basename "$d")"
+done
+if [ -n "$stray" ]; then
+    printf 'COMMIT BLOCKED -- stray Docker mount directories at repo root:%b\n\n' "$stray" >&2
+    printf 'These came from Git Bash rewriting Docker -v mounts.\n' >&2
+    printf 'Delete them; rerun from PowerShell or with MSYS_NO_PATHCONV=1.\n' >&2
+    exit 1
+fi
+
+if [ "$#" -gt 0 ]; then
+    files=$*
+else
+    files=$(git diff --cached --name-only --diff-filter=ACM)
+fi
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+blocked=""
+
+for file in $files; do
+    [ -f "$file" ] || continue
+
+    # Anything under the raw-export directory is personal by construction.
+    case "$file" in
+        data/raw/*) blocked="$blocked\n  $file (lives in data/raw/)" ; continue ;;
+    esac
+
+    # The in-repo genome-panel catalogue (#32). These YAML files are public
+    # variant descriptions (rsIDs, GRCh38 coordinates, citations), not a
+    # sample. Rule C below would refuse a category file once it passes 100
+    # rsIDs, which is the whole point of growing the catalogue. PROVENANCE.md
+    # is the same kind of public variant list and is named exactly so the
+    # allowance cannot widen.
+    case "$file" in
+        src/gene_analyser/catalogue/*.yaml|src/gene_analyser/catalogue/*.yml|src/gene_analyser/catalogue/PROVENANCE.md)
+            continue
+            ;;
+    esac
+
+    # The one committed synthetic export. scripts/make_demo_sample.py generates
+    # examples/demo-sample.txt so the project can be demonstrated without a real
+    # genome; it is deliberately vendor-shaped, so every rule below would refuse
+    # it. Two conditions, and both must hold: the exact path, and the marker the
+    # generator writes at the start of the first line. A vendor-shaped file
+    # anywhere else is still refused even if it carries the marker, and an
+    # unmarked file at this path is still refused. Widening either half is what
+    # would turn this into a hole.
+    case "$file" in
+        examples/demo-sample.txt)
+            # Judge the bytes actually being committed: the staged blob when
+            # running as a hook. Direct invocation with paths (how the tests
+            # call it, outside any git index) falls back to the file itself.
+            # The working tree is not the commit -- regenerating the demo
+            # after staging something else must not vouch for staged bytes
+            # the hook never saw.
+            git show ":$file" 2>/dev/null > "$tmp" || : > "$tmp"
+            [ -s "$tmp" ] || cat "$file" > "$tmp" 2>/dev/null || : > "$tmp"
+            # The marker alone is never sufficient. A genuine demo is ~5,000
+            # lines and a real export 600,000+, so a line ceiling keeps a
+            # marker prepended to real data from silencing every rule below.
+            demo_lines=$(wc -l < "$tmp" | tr -d '[:space:]')
+            case "$(head -n 1 "$tmp")" in
+                "# SYNTHETIC-DEMO-NOT-REAL-DATA"*)
+                    if [ "${demo_lines:-999999}" -le 10000 ]; then continue; fi
+                    ;;
+            esac
+            ;;
+    esac
+
+    # The committed demo report, card and Markdown. These are genuine pipeline
+    # artifacts -- Rule A refuses them by basename and Rule E by content -- but
+    # they were computed from the synthetic export above, so there is nothing
+    # personal in them and they are the only evidence a visitor has that this
+    # project produces anything.
+    #
+    # Three conditions, and all three must hold: the exact path, the banner
+    # that report.py renders only when provenance.synthetic is set, and the
+    # name of the synthetic export in the provenance section. The banner alone
+    # is not enough -- pasting that sentence at the top of a real report would
+    # otherwise commit it -- and the provenance line is the half a real report
+    # cannot satisfy without being edited, since it names whatever file was
+    # actually ingested. There is deliberately no size ceiling here, unlike the
+    # demo-export exemption: a real report is about the same size as this one,
+    # so a ceiling would give false assurance rather than protection.
+    case "$file" in
+        docs/demo/report.html|docs/demo/report.md|docs/demo/pgx-card.html|docs/demo/gp-card.html)
+            git show ":$file" 2>/dev/null > "$tmp" || : > "$tmp"
+            [ -s "$tmp" ] || cat "$file" > "$tmp" 2>/dev/null || : > "$tmp"
+            if grep -q 'Synthetic demo data: not a real genome' "$tmp" &&
+               grep -q 'demo-sample.txt' "$tmp"
+            then
+                continue
+            fi
+            ;;
+        docs/demo/display-preview.html)
+            git show ":$file" 2>/dev/null > "$tmp" || : > "$tmp"
+            [ -s "$tmp" ] || cat "$file" > "$tmp" 2>/dev/null || : > "$tmp"
+            if grep -q 'Synthetic demo data: not a real genome' "$tmp" &&
+               grep -q 'constructed preview (not a pipeline run)' "$tmp"
+            then
+                continue
+            fi
+            ;;
+    esac
+
+    # Rule A: artifact filenames the pipeline writes, wherever they end up.
+    # This is the cheap check that catches a results/ file copied elsewhere
+    # (issue #52) even before its content is inspected.
+    base=$(basename "$file")
+    case "$base" in
+        report.html|report.md|prs.json|clinical.json|pgx.json|ancestry.json|\
+haplogroups.json|panel.json|\
+provenance.json|imputation_qc.json|pgx-card.html|pgx-card.pdf|gp-card.html|profile.json|\
+*.vcf|*.vcf.gz|*.vcf.gz.tbi|*.bcf)
+            blocked="$blocked\n  $file (pipeline artifact filename)"
+            continue
+            ;;
+    esac
+
+    # Rule F: PDFs. There is no text-extraction tool in the container and a
+    # PDF's text stream is usually compressed, so the content cannot be
+    # inspected reliably. This repo has no legitimate PDFs, so refusing all of
+    # them is the honest rule rather than one that silently passes the one
+    # file it cannot read.
+    if [ "$(head -c 4 "$file" 2>/dev/null)" = "%PDF" ]; then
+        blocked="$blocked\n  $file (PDF; text layer cannot be inspected)"
+        continue
+    fi
+
+    # Produce an inspectable text copy, capped at 256 KB. A bgzipped VCF
+    # (.vcf.gz) decompresses with plain gzip; anything else is read as-is.
+    # Grepping a file rather than a shell variable avoids dropping NUL bytes.
+    gzip -dc "$file" 2>/dev/null | head -c 262144 > "$tmp"
+    if [ ! -s "$tmp" ]; then
+        head -c 262144 "$file" > "$tmp" 2>/dev/null || : > "$tmp"
+    fi
+
+    # A consumer array export: the vendor header, or the five-column
+    # rsid/chromosome/position/allele table that every vendor emits.
+    if grep -qiE \
+        '^#(AncestryDNA raw data|This data file generated by 23andMe)|^rsid[[:space:]]+chromosome[[:space:]]+position' \
+        "$tmp"
+    then
+        blocked="$blocked\n  $file (consumer DNA export header)"
+        continue
+    fi
+
+    # Genotype calls: many lines of `rsNNNN <chrom> <pos> <allele> <allele>`.
+    # The threshold keeps a documentation example or a small test fixture usable
+    # while catching a real export, which has hundreds of thousands of rows.
+    hits=$(grep -cE '^rs[0-9]+[[:space:]]+([0-9]{1,2}|X|Y|MT)[[:space:]]+[0-9]+[[:space:]]+[ACGT0-]' "$tmp" || true)
+    if [ "${hits:-0}" -gt 50 ]; then
+        blocked="$blocked\n  $file ($hits genotype rows)"
+        continue
+    fi
+
+    # Rule B: VCF body. A VCF data line is chromosome-first and tab-separated.
+    # A handful of such lines inside a doc is fine; a real VCF body is not, and
+    # neither is one accompanied by the format header (which is what keeps a
+    # small fixture built from real syntax, e.g. tests/conftest.py, safe: it
+    # never has 20+ data lines).
+    vcf_lines=$(grep -cE '^(chr)?([0-9]{1,2}|X|Y|M|MT)[[:space:]]+[0-9]+[[:space:]]+[^[:space:]]+[[:space:]]+[ACGTN.]+[[:space:]]+[ACGTN.,]+' "$tmp" || true)
+    vcf_lines=${vcf_lines:-0}
+    has_vcf_header=0
+    if grep -qE '^##fileformat=VCF' "$tmp" 2>/dev/null; then
+        has_vcf_header=1
+    fi
+    if [ "$vcf_lines" -ge 20 ] || { [ "$vcf_lines" -ge 1 ] && [ "$has_vcf_header" -eq 1 ]; }; then
+        blocked="$blocked\n  $file (VCF genotype records)"
+        continue
+    fi
+
+    # Rule C: rsIDs scattered densely through the file, anywhere in the line
+    # (not just line-start, unlike the genotype-row rule above). This exists
+    # to catch a raw table or VCF renamed to something innocuous, not to catch
+    # a report -- the highest any real report reaches is a few dozen.
+    rsid_count=$(grep -oE 'rs[0-9]{3,}' "$tmp" 2>/dev/null | sort -u | wc -l | tr -d ' ')
+    if [ "${rsid_count:-0}" -ge 100 ]; then
+        blocked="$blocked\n  $file ($rsid_count distinct rsIDs)"
+        continue
+    fi
+
+    # Rules D and E look for the shape of a derived findings file. Source
+    # files that legitimately describe that shape (the Jinja templates that
+    # generate a report, the Python that defines a findings schema) are
+    # exempt -- a renamed artifact hiding under one of these extensions is
+    # still caught by the rules above, which cover the identifying content.
+    case "$file" in
+        *.py|*.pyi|*.j2) continue ;;
+    esac
+
+    # Rule D: findings JSON. Requires three distinct field names together, so
+    # a document that mentions one of them in prose is not refused.
+    json_hits=$(grep -oE '"(pgs_id|percentile|weight_mass_coverage|measured_fraction|ancestry_used|clinical_significance|zygosity|diplotype|uncallable_reason|rsid)"[[:space:]]*:' "$tmp" 2>/dev/null | sort -u | wc -l | tr -d ' ')
+    if [ "${json_hits:-0}" -ge 3 ]; then
+        blocked="$blocked\n  $file (findings JSON fields)"
+        continue
+    fi
+
+    # Rule E: a rendered report or card. Requires a title/heading signature
+    # together with the disclaimer wording that appears on one line in every
+    # template, so a doc quoting only one of the two stays committable.
+    has_heading=0
+    if grep -qE '(<h1>|<title>|^# )(Genetic analysi|Pharmacogenomic summar)' "$tmp" 2>/dev/null; then
+        has_heading=1
+    fi
+    has_disclaimer=0
+    if grep -q 'accredited clinical' "$tmp" 2>/dev/null; then
+        has_disclaimer=1
+    fi
+    if [ "$has_heading" -eq 1 ] && [ "$has_disclaimer" -eq 1 ]; then
+        blocked="$blocked\n  $file (rendered analysis report)"
+        continue
+    fi
+done
+
+if [ -n "$blocked" ]; then
+    if [ "${ALLOW_GENOMIC_COMMIT:-}" = "1" ]; then
+        printf 'WARNING: genomic content staged, allowed by ALLOW_GENOMIC_COMMIT=1:%b\n' "$blocked" >&2
+        exit 0
+    fi
+    printf 'COMMIT BLOCKED — personal genomic data staged:%b\n\n' "$blocked" >&2
+    printf 'Genomic data is personally identifying and permanent: it cannot be\n' >&2
+    printf 'rotated like a password, and it identifies blood relatives who never\n' >&2
+    printf 'consented. Once pushed to GitHub it is in the history forever.\n\n' >&2
+    printf 'Unstage it:  git restore --staged <file>\n' >&2
+    printf 'Raw exports belong in data/raw/, which is gitignored.\n' >&2
+    exit 1
+fi

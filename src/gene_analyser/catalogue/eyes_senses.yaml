@@ -1,0 +1,368 @@
+- id: rs1061170
+  gene: CFH
+  name: CFH Y402H
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 196690107
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of 402H, the allele associated with higher age-related macular degeneration risk in GWAS. Not a diagnosis. This is one of two CFH entries in this file; the other (rs1410996, below) is a partly separate signal in the same gene, r2 about 0.40 between them."
+    0/1: "One copy of 402H, the allele associated with higher age-related macular degeneration risk in GWAS, and one copy of 402Y. Not a diagnosis. This is one of two CFH entries in this file; the other (rs1410996, below) is a partly separate signal in the same gene, r2 about 0.40 between them."
+    1/1: "Two copies of 402Y. This is the lower-risk form; the AMD-associated allele at this site is 402H. This is one of two CFH entries in this file; the other (rs1410996, below) is a partly separate signal in the same gene, r2 about 0.40 between them."
+  citation: Klein 2005, Science
+
+- id: rs1410996
+  gene: CFH
+  name: CFH rs1410996
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 196727803
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G, the allele associated with age-related macular degeneration at this site (carried on 84.3% of chromosomes in people with AMD against 53.8% in controls, in white participants of mainly Western European ancestry). G is the common form here, so this is the usual genotype. Not a diagnosis. This is a partly separate CFH signal from Y402H above, not a second reading of it: the two sit in different linkage groups, r2 about 0.40."
+    0/1: "One copy of G, the allele associated with age-related macular degeneration (84.3% of chromosomes in people with AMD against 53.8% in controls, white participants of mainly Western European ancestry), and one copy of A. Not a diagnosis. Partly separate from CFH Y402H above, r2 about 0.40 between the two, so this is not a second reading of that result."
+    1/1: "Two copies of A. This is the lower-risk form at this site; the AMD-associated allele here is G. Partly separate from CFH Y402H above, r2 about 0.40 between the two, so this is not a second reading of that result."
+  citation: Li 2006, Nat Genet
+
+- id: rs10490924
+  gene: ARMS2
+  name: ARMS2 A69S
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 10
+    pos: 122454932
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, which encodes Ala69. No copies of T, the 69S allele associated with age-related macular degeneration. The AMD Gene Consortium measured T at an odds ratio of 2.76 per copy (95% CI 2.72 to 2.80, joint p 4e-540) in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry with East Asian and South Asian samples included. Not a diagnosis. This is the catalogue's only 10q26 row since rs11200638 was removed; the two sit about 6 kb apart at r2 0.90, and whether ARMS2 or HTRA1 is the causal gene is unresolved."
+    0/1: "One copy of T, the 69S allele associated with age-related macular degeneration (odds ratio 2.76 per copy, 95% CI 2.72 to 2.80, in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry), and one copy of G, which encodes Ala69. The risk allele leans toward the neovascular form of AMD (odds ratio 2.97) over geographic atrophy (2.50). Not a diagnosis. The catalogue's only 10q26 row since rs11200638 was removed; whether ARMS2 or HTRA1 is the causal gene is unresolved."
+    1/1: "Two copies of T, the 69S allele associated with age-related macular degeneration (odds ratio 2.76 per copy, 95% CI 2.72 to 2.80, joint p 4e-540, in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry). That is the largest per-copy effect in this file, and it is still an odds ratio in a population, not a diagnosis - T is on about 19% of European chromosomes. The catalogue's only 10q26 row since rs11200638 was removed; whether ARMS2 or HTRA1 is the causal gene is unresolved."
+  citation: Fritsche 2013, Nat Genet
+
+- id: rs2230199
+  gene: C3
+  name: C3 R102G
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 6718376
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of G, which encodes Arg102. No copies of C, the 102G allele associated with age-related macular degeneration. The AMD Gene Consortium measured C at an odds ratio of 1.42 per copy (95% CI 1.37 to 1.47, joint p 1e-41) in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry. Not a diagnosis, and a much smaller effect than the ARMS2 and CFH rows above."
+    0/1: "One copy of C, the 102G allele associated with age-related macular degeneration (odds ratio 1.42 per copy, 95% CI 1.37 to 1.47, in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry), and one copy of G, which encodes Arg102. Not a diagnosis, and a much smaller effect than the ARMS2 and CFH rows above."
+    1/1: "Two copies of C, the 102G allele associated with age-related macular degeneration (odds ratio 1.42 per copy, 95% CI 1.37 to 1.47, joint p 1e-41, in 17,181 people with advanced AMD against 60,074 controls, mostly of European ancestry). C is on about 22% of European chromosomes. Not a diagnosis, and a much smaller effect than the ARMS2 and CFH rows above."
+  citation: Fritsche 2013, Nat Genet
+
+- id: rs9332739
+  gene: C2
+  name: C2 E318D
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 31936027
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of G, which encodes Glu318. No copies of C, the 318D allele associated with lower age-related macular degeneration risk. Gold measured C at an odds ratio of 0.36 (95% CI 0.23 to 0.56, chi2 21.2, p 4e-6) in 897 people with AMD against 381 controls of European-American descent aged over 60. C is on only about 5% of European chromosomes, so this is the usual genotype here."
+    0/1: "One copy of C, the 318D allele associated with lower age-related macular degeneration risk (odds ratio 0.36, 95% CI 0.23 to 0.56, in 897 people with AMD against 381 controls of European-American descent aged over 60), and one copy of G, which encodes Glu318. Protective is not protection: this is a lower odds ratio in a population. C sits in near-complete linkage with the factor B L9H variant, so the paper's protective haplotype carries both and the credit cannot be split between them."
+    1/1: "Two copies of C, the 318D allele associated with lower age-related macular degeneration risk (odds ratio 0.36, 95% CI 0.23 to 0.56, chi2 21.2, p 4e-6, in 897 people with AMD against 381 controls of European-American descent aged over 60). C is on about 5% of European chromosomes, so two copies is rare. C sits in near-complete linkage with the factor B L9H variant, so the paper's protective haplotype carries both and the credit cannot be split between them."
+  citation: Gold 2006, Nat Genet
+
+- id: rs12913832
+  gene: HERC2
+  name: Eye colour (HERC2/OCA2)
+  category: eyes_senses
+  tier: supported
+  grch38:
+    chrom: 15
+    pos: 28120472
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "No copies of the blue-eye-associated HERC2 allele (A/A here is the brown-associated state). This is the causal variant for the 15q13 eye-colour signal. The file holds five more tags in the same block (rs1129038, rs1667394, rs7495174, rs4778241, rs4778138); they read this same signal, not six separate findings."
+    0/1: "One copy of the HERC2 blue-eye tag. Heterozygotes have intermediate or brown eyes more often than blue. This is the causal variant for the 15q13 eye-colour signal. The file holds five more tags in the same block (rs1129038, rs1667394, rs7495174, rs4778241, rs4778138); they read this same signal, not six separate findings."
+    1/1: "Two copies of the HERC2 blue-eye tag. The most common genotype behind blue eyes in Europeans. This is the causal variant for the 15q13 eye-colour signal. The file holds five more tags in the same block (rs1129038, rs1667394, rs7495174, rs4778241, rs4778138); they read this same signal, not six separate findings."
+  citation: Sturm 2008, Am J Hum Genet
+
+- id: rs1800407
+  gene: OCA2
+  name: OCA2 R419Q
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 27985172
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Arg419. No copies of T, the 419Q allele associated with non-blue eyes. In Duffy's 3,022 genotyped southeast Queensland twins and family members of white European descent, 419Q tested against blue versus non-blue eye colour at p 5e-10, and the common 419R/419R genotype was 49% blue-eyed. Duffy reports no odds ratio for this SNP. This is a second, separate OCA2 signal, not another reading of rs12913832 above: Sturm 2008 measured it as a penetrance modifier of that variant."
+    0/1: "One copy of T, the 419Q allele associated with non-blue - specifically green - eyes, and one copy of C, which encodes Arg419. In Duffy's southeast Queensland twin collection of white European descent, 419R/419Q people were 39.3% green-eyed and 31.8% blue-eyed, against 49% blue for the common 419R/419R genotype (this SNP's own blue against non-blue test: p 5e-10, n 3,022). Duffy reports no odds ratio for this SNP. This is a second, separate OCA2 signal, not another reading of rs12913832 above: Sturm 2008 measured it as a penetrance modifier of that variant, finding green or hazel eyes in 50%, 21% and 6% of 419Q/419Q, 419Q/419R and 419R/419R people carrying the brown-associated rs12913832 genotype (p 3e-4, 3,961 people)."
+    1/1: "Two copies of T, the 419Q allele associated with green eyes. In Duffy's southeast Queensland twin collection of white European descent, all 15 people with this genotype had green (66.7%) or brown (33.3%) eyes and none had blue; T is on about 8% of European chromosomes, so two copies is rare. Duffy reports no odds ratio for this SNP. This is a second, separate OCA2 signal, not another reading of rs12913832 above: Sturm 2008 measured it as a penetrance modifier of that variant."
+  citation: Duffy 2007, Am J Hum Genet
+
+- id: rs16891982
+  gene: SLC45A2
+  name: SLC45A2 L374F
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 33951588
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "Two copies of C, which encodes Leu374 - the darker-skin allele at this site. Stokowski measured each C copy at 4.86 times the odds of falling in the darker half of the skin-reflectance distribution (95% CI 2.88 to 8.21, p 3e-11) in 737 people of South Asian ancestry living in the UK, replicated in a further 231 (odds ratio 7.37, 95% CI 1.76 to 30.96; combined p 5e-13), where the SNP accounted for 3.6% of the measured variation. C is on only about 6% of European chromosomes, so this genotype is rare in European ancestry, and the measurement comes from a population where both alleles are common."
+    0/1: "One copy of C, which encodes Leu374 - the darker-skin allele, at 4.86 times the odds of falling in the darker half of the skin-reflectance distribution per copy (95% CI 2.88 to 8.21, in 737 people of South Asian ancestry living in the UK) - and one copy of G, which encodes Phe374, the lighter allele. The figure is a skin-reflectance measurement in South Asians, not a European one: in Europeans G sits at about 94% and this site separates almost nobody. Han 2008's adjusted model favours this SNP over the nearby rs28777 below as the causal SLC45A2 variant."
+    1/1: "Two copies of G, which encodes Phe374 - the lighter-skin allele, and the usual genotype in European ancestry at about 94% of chromosomes. The effect was measured the other way round, on C: each C copy carried 4.86 times the odds of falling in the darker half of the skin-reflectance distribution (95% CI 2.88 to 8.21, p 3e-11) in 737 people of South Asian ancestry living in the UK, where the SNP accounted for 3.6% of the measured variation. Han 2008's adjusted model favours this SNP over the nearby rs28777 below as the causal SLC45A2 variant."
+  citation: Stokowski 2007, Am J Hum Genet
+
+- id: rs1426654
+  gene: SLC24A5
+  name: SLC24A5 A111T
+  category: eyes_senses
+  tier: supported
+  grch38:
+    chrom: 15
+    pos: 48134287
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A111T, the single largest contributor to lighter skin pigmentation in European ancestry, and the usual European-ancestry genotype here."
+    0/1: One copy of A111T and one copy of the ancestral 111A allele.
+    1/1: Two copies of the ancestral 111A allele, and no copies of A111T.
+  citation: Lamason 2005, Science
+
+- id: rs12203592
+  gene: IRF4
+  name: IRF4 pigmentation
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 396321
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the allele associated with lighter skin, much less tanning ability and blue or light eye colour."
+    0/1: "One copy of T and one copy of C. Per copy of T, pooled across five studies of European-ancestry adults in the United States and Australia: less tanning ability (0.37 of a step on a four-level tan score, p 4e-89), lighter skin colour (0.18 of a step, p 6e-14), and bluer or lighter eye colour (0.17 of a step, p 6e-13). Among people without red hair it goes with slightly darker rather than lighter hair (0.35 of a step down a black-to-blonde score, p 2e-137)."
+    1/1: "Two copies of T. Per copy of T, pooled across five studies of European-ancestry adults in the United States and Australia: less tanning ability (0.37 of a step on a four-level tan score, p 4e-89), lighter skin colour (0.18 of a step, p 6e-14), and bluer or lighter eye colour (0.17 of a step, p 6e-13). Among people without red hair it goes with slightly darker rather than lighter hair (0.35 of a step down a black-to-blonde score, p 2e-137). This allele explains about 7% of the leftover variation in hair colour in that study."
+  citation: Han 2008, PLoS Genet
+
+- id: rs12896399
+  gene: SLC24A4
+  name: SLC24A4 eye/hair tag
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 14
+    pos: 92307319
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G. No copies of T, the allele associated with lighter hair. G is the common form here, so this is the usual genotype."
+    0/1: "One copy of T, the allele associated with lighter hair (0.19 of a step up a black-to-blonde hair-colour score per copy, p 6e-62, pooled across four studies of European-ancestry adults in the United States and Australia), and one copy of G. Blonde hair was reported by 11.4% of heterozygotes against 7.7% of people with no copies. The same allele went with blue or light eye colour in one of those studies (p 3e-06) and only weakly with less tanning."
+    1/1: "Two copies of T, the allele associated with lighter hair (0.19 of a step up a black-to-blonde hair-colour score per copy, p 6e-62, pooled across four studies of European-ancestry adults in the United States and Australia). Blonde hair was reported by 20.7% of people with two copies against 7.7% of people with none. The same allele went with blue or light eye colour in one of those studies (p 3e-06) and only weakly with less tanning."
+  citation: Han 2008, PLoS Genet
+
+- id: rs1393350
+  gene: TYR
+  name: TYR R402Q-region tag
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 89277878
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G. No copies of A, the allele associated with tanning less easily."
+    0/1: "One copy of A, the allele associated with tanning less easily (0.19 of a step per copy on a four-level childhood tanning score running practically none / light tan / average tan / deep tan, p 2e-13, in women of European ancestry in a United States cohort), and one copy of G. This site is a close stand-in for the tyrosinase R402Q variant next to it (r2 0.86)."
+    1/1: "Two copies of A, the allele associated with tanning less easily (0.19 of a step per copy on a four-level childhood tanning score running practically none / light tan / average tan / deep tan, p 2e-13, in women of European ancestry in a United States cohort). This site is a close stand-in for the tyrosinase R402Q variant next to it (r2 0.86)."
+  citation: Nan 2009, J Invest Dermatol
+
+- id: rs713598
+  gene: TAS2R38
+  name: TAS2R38 A49P (bitter)
+  category: eyes_senses
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 141973545
+    ref: C
+    alt: G
+  genotypes:
+    0/0: "Two copies of C, which encodes Ala49 - the first letter of the AVI non-taster form. No copies of G, which encodes Pro49, the first letter of the PAV taster form. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 children, adolescents and adults in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted, at 56, 180 or 560 micromolar (effect of diplotype chi2 180.3 on 6 degrees of freedom, p under 1e-4), and PAV made up 43.1% of haplotypes against AVI at 41.2%."
+    0/1: "One copy of G, which encodes Pro49 - the first letter of the PAV taster form - and one copy of C, which encodes Ala49, the AVI form's letter. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 people in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted (chi2 180.3 on 6 degrees of freedom, p under 1e-4), and among heterozygotes age mattered too: children tasted it at lower concentrations than adults (chi2 16.44 on 4 degrees of freedom, p 0.003), which homozygotes did not show."
+    1/1: "Two copies of G, which encodes Pro49 - the first letter of the PAV taster form. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 children, adolescents and adults in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted, at 56, 180 or 560 micromolar (effect of diplotype chi2 180.3 on 6 degrees of freedom, p under 1e-4), and people with the same haplotype behaved alike whatever race or ethnicity they reported."
+  citation: Mennella 2010, BMC Genet
+
+- id: rs1726866
+  gene: TAS2R38
+  name: TAS2R38 V262A
+  category: eyes_senses
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 141972905
+    ref: G
+    alt: A
+  genotypes:
+    0/0: Two copies of the 262A form. Taster status is the three-SNP haplotype, not this site alone.
+    0/1: One copy of the 262A form and one copy of 262V. Taster status is the three-SNP haplotype, not this site alone.
+    1/1: No copies of the 262A form; two copies of 262V. Taster status is the three-SNP haplotype.
+  citation: Mennella 2010, BMC Genet
+
+- id: rs10246939
+  gene: TAS2R38
+  name: TAS2R38 I296V
+  category: eyes_senses
+  tier: supported
+  grch38:
+    chrom: 7
+    pos: 141972804
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, which encodes Ile296 - the last letter of the AVI non-taster form. No copies of C, which encodes Val296, the last letter of the PAV taster form. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 children, adolescents and adults in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted, at 56, 180 or 560 micromolar (effect of diplotype chi2 180.3 on 6 degrees of freedom, p under 1e-4)."
+    0/1: "One copy of C, which encodes Val296 - the last letter of the PAV taster form - and one copy of T, which encodes Ile296, the AVI form's letter. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 people in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted (chi2 180.3 on 6 degrees of freedom, p under 1e-4), and among heterozygotes children tasted it at lower concentrations than adults (chi2 16.44 on 4 degrees of freedom, p 0.003)."
+    1/1: "Two copies of C, which encodes Val296 - the last letter of the PAV taster form. Taster status is read from all three sites together, not from this one: see the TAS2R38 haplotype entry at the end of this file. In 980 children, adolescents and adults in Philadelphia the three-site diplotype decided the concentration of propylthiouracil at which bitterness was first tasted, at 56, 180 or 560 micromolar (effect of diplotype chi2 180.3 on 6 degrees of freedom, p under 1e-4), and people with the same haplotype behaved alike whatever race or ethnicity they reported."
+  citation: Mennella 2010, BMC Genet
+
+- id: rs72921001
+  gene: OR6A2
+  name: Cilantro/soapy-odour tag
+  category: eyes_senses
+  tier: curiosity
+  grch38:
+    chrom: 11
+    pos: 6868417
+    ref: C
+    alt: A
+  genotypes:
+    0/0: Two copies of the allele associated with tasting cilantro as soapy. For interest only.
+    0/1: One copy of the A allele near OR6A2, which was associated with lower odds of tasting cilantro as soapy (odds ratio 0.81 per A allele). For interest only.
+    1/1: Two copies of the A allele near OR6A2, associated with lower odds of tasting cilantro as soapy. For interest only.
+  citation: Eriksson 2012, Flavour
+
+- id: rs7495174
+  gene: OCA2
+  name: OCA2 intron eye-colour tag
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 28099092
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, this SNP's contribution to the OCA2 blue-eye haplotype. Among Australians of European descent carrying two copies of the full three-SNP haplotype, 90.5% had blue or green eyes and 9.5% brown. The figure belongs to the haplotype, not to this SNP alone (this SNP's own test: p 1e-61 for blue against non-blue eyes). A is the common form here, so this is the usual genotype, and the causal variant for this signal is rs12913832 above."
+    0/1: "One copy of A, this SNP's contribution to the OCA2 blue-eye haplotype, and one copy of G. The haplotype acts recessively: only two copies carried the 90.5% blue-or-green figure. The number belongs to the three-SNP haplotype, not to this SNP alone, and the causal variant for this signal is rs12913832 above."
+    1/1: "Two copies of G. No copies of A, this SNP's contribution to the OCA2 blue-eye haplotype. G is uncommon in European ancestry, so this is a rare genotype. The causal variant for this signal is rs12913832 above."
+  citation: Duffy 2007, Am J Hum Genet
+
+- id: rs1667394
+  gene: OCA2
+  name: OCA2 rs1667394
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 28285036
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, the allele associated with darker hair at this site (0.33 of a step down a black-to-blonde hair-colour score per copy, p 1e-29, in 2,287 women of European ancestry in the United States). C is uncommon in European ancestry, so this is a rare genotype. This site is a weaker read of the same 15q13 signal as rs12913832 above, r2 0.58, and it did not survive once rs12913832 was included in the same model."
+    0/1: "One copy of C, the allele associated with darker hair (0.33 of a step down a black-to-blonde hair-colour score per copy, p 1e-29, in 2,287 women of European ancestry in the United States), and one copy of T. A weaker read of the same 15q13 signal as rs12913832 above, r2 0.58, and it did not survive once rs12913832 was included in the same model."
+    1/1: "Two copies of T. This is the lighter-hair form at this site; the darker-hair allele here is C, and T is the common one, so this is the usual genotype. A weaker read of the same 15q13 signal as rs12913832 above, r2 0.58, and it did not survive once rs12913832 was included in the same model."
+  citation: Han 2008, PLoS Genet
+
+- id: rs4778241
+  gene: OCA2
+  name: OCA2 rs4778241
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 28093567
+    ref: A
+    alt: C
+  genotypes:
+    0/0: "Two copies of A. No copies of C, this SNP's contribution to the OCA2 blue-eye haplotype. A is uncommon in European ancestry, so this is a rare genotype. The causal variant for this signal is rs12913832 above."
+    0/1: "One copy of C, this SNP's contribution to the OCA2 blue-eye haplotype, and one copy of A. The haplotype acts recessively: only two copies carried the 90.5% blue-or-green figure. The number belongs to the three-SNP haplotype, not to this SNP alone, and the causal variant for this signal is rs12913832 above."
+    1/1: "Two copies of C, this SNP's contribution to the OCA2 blue-eye haplotype. Among Australians of European descent carrying two copies of the full three-SNP haplotype, 90.5% had blue or green eyes and 9.5% brown. The figure belongs to the haplotype, not to this SNP alone (this SNP's own test was the strongest of the three: p 2e-96 for blue against non-blue eyes). The causal variant for this signal is rs12913832 above."
+  citation: Duffy 2007, Am J Hum Genet
+
+- id: rs4778138
+  gene: OCA2
+  name: OCA2 rs4778138
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 28090674
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, this SNP's contribution to the OCA2 blue-eye haplotype. Among Australians of European descent carrying two copies of the full three-SNP haplotype, 90.5% had blue or green eyes and 9.5% brown. The figure belongs to the haplotype, not to this SNP alone (this SNP's own test: p 4e-54 for blue against non-blue eyes). A is the common form here, so this is the usual genotype, and the causal variant for this signal is rs12913832 above."
+    0/1: "One copy of A, this SNP's contribution to the OCA2 blue-eye haplotype, and one copy of G. The haplotype acts recessively: only two copies carried the 90.5% blue-or-green figure. The number belongs to the three-SNP haplotype, not to this SNP alone, and the causal variant for this signal is rs12913832 above."
+    1/1: "Two copies of G. No copies of A, this SNP's contribution to the OCA2 blue-eye haplotype. In the same study people with two copies of G were mostly free of freckles and had lower mole counts. The causal variant for this signal is rs12913832 above."
+  citation: Duffy 2007, Am J Hum Genet
+
+- id: rs1129038
+  gene: HERC2
+  name: HERC2 rs1129038
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 28111713
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C. No copies of T, the allele that travels with blue eyes at this site. C is uncommon in European ancestry, so this is a rare genotype, and it is the brown-associated state."
+    0/1: "One copy of T, the allele that travels with blue eyes at this site, and one copy of C. This SNP is all but interchangeable with rs12913832 above (r2 0.984): in a study of 192 blue-eyed and 192 brown-eyed Australians of northern European descent, one copy of the brown-associated form went with brown eyes in 47 of 48 people (p 2e-16). One signal, two rows, not two findings."
+    1/1: "Two copies of T, the allele that travels with blue eyes at this site. In a study of 192 blue-eyed and 192 brown-eyed Australians of northern European descent, this genotype was seen in 169 blue-eyed people and 1 brown-eyed person (p 2e-16). This SNP is all but interchangeable with rs12913832 above (r2 0.984), so it is one signal in two rows, not two findings."
+  citation: Sturm 2008, Am J Hum Genet
+
+- id: rs28777
+  gene: SLC45A2
+  name: SLC45A2 rs28777
+  category: eyes_senses
+  tier: preliminary
+  grch38:
+    chrom: 5
+    pos: 33958854
+    ref: C
+    alt: A
+  genotypes:
+    0/0: Two copies of C, the rarer allele associated with darker hair in European-ancestry studies. For interest only.
+    0/1: One copy of C, associated with darker hair in European-ancestry studies, and one copy of A. For interest only.
+    1/1: "Two copies of A, the common European form at this site. The darker-hair allele here is C, and the nearby SLC45A2 L374F variant is the more likely causal one. For interest only."
+  citation: Han 2008, PLoS Genet
+
+- id: tas2r38
+  kind: composite
+  gene: TAS2R38
+  name: TAS2R38 bitter-taste haplotype
+  category: eyes_senses
+  tier: supported
+  members:
+    - rs713598
+    - rs1726866
+    - rs10246939
+  genotypes:
+    unresolved: "TAS2R38 taster status could not be determined: {missing} {not_covered}."
+    GG+GG+CC: PAV/PAV-consistent at these three sites — associated with tasting PROP/PTC.
+    CC+AA+TT: AVI/AVI-consistent — associated with not tasting PROP/PTC.
+    CG+AG+CT: PAV/AVI-consistent heterozygote — intermediate taster.
+  citation: Mennella 2010, BMC Genet

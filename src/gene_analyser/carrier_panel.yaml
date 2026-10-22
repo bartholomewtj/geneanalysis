@@ -1,0 +1,86 @@
+name: carrier coverage list
+version: "2"
+notes: Hand-curated coverage list, not a screening panel.
+genes:
+  - gene: CFTR
+    condition: Cystic fibrosis
+    inheritance: AR
+    callable: true
+    note: "{platform_noun_cap} carries only a small subset of the pathogenic variants catalogued in this gene."
+  - gene: HBB
+    condition: Sickle cell disease and beta-thalassaemia
+    inheritance: AR
+    callable: true
+    note: "{platform_noun_cap} carries only a small subset of the variants catalogued in this gene."
+  - gene: HEXA
+    condition: Tay-Sachs disease
+    inheritance: AR
+    callable: true
+    note: "Only variants present on {input_noun} can be read in this gene."
+  - gene: GJB2
+    condition: Non-syndromic hearing loss
+    inheritance: AR
+    callable: true
+    note: "Only variants present on {input_noun} can be read in this gene."
+  - gene: PAH
+    condition: Phenylketonuria
+    inheritance: AR
+    callable: true
+    note: "{platform_noun_cap} carries very few of the variants catalogued in this gene."
+  - gene: ATP7B
+    condition: Wilson disease
+    inheritance: AR
+    callable: true
+    note: "Coverage of this gene is limited to variants present on {input_noun}."
+  - gene: HFE
+    condition: Hereditary haemochromatosis
+    inheritance: AR
+    callable: true
+    note: Commonly typed HFE variants are covered in the genotype catalogue; other variants are not read here.
+  - gene: SMN1
+    condition: Spinal muscular atrophy
+    inheritance: AR
+    callable: false
+    note: "Carrier status depends on copy number, which {platform_noun} does not measure."
+  - gene: GBA1
+    aliases:
+      - GBA
+    condition: Gaucher disease
+    inheritance: AR
+    callable: true
+    note: "Coverage of this gene is limited and only variants present on {input_noun} can be read."
+  - gene: ASPA
+    condition: Canavan disease
+    inheritance: AR
+    callable: true
+    note: "Only variants present on {input_noun} can be read in this gene."
+  - gene: MCOLN1
+    condition: Mucolipidosis type IV
+    inheritance: AR
+    callable: true
+    note: "Only variants present on {input_noun} can be read in this gene."
+  - gene: BLM
+    condition: Bloom syndrome
+    inheritance: AR
+    callable: false
+    note: "The commonly typed structural variant is generally not assayed by {platform_noun}."
+  - gene: FANCC
+    condition: "Fanconi anaemia, group C"
+    inheritance: AR
+    callable: true
+    note: "{platform_noun_cap} carries only a small subset of the variants catalogued in this gene."
+  - gene: DHCR7
+    condition: Smith-Lemli-Opitz syndrome
+    inheritance: AR
+    callable: true
+    note: "Only variants present on {input_noun} can be read in this gene."
+  - gene: G6PD
+    condition: G6PD deficiency
+    inheritance: XL
+    callable: true
+    note: "{platform_noun_cap} carries only some of the variants reported in this gene."
+  - gene: SERPINA1
+    condition: Alpha-1 antitrypsin deficiency
+    inheritance: AR
+    callable: true
+    note: "Commonly typed variants are often on {input_noun}; rarer variants are not."

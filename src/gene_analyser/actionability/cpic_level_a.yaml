@@ -1,0 +1,66 @@
+name: CPIC Level A
+version: CPIC gene-drug pair table, Level A only, transcribed 2026-08-14
+citation: >-
+  Clinical Pharmacogenetics Implementation Consortium (CPIC) gene-drug pair
+  table, Level A pairs. cpicpgx.org
+url: https://cpicpgx.org/genes-drugs/
+notes: >-
+  Transcribed by hand from the published CPIC table, without network access.
+  Nothing fetches this file at runtime. A curator should diff it against the
+  cited table before any release; CPIC promotes and demotes pairs. The drug
+  names here are used for display only — they never feed
+  PgxFinding.cpic_level_a_drugs, which comes from PharmCAT's own reporter
+  JSON, and they never change an EvidenceGrade. This list only answers
+  "does a Level A guideline exist for this gene at all" and moves a row up
+  the report; see issue #29.
+gene_count: 21
+entries:
+  - gene: CYP2C19
+    drugs: [clopidogrel, voriconazole, citalopram, escitalopram, sertraline,
+            amitriptyline, nortriptyline, imipramine, clomipramine, doxepin,
+            trimipramine, omeprazole, lansoprazole, pantoprazole, dexlansoprazole]
+  - gene: CYP2D6
+    drugs: [codeine, tramadol, hydrocodone, ondansetron, tropisetron, tamoxifen,
+            atomoxetine, paroxetine, fluvoxamine, vortioxetine, amitriptyline,
+            nortriptyline, imipramine, clomipramine, doxepin, trimipramine,
+            desipramine]
+  - gene: CYP2C9
+    drugs: [warfarin, phenytoin, celecoxib, flurbiprofen, ibuprofen, lornoxicam,
+            meloxicam, piroxicam, tenoxicam, siponimod]
+  - gene: VKORC1
+    drugs: [warfarin]
+  - gene: CYP4F2
+    drugs: [warfarin]
+  - gene: SLCO1B1
+    drugs: [simvastatin, atorvastatin, lovastatin, pitavastatin, pravastatin,
+            rosuvastatin, fluvastatin]
+  - gene: ABCG2
+    drugs: [rosuvastatin]
+  - gene: DPYD
+    drugs: [fluorouracil, capecitabine, tegafur]
+  - gene: TPMT
+    drugs: [azathioprine, mercaptopurine, thioguanine]
+  - gene: NUDT15
+    drugs: [azathioprine, mercaptopurine, thioguanine]
+  - gene: UGT1A1
+    drugs: [atazanavir]
+  - gene: CYP3A5
+    drugs: [tacrolimus]
+  - gene: CYP2B6
+    drugs: [efavirenz]
+  - gene: G6PD
+    drugs: [rasburicase]
+  - gene: IFNL3
+    drugs: [peginterferon alfa]
+  - gene: CFTR
+    drugs: [ivacaftor]
+  - gene: MT-RNR1
+    drugs: [amikacin, gentamicin, tobramycin, streptomycin, plazomicin]
+  - gene: RYR1
+    drugs: [volatile anesthetics, succinylcholine]
+  - gene: CACNA1S
+    drugs: [volatile anesthetics, succinylcholine]
+  - gene: HLA-B
+    drugs: [abacavir, allopurinol, carbamazepine, oxcarbazepine, phenytoin]
+  - gene: HLA-A
+    drugs: [carbamazepine]

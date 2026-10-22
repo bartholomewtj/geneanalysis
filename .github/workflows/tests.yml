@@ -1,0 +1,54 @@
+# Runs the test suite on Linux for every push to main and every pull request.
+#
+# Linux, not Windows: pysam publishes no Windows wheel, so the suite can only
+# run on Linux (which is also why local runs on Windows go through Docker).
+# The suite is designed to work offline against synthetic VCFs built by
+# tests/conftest.py, so no network access to reference data is needed here.
+#
+# Skip docs-only changes. Cancel a stale run when a newer commit lands.
+name: tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'archive/**'
+      - 'app_docs/**'
+      - 'specs/**'
+      - 'requests/**'
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'archive/**'
+      - 'app_docs/**'
+      - 'specs/**'
+      - 'requests/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install bcftools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bcftools
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run tests
+        run: uv run pytest

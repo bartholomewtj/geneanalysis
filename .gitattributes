@@ -1,0 +1,24 @@
+# Shell scripts must keep LF endings. Checked out with CRLF on Windows, a
+# `#!/bin/sh` script fails on Linux with "bad interpreter: No such file or
+# directory" — and for the pre-commit hook that failure is silent-ish: git
+# reports the hook could not run, and the commit it was meant to block proceeds.
+*.sh text eol=lf
+scripts/hooks/* text eol=lf
+
+# Dockerfiles are read by a Linux daemon.
+Dockerfile text eol=lf
+
+# PowerShell is Windows-native; leave it CRLF.
+*.ps1 text eol=crlf
+
+# The synthetic demo export is byte-compared against a fresh run of
+# scripts/make_demo_sample.py, which writes LF. Without this, git checks it out
+# with CRLF on Windows and the comparison fails for no real reason.
+examples/demo-sample.txt text eol=lf
+
+# The committed demo artifacts, for the same reason one layer along: the
+# pipeline writes them with LF from inside the container, so without this git
+# checks them out with CRLF on Windows and every regeneration produces a
+# whole-file diff with no content change in it. That is the kind of noise that
+# trains you to stop reading the diff.
+docs/demo/* text eol=lf

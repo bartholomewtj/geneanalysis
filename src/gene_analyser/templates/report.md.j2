@@ -1,0 +1,741 @@
+# Genetic analysis — {{ result.provenance.sample_id|md }}
+
+{% if result.provenance.synthetic %}
+> **Synthetic demo data: not a real genome.** {% if result.provenance.source_files %}This report was generated from
+> `{{ result.provenance.source_files|join(", ") }}`.
+{% else %}
+This is synthetic demo data.
+
+{% endif %}
+> It is not anybody's DNA, and no finding below is a result about a real person.
+> It exists so the pipeline can be demonstrated without a real genome.
+
+{% endif %}
+> **This is not a medical test.** It reads {{ words.source_phrase }} outside
+> an accredited laboratory. {{ words.small_fraction }}{% if result.imputation_status != "skipped" and words.fill_in_sentence %}, and {{ words.fill_in_sentence }}{% endif %}.
+> Nothing here should change a health decision without
+> confirmation by an accredited clinical laboratory and interpretation by a
+> qualified clinician.
+
+| | |
+|---|---|
+| Sample | `{{ result.provenance.sample_id|md }}` |
+| Source | {{ result.provenance.source|md }}{% if result.provenance.chip %} ({{ result.provenance.chip|md }}){% endif %} |
+| Data analysed | {{ result.provenance.analysed_at.strftime("%Y-%m-%d %H:%M UTC") }} |
+| Report rendered | {{ rendered_at.strftime("%Y-%m-%d %H:%M UTC") }} |
+{% if profile %}
+| Profile | {% if profile.age is not none %}age {{ profile.age }}{% endif %}{% if profile.sex_at_birth %}, {{ profile.sex_at_birth.value|md }} at birth{% endif %}{% if profile.medications %}, {{ profile.medications|length }} medication{{ "s" if profile.medications|length != 1 }} listed{% endif %} |
+{% endif %}
+| Data quality | {{ quality_verdict|md }} |
+
+{% if profile_missing %}
+No profile supplied. Add `{{ "results/<sample>/profile.json"|md }}` (age, sex at birth, medicines) for medication matching and age-based screening.
+
+{% endif %}
+
+{% if result.imputation_status == "skipped" %}
+> **{{ words.measured_heading }}** Nothing was filled in from neighbouring DNA. {{ words.read_directly }}
+
+{% elif result.imputation_status == "stale" %}
+> **Older filled-in DNA did not match this file.** Extra guesses from an earlier run were left out. Re-run that step to rebuild them. {{ words.read_directly }}
+
+{% elif result.imputation_status == "reused" %}
+> **Filled-in DNA was reused from an earlier run.** Neighbouring-DNA guesses were not recomputed this time.
+
+{% endif %}
+---
+
+{% macro rec_md(r, show_actionability_source=false) %}
+**{{ (r.headline or r.title)|md }}** — *{{ grade_labels.get(r.grade.value, r.grade.value)|md }}*
+{% if r.found_line %}
+
+**What was found:** {{ r.found_line|md }}
+{% endif %}
+
+{{ (r.meaning or r.rationale)|no_shared|md }}
+
+**What to do:** {{ r.action|md }}
+{% if r.how_sure %}
+
+**How sure:** {{ r.how_sure|md }}
+{% endif %}
+
+<details>
+<summary>Details</summary>
+
+{{ r.title|md }}
+
+**Why:** {{ r.rationale|md }}
+{% set card_caveats = [] %}
+{% for caveat in r.caveats %}
+{% if caveat not in shared_caveats %}
+{% set _ = card_caveats.append(caveat) %}
+{% endif %}
+{% endfor %}
+{% if card_caveats %}
+
+{% for caveat in card_caveats %}
+- {{ caveat|md }}
+{% endfor %}
+{% endif %}
+
+**Sources:** {{ r.citation|md }}
+**Record:** `{{ r.source|md }}`
+{% if show_actionability_source and r.actionability_source %}
+*On: {{ r.actionability_source|md }}*
+{% endif %}
+
+</details>
+
+{% endmacro %}
+{% macro chapter_findings(section) %}
+{% if section.genotype_cards %}
+{% for card in section.genotype_cards %}
+### {{ (card.finding.gene or "—")|md }} — {{ card.finding.name|md }}{% if card.noteworthy %} (noteworthy){% endif +%}
+
+{% if card.finding.headline %}
+{{ card.finding.headline|md }}
+
+{% endif %}
+{% if card.finding.function %}
+- What the gene does: {{ card.finding.function|md }}
+{% endif %}
+- Your genotype: `{{ (card.finding.genotype or card.finding.status.value)|md }}`
+{% if card.finding.for_you or card.finding.interpretation %}
+- What this means for you: {{ (card.finding.for_you or card.finding.interpretation)|md }}
+{% endif %}
+{% if card.finding.story %}
+- What the paper found: {{ card.finding.story|md }}
+{% endif %}
+- Source: {{ card.finding.citation|md }}
+{% if limited and card.finding.limited %}
+
+> **Take with a grain of salt.** Limited-evidence notes are on. Weaker evidence than anything above — single studies and group averages, not advice.
+{% if card.finding.limited.labs %}> - Blood tests this research measured: {{ card.finding.limited.labs|join("; ")|md }}. Whether any is worth doing is a conversation with a doctor.
+{% endif %}{% for note in card.finding.limited.notes %}> - {{ note.text|md }} — *{{ note.citation|md }}*
+{% endfor %}{% endif %}
+
+*An association, not an instruction.*
+
+{% endfor %}
+{% endif %}
+{% if section.measured_clinical %}
+
+### Directly genotyped
+
+{{ measured_table_lead }}
+
+{{ words.measured_intro }}, filtered to ClinVar review status of {{ min_stars }} star{{ "s" if min_stars != 1 }} or better. Only variants the sample actually carries are listed — matching on position alone would tell a homozygous-reference person they carry a pathogenic variant.
+
+| Variant | Gene | Zygosity | Significance | Inheritance | Population frequency | Stars | Conditions |
+|---|---|---|---|---|---|---:|---|
+{% for c in section.measured_clinical %}
+{%- set ref = c.rsid or (c.chrom ~ ":" ~ c.pos ~ c.ref ~ ">" ~ c.alt) %}
+| {{ (c.rsid or (c.chrom ~ ":" ~ c.pos))|md }} | {{ (c.gene or "—")|md }} | {{ c.zygosity|md }} | {{ (c.clinical_significance|plain_significance)|md }} | {{ (c|inheritance)|md }} | {{ (c|population_frequency(ancestry_group))|md }}{% if rare_het_caveats.get(ref) %} — {{ rare_het_caveats[ref]|md }}{% endif %} | {{ c.review_stars }} | {{ (c|plain_condition(catalogue_names))|md }} |
+{% if c.rsid and c.rsid in catalogue_text %}
+| | | | | | {{ catalogue_text[c.rsid]|md }} | | |
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if section.artifact_clinical %}
+
+### Set aside as probable genotyping artifacts
+
+These calls are implausible on population-genetic grounds — chiefly homozygotes for variants far too rare to have them. Under Hardy-Weinberg a variant at frequency *af* produces homozygotes at *af²*, which for these variants is well below {{ words.per_call_error }}, so a misread is the better explanation. Mitochondrial calls set aside here may instead carry a sample-level QC flag: this sample's own mitochondrial reads were too noisy against their haplogroup for any single rare MT call to be trusted — the platform again, not the person. They are listed for transparency, not as findings, and are excluded from the tables above.
+
+| Variant | Gene | Zygosity | Significance | Population frequency |
+|---|---|---|---|---|
+{% for c in section.artifact_clinical %}
+| {{ (c.rsid or (c.chrom ~ ":" ~ c.pos))|md }} | {{ (c.gene or "—")|md }} | {{ c.zygosity|md }} | {{ (c.clinical_significance|plain_significance)|md }} | {% if c.population_af is not none %}{{ "%.2g"|format(c.population_af) }}{% if c.population_af_source %} ({{ c.population_af_source|md }}){% endif %}{% else %}not recorded{% endif %} |
+{% endfor %}
+
+Several of these in one report is {{ words.statement_about_platform }}.
+{% endif %}
+{% if section.imputed_clinical %}
+
+### Imputed — lower confidence
+
+These genotypes were statistically inferred, not measured. Imputation is least
+accurate for exactly the rare variants clinical annotation concerns, so these
+are capped below high confidence regardless of ClinVar's review status. These
+rows are listed for completeness, not as findings to act on — an imputed variant
+on its own is **not a reason to book a genetics test**; if testing is ever
+prompted by a measured finding or family history, these positions can be checked then.
+
+| Variant | Gene | Zygosity | Significance | Inheritance | DR2 | Population frequency | Conditions |
+|---|---|---|---|---|---:|---|---|
+{% for c in section.imputed_clinical %}
+| {{ (c.rsid or (c.chrom ~ ":" ~ c.pos))|md }} | {{ (c.gene or "—")|md }} | {{ c.zygosity|md }} | {{ (c.clinical_significance|plain_significance)|md }} | {{ (c|inheritance)|md }} | {{ "%.2f"|format(c.dr2) if c.dr2 is not none else "—" }} | {{ (c|population_frequency(ancestry_group))|md }} | {{ (c|plain_condition(catalogue_names))|md }} |
+{% endfor %}
+{% endif %}
+{% if section.key == "other_unsorted" and section.prs_rows %}
+
+These traits matched no chapter rule. They are listed so nothing computed is silently hidden; the grouping is organisational, not medical.
+
+| Trait | Rank | Models | Coverage | Coverage confidence |
+|---|---:|---:|---:|---|
+{% for row in section.prs_rows %}
+| {{ row.trait|md }}{% if row.tag %} — {{ row.tag|md }}{% endif %} (`{{ row.primary.pgs_id|md }}`){% if row.primary.ancestry_used %} vs {{ row.primary.ancestry_used|md }}{% endif %} | {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}{% if row.primary.percentile is not none and not row.primary.ancestry_used %} (unmatched){% endif %}{% if row.primary.absolute_risk_pct is not none %}, {{ row.primary.absolute_risk_pct|risk }} absolute risk{% endif %} | {{ row.models_text|md }} | {{ "%.0f%%"|format(row.primary.weight_mass_coverage * 100) }}{% if row.primary.variants_maf_filled %}, {{ row.primary.variants_maf_filled }} filled{% endif %} | {{ row.primary.confidence.value }} |
+{% endfor %}
+
+{% for row in section.prs_rows %}
+- **{{ row.trait|md }}:** {{ row.meaning|md }}{% if row.caveat %} {{ row.caveat|md }}{% endif %}{% if row.note %} {{ row.note|md }}{% endif +%}
+{% endfor %}
+{% elif section.key == "research_only" and section.prs_rows %}
+
+Imaging and behavioural phenotypes from research cohorts — research measurements, not health conditions; they carry no recommendation.
+
+| Trait | Rank | Models | Coverage | Coverage confidence |
+|---|---:|---:|---:|---|
+{% for row in section.prs_rows %}
+| {{ row.trait|md }} (`{{ row.primary.pgs_id|md }}`) | {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}{% if row.primary.percentile is not none and not row.primary.ancestry_used %} (unmatched){% endif %}{% if row.primary.absolute_risk_pct is not none %}, {{ row.primary.absolute_risk_pct|risk }} absolute risk{% endif %} | {{ row.models_text|md }} | {{ "%.0f%%"|format(row.primary.weight_mass_coverage * 100) }}{% if row.primary.variants_maf_filled %}, {{ row.primary.variants_maf_filled }} filled{% endif %} | {{ row.primary.confidence.value }} |
+{% endfor %}
+{% elif section.prs_rows %}
+
+A polygenic score sums the effects of many common variants. It describes a
+tendency across a population, not an individual diagnosis, and typically
+explains only a modest share of who develops a trait.
+
+| Trait | Rank | Models | Coverage | Coverage confidence |
+|---|---:|---:|---:|---|
+{% for row in section.prs_rows %}
+| {{ row.trait|md }}{% if row.tag %} — {{ row.tag|md }}{% endif %} (`{{ row.primary.pgs_id|md }}`){% if row.primary.ancestry_used %} vs {{ row.primary.ancestry_used|md }}{% endif %} | {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}{% if row.primary.percentile is not none and not row.primary.ancestry_used %} (unmatched){% endif %}{% if row.primary.absolute_risk_pct is not none %}, {{ row.primary.absolute_risk_pct|risk }} absolute risk{% endif %} | {{ row.models_text|md }} | {{ "%.0f%%"|format(row.primary.weight_mass_coverage * 100) }}{% if row.primary.variants_maf_filled %}, {{ row.primary.variants_maf_filled }} filled{% endif %} | {{ row.primary.confidence.value }} |
+{% endfor %}
+
+{% for row in section.prs_rows %}
+- **{{ row.trait|md }}:** {{ row.meaning|md }}{% if row.caveat %} {{ row.caveat|md }}{% endif %}{% if row.note %} {{ row.note|md }}{% endif +%}
+{% endfor %}
+
+Coverage is the share of each score's total effect-weight actually observed,
+which matters more than the share of variants matched: a score can match most
+of its variants while missing the few carrying the bulk of the signal.
+{% if unmatched_percentiles %}
+
+**Percentiles marked "unmatched"** were computed without an inferred ancestry,
+against a theoretical distribution rather than a matched reference population.
+The same score sits at very different percentiles in different populations.
+Running `ingest` before `score` enables ancestry matching.
+{% endif %}
+{% if absolute_risk_prs %}
+
+**Absolute risk** is the chance of developing the condition itself, which is what
+a percentile does not tell you: a high rank can still mean a small chance. It is
+shown only where the scoring library supplied a figure computed for exactly the
+percentile printed beside it, and is omitted entirely otherwise rather than
+estimated. Where the percentile is marked "unmatched", the risk figure is
+unmatched too.
+{% endif %}
+{% endif %}
+{% if section.callable_pgx %}
+
+### Called genes
+
+Drug-gene results. **Never start, stop or change a dose based on this report** —
+these are for a prescriber or pharmacist to interpret alongside everything else
+they know about you.
+
+| Gene | Call | Phenotype | Drugs |
+|---|---|---|---|
+{% for g in section.callable_pgx %}
+{% set phrase = g|pgx_phrase %}
+| {{ g.gene|md }} | {{ (g.diplotype or "—")|md }} | {{ ((phrase ~ " (genotype result, not a metaboliser class)") if phrase else (g.phenotype or "—"))|md }} | {{ (g.drugs[:6]|join("; "))|md }} |
+{% endfor %}
+{% endif %}
+{% if section.tagged_pgx %}
+
+### Tagged proxy results (not sequenced types)
+
+Tagged proxy results are {{ words.tagged_proxy_noun }}, not sequenced gene types; a negative result is untested, not clear.
+
+| Gene | Call | Phenotype | Drugs |
+|---|---|---|---|
+{% for g in section.tagged_pgx %}
+| {{ g.gene|md }} | {{ (g.diplotype or "—")|md }} | {{ (g.phenotype or "—")|md }} | {{ (g.drugs|join("; "))|md }} |
+{% endfor %}
+{% endif %}
+{% if section.fda_label_flags %}
+
+**Regulator labels ({{ section.fda_label_flags[0].regulator|md }}).**
+
+{% for f in section.fda_label_flags %}
+- {{ f.gene|md }}: {% if f.boxed_warning_drugs %}boxed warning — {{ f.boxed_warning_drugs|join(", ")|md }}{% endif %}{% if f.boxed_warning_drugs and f.dose_section_drugs %}; {% endif %}{% if f.dose_section_drugs %}dosage section — {{ f.dose_section_drugs|join(", ")|md }}{% endif +%}
+{% endfor %}
+
+{{ fda_label_caveat|md }}
+{% endif %}
+{% if section.uncallable_pgx %}
+
+### Untested genes
+
+| Gene | Why | {{ words.positions_column }} | Drugs |
+|---|---|---|---|
+{% for g in section.uncallable_pgx %}
+| {{ g.gene|md }} | {{ (g.uncallable_reason|short_gap(words))|md }} | {{ (g|positions_on_chip)|md }} | {{ (g.drugs|compact_drug_list)|md }} |
+{% endfor %}
+
+{{ pgx_reference_allele_note }}
+{% for g in section.uncallable_pgx %}
+
+<details>
+<summary>{{ g.gene|md }}</summary>
+
+{{ (g.uncallable_reason|strip_ref_sentence)|md }}
+</details>
+{% endfor %}
+{% endif %}
+{% set panel_checked = section.panel_typical|length + section.panel_exceptions|length %}
+{% if panel_checked or section.panel_imputed or section.panel_not_on_chip %}
+
+Catalogue: {{ panel_checked }} measured, {{ section.panel_imputed|length }} imputed, {{ section.panel_not_on_chip|length }} {{ words.not_covered }}. {{ section.panel_exceptions|length }} of the measured ones differed from typical.{% if section.panel_exceptions|length == 0 and panel_checked %} That is not an all-clear — this catalogue does not test every variant.{% endif +%}
+{% endif %}
+{% if section.panel_exceptions %}
+
+| Gene | Finding | Genotype | What it means | Evidence |
+|---|---|---|---|---|
+{% for f in section.panel_exceptions %}
+| {{ (f.gene or "—")|md }} | {{ f.name|md }} | `{{ (f.genotype or f.status.value)|md }}` | {{ f.interpretation|md }} | {{ f.tier|md }} |
+{% endfor %}
+{% endif %}
+{% if section.panel_typical_rest %}
+
+{{ section.panel_typical_rest|length }} typical genotype{{ "s" if section.panel_typical_rest|length != 1 }} — not listed.
+{% endif %}
+{% if section.also_checked %}
+
+Also checked, usual result: {% for f in section.also_checked %}{{ f.name|md }}{% if not loop.last %}, {% endif %}{% endfor %}.
+{% endif %}
+{% if section.could_not_check %}
+
+Could not be checked on this input: {% for f in section.could_not_check %}{{ f.name|md }}{% if not loop.last %}, {% endif %}{% endfor %}.
+{% for f in section.could_not_check %}
+- {{ f.name|md }}: {{ f.interpretation|md }}
+{% endfor %}
+{% endif %}
+{% if panel_checked or section.panel_imputed or section.panel_not_on_chip %}
+
+Catalogue rows describe associations, not actions. They are not recommendations.
+{% endif %}
+{% if section.panel_imputed %}
+
+### Catalogue — imputed, lower confidence
+
+These catalogue calls were statistically inferred from nearby measured variants, {{ words.not_read_off }}. Imputation is a good guess, not an observation, and it is least accurate for exactly the rarer variants. DR2 is Beagle's confidence in each one. Associations, not actions — nothing here is a recommendation.
+
+| Gene | Finding | Genotype | DR2 | What it means | Evidence |
+|---|---|---|---|---|---|
+{% for f in section.panel_imputed %}
+| {{ (f.gene or "—")|md }} | {{ f.name|md }} | `{{ (f.genotype or f.status.value)|md }}` | {{ "%.2f"|format(f.dr2) if f.dr2 is not none else "—" }} | {{ f.interpretation|md }} | {{ f.tier|md }} |
+{% endfor %}
+{% endif %}
+{% if section.curiosity %}
+
+### For interest only — not health information
+
+| Gene | Finding | Genotype | What it means |
+|---|---|---|---|
+{% for f in section.curiosity %}
+| {{ (f.gene or "—")|md }} | {{ f.name|md }} | `{{ (f.genotype or f.status.value)|md }}` | {{ f.interpretation|md }} |
+{% endfor %}
+{% endif %}
+{% if section.key == "data_quality" %}
+| | |
+|---|---|
+{% for tile in quality_tiles %}
+| {{ tile.label|md }} | {{ tile.value|md }} |
+{% endfor %}
+{% for line in mt_qc_lines %}
+
+{{ line|md }}
+{% endfor %}
+{% if imputation_rows %}
+
+### Imputation by chromosome
+
+| Chr | Array sites | Conformed | Dropped | Retained | Mean DR2 |
+|---|---:|---:|---:|---:|---:|
+{% for r in imputation_rows %}
+| {{ r.chrom|md }} | {{ r.input|md }} | {{ r.conformed|md }} | {{ r.dropped|md }} | {{ r.retained|md }} | {{ r.dr2|md }} |
+{% endfor %}
+
+{{ imputation_dr2_note|md }}
+{% endif %}
+
+### Genetic ancestry
+
+{% for line in ancestry_lines %}
+{{ line.text|md }}
+
+{% endfor %}
+{% if not prs %}
+
+No polygenic scores are reportable.
+{% endif %}
+{% if suppressed_prs %}
+
+### Scores withheld
+
+**{{ suppressed_prs }}** score{{ "s were" if suppressed_prs != 1 else " was" }} computed but withheld. Each is named here with the reason it was withheld, because a gate you cannot see looks like an absence of findings. Reasons include failed coverage floors, a trait that does not apply to the sample's sex, and no reference distribution for the inferred ancestry. No percentile is shown for these: a percentile from a fraction of a score's weight, from mostly population averages, or from a score nobody can grade, is not a percentile.
+
+| Score | Trait | Why withheld |
+|---|---|---|
+{% for p, reason in withheld_prs %}
+| {{ p.pgs_id|md }} | {{ (p.trait or "—")|md }} | {{ reason|md }} |
+{% endfor %}
+{% endif %}
+{% if not measured_clinical and not imputed_clinical %}
+
+No carried pathogenic variants were found at or above
+{{ min_stars }}-star review status. This is not a clean bill of health: {{ words.not_clean_bill_pathogenic }}.
+{% endif %}
+{% endif %}
+{% if section.key == "medications" and not pgx_stage_ran %}
+
+The pharmacogenomics stage did not run.
+{% endif %}
+{% endmacro %}
+{% for s in sections %}
+{% if s.kind == "briefing" %}
+## In brief
+
+{% for item in s["items"] %}
+- {{ item.label|md }}
+{% endfor %}
+
+Nothing here is a diagnosis or a reason to start, stop, or change a medicine on your own.
+
+{% elif s.kind == "actions" %}
+## Look into this
+
+{% if recommendations %}
+Things to mention — a conversation or a confirmatory test. Not a dose, a supplement, or a scan booked from this report. Quieter results are under Worth knowing.
+{% if action_shared_caveats %}
+
+> Applies to every card in this section: {{ action_shared_caveats|join(' ')|md }}
+{% endif %}
+
+{% if worth_acting_on %}
+{% for r in quality_actions %}
+{{ rec_md(r, true) }}{% endfor %}
+{% if medication_actions %}
+#### Touching a medication you take now
+
+{{ medication_actions|length }} finding{{ "s" if medication_actions|length != 1 }} about a drug on your medication list. These come first because they are the only things in this report that could plausibly change a prescription this week. Print the one-page medicines card (`pgx-card.html`) and take that to the prescriber — not this whole report. Do not change a dose on your own.
+
+{% for r in medication_actions %}
+{{ rec_md(r, true) }}{% endfor %}
+{% endif %}
+{% if discuss_actions %}
+#### To discuss with a prescriber or clinician
+
+{% if gp_card_name %}
+Print the one-page GP card (`gp-card.html`) and take that to a GP — not this whole report.
+
+{% endif %}
+{% for r in discuss_actions %}
+{{ rec_md(r, true) }}{% endfor %}
+{% endif %}
+{% else %}
+Nothing here is a conversation this week. Typical calls, untested genes, and QC notes are further down. That is not an all-clear.
+
+{% endif %}
+{% else %}
+No recommendations were generated. That is a statement about this input, not a
+clean bill of health: {{ words.not_clean_bill_genome }}, and the
+pipeline stages that produce most recommendations may not have run.
+{% endif %}
+
+{% elif s.kind == "worth_knowing" %}
+## Worth knowing
+
+Labels: **guideline** — {{ grade_means.established }} **curated** — {{ grade_means.supported }} **association** — {{ grade_means.preliminary }} **not a finding** — {{ grade_means.insufficient }}
+
+{% if recommendations %}
+Real associations, no specific next step this week. Stronger evidence first.
+Full tables by topic are further down.
+{% if worth_knowing_shared_caveats %}
+
+> Applies to every card in this section: {{ worth_knowing_shared_caveats|join(' ')|md }}
+{% endif %}
+
+{% for group, items in grouped_recommendations %}
+{# `capitalize`, not `title`: title-case renders "Family And Reproductive". #}
+#### {{ group|capitalize }}
+
+{% if group == "polygenic risk" %}
+{{ polygenic_group_explainer|md }}
+
+{{ polygenic_group_action|md }}
+
+| Trait | Rank | Models | Chapter |
+|---|---:|---:|---|
+{% for row in polygenic_table %}
+| {{ row.trait|md }} | {{ "%.0f"|format(row.primary.percentile) if row.primary.percentile is not none else "—" }}{% if row.primary.percentile is not none and not row.primary.ancestry_used %} (unmatched){% endif %}{% if row.primary.absolute_risk_pct is not none %}, {{ row.primary.absolute_risk_pct|risk }} absolute risk{% endif %} | {{ row.models_text|md }} | {{ row.chapter|md }} |
+{% endfor %}
+
+{% else %}
+{% for r in items %}
+{{ rec_md(r) }}{% endfor %}
+{% endif %}
+{% else %}
+Every recommendation is in the list above.
+{% endfor %}
+{% endif %}
+
+{% elif s.kind == "chapter" %}
+## {{ s.label }}
+{{ chapter_findings(s.section) }}
+
+{% elif s.kind == "medicines" %}
+## Medicines
+{{ chapter_findings(s.section) }}
+{% if typical_pgx_genes %}
+
+{{ typical_pgx_genes|length }} gene{{ "s" if typical_pgx_genes|length != 1 }} called typical: {{ typical_pgx_genes|join(", ") }}. No action from those calls.
+{% endif %}
+{% if unusable_pgx_genes %}
+
+{{ unusable_pgx_genes|length }} drug-gene test{{ "s" if unusable_pgx_genes|length != 1 }} did not produce a usable class: {{ unusable_pgx_genes|join(", ") }}. That is not a result to act on.
+{% endif %}
+
+{% elif s.kind == "carrier" %}
+## {{ CARRIER_REPORT_HEADING }}
+{% if carrier_coverage %}
+### {{ words.coverage_heading }}
+
+These are the pathogenic variants ClinVar lists in each gene, and how many of them {{ words.coverage_intro }}. Most of them it could not assay. Finding nothing at the **assayed** sites says only that those sites were checked — it says nothing about the rest of the gene. Imputed counts are inferred, not tested. This is not carrier screening.
+
+| Condition | Gene | Inheritance | Assayed / imputed / not covered | Findings |
+|---|---|---|---|---:|
+{% for c in carrier_coverage %}| {{ c.condition|md }} | {{ c.gene|md }} | {{ c.inheritance|md }} | {% if not c.callable %}{{ words.cannot_call_gene }}{% elif c.sites_total == 0 %}no variants catalogued at this evidence level{% else %}{{ c.assayed }} assayed / {{ c.imputed }} imputed / {{ c.not_covered }} not covered (of {{ c.sites_total }}){% endif %} | {{ c.findings }} |
+{% endfor %}
+
+{% for c in carrier_coverage %}
+- **{{ c.gene|md }}** — {{ c.note|md }}
+{% endfor %}
+{% endif %}
+{{ chapter_findings(s.section) }}
+
+{% elif s.kind == "ancestry" %}
+## {{ ANCESTRY_REPORT_HEADING }}
+{% if result.ancestry %}
+Closest reference super-population: **{{ result.ancestry.superpopulation|md }}**.
+
+{% endif %}
+{% if result.haplogroups %}
+{% set h = result.haplogroups %}
+### Haplogroups — for interest only
+
+A haplogroup is a branch of the human family tree: mitochondrial DNA traces
+your mother's mother's line, and the Y chromosome traces your father's
+father's line. They are ancestry labels. They say nothing about your health,
+and nothing here is a medical finding.
+
+{% if h.mt_haplogroup %}
+Maternal line (mtDNA): **{{ h.mt_haplogroup|md }}**, from {{ h.mt_sites_used }} mitochondrial site(s).
+{% if h.mt_private_mutations is not none %}
+{{ h.mt_private_mutations }} unexplained change{{ "s" if h.mt_private_mutations != 1 }} ({{ h.mt_private_nonsynonymous }} amino-acid changing) against the haplogroup.{% if h.mt_qc_status == "noisy" %} **Noisy** — this sample's mitochondrial reads look like the platform, not the person.{% endif %}
+{% endif %}
+{% else %}
+Maternal line (mtDNA): not determined — {{ h.mt_reason|md }}
+{% endif %}
+
+{% if h.y_haplogroup %}
+Paternal line (Y): **{{ h.y_haplogroup|md }}** — from {{ h.y_sites_used }} Y site(s).
+{% else %}
+Paternal line (Y): not determined — {{ h.y_reason|md }}
+{% endif %}
+
+*{{ words.sparse_sex_chrom }}, so these labels
+are broad branches rather than precise ones; a deeper branch would need
+sequencing. Called with {{ h.mt_tool|md }} {{ (h.mt_tool_version or "")|md }} ({{ h.mt_tree|md }}) and {{ h.y_tool|md }} {{ (h.y_tool_version or "")|md }}.*
+{% endif %}
+
+{% elif s.kind == "appendix" %}
+## Appendix
+
+<details>
+<summary>Data quality</summary>
+
+{{ chapter_findings(data_quality_section) }}{% if no_action_notes or mt_qc_unavailable or homozygous_artifact_count %}
+#### About this file
+
+QC notes, not findings. Nothing here is a reason to book a test or change a medicine. No action from anything here. Listed so this is not silent.
+
+{% if mt_qc_unavailable %}
+{{ mt_qc_unavailable_text|md }}
+
+{% endif %}
+{% if homozygous_artifact_count %}
+{{ homozygous_artifact_count }} homozygous pathogenic call{{ "s were" if homozygous_artifact_count != 1 else " was" }} set aside as probable genotyping errors. Several in one file is the platform showing its error rate at rare sites, not a statement about the person.
+
+{% endif %}
+{% for r in no_action_notes %}
+- **{{ r.title|md }}** — {{ r.rationale|md }}
+{% endfor %}
+{% endif %}
+{% if catalogue_not_on_chip %}
+{{ catalogue_not_on_chip }} catalogue entr{{ "y" if catalogue_not_on_chip == 1 else "ies" }} {{ words.not_measured_on }}.
+{% endif %}
+</details>
+{% if family_checks %}
+
+<details>
+<summary>Family cross-checks</summary>
+
+These checks compare this report's sample with another sample analysed on this
+machine. Nothing about the other person is shown beyond whether a call is
+present, absent or not covered by their data, and they are named only by their
+relation.
+
+{% for c in family_checks %}
+#### Compared with the {{ c.relation|md }}
+
+{% if not c.genotypes_available %}{{ c.no_genotypes_note|md }}
+{% else %}
+{% if c.relation == "mother" %}{{ c.mt_line_note|md }}
+
+{% for row in c.mt_calls %}
+- **{{ (row.gene or row.ref)|md }}** — {{ row.line|md }}
+{% endfor %}
+{% endif %}
+{% for row in c.het_calls %}
+- **{{ (row.gene or row.ref)|md }}** — {{ row.line|md }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% if family_absent_in_both_parents %}
+#### Present in neither parent
+
+{% for row in family_absent_in_both_parents %}
+- **{{ (row.gene or row.ref)|md }}** — {{ row.line|md }}
+{% endfor %}
+{% endif %}
+</details>
+{% endif %}
+{% if not other_unsorted_section.empty %}
+
+<details>
+<summary>{{ other_unsorted_section.label }}</summary>
+
+{{ chapter_findings(other_unsorted_section) }}
+</details>
+{% endif %}
+{% if not research_only_section.empty %}
+
+<details>
+<summary>{{ research_only_section.label }}</summary>
+
+{{ chapter_findings(research_only_section) }}
+</details>
+{% endif %}
+{% if drug_index %}
+
+<details>
+<summary>Look up a drug</summary>
+
+{{ drug_index_summary }} Never start, stop or change a dose based on this report.
+{% if drug_index_lead %}
+
+| Drug | Gene | Status | {{ words.showed_column }} |
+|---|---|---|---|
+{% for row in drug_index_lead %}
+| {{ row.drug|md }}{% if row.current %} (taking now){% endif %} | {{ row.gene|md }} | {{ row.status|md }} | {{ row.detail|md }} |
+{% endfor %}
+
+{% endif %}
+
+| Drug | Gene | Status | {{ words.showed_column }} |
+|---|---|---|---|
+{% for row in drug_index %}
+| {{ row.drug|md }}{% if row.current %} (taking now){% endif %} | {{ row.gene|md }} | {{ row.status|md }} | {{ row.detail|md }} |
+{% endfor %}
+
+</details>
+{% endif %}
+{% if guideline_recommendations %}
+
+<details>
+<summary>Screening that applies to your age and sex</summary>
+
+**Nothing in this section came from your DNA.** These are Australian
+population screening guidelines that apply to anyone of your age and sex
+recorded at birth. They are here because a genetic report is a natural place
+to be reminded of them, not because anything in your genome prompted them.
+They assume you have no symptoms and no strong family history; either of
+those needs a doctor rather than a screening test.
+{% if guideline_shared_caveats %}
+
+> Applies to every card in this section: {{ guideline_shared_caveats|join(' ')|md }}
+{% endif %}
+
+{% for r in guideline_recommendations %}
+**{{ loop.index }}. {{ r.title|md }}** — *not a genetic finding*
+
+- **Basis:** age and sex, not DNA
+- **Applies because:** your age{% if profile and profile.sex_at_birth %} and sex recorded at birth{% endif +%}
+- **Source:** {{ r.source|md }}
+- **Why:** {{ r.rationale|md }}
+- **What to do:** {{ r.action|md }}
+{% set card_caveats = [] %}
+{% for caveat in r.caveats %}
+{% if caveat not in shared_caveats %}
+{% set _ = card_caveats.append(caveat) %}
+{% endif %}
+{% endfor %}
+{% if card_caveats %}
+- **Limits:**
+{% for caveat in card_caveats %}
+  - {{ caveat|md }}
+{% endfor %}
+{% endif %}
+- *Citation: {{ r.citation|md }}*
+
+{% endfor %}
+</details>
+{% endif %}
+{% if limited_clinical %}
+
+<details>
+<summary>Limited evidence (single submitter) - shown because you asked</summary>
+
+**Take with a grain of salt.** You asked for these. Each one is a pathogenic or likely-pathogenic ClinVar record backed by a single submitter - one star - which is weaker evidence than anything above it on this page. They are counted nowhere else in this report, they produced no recommendations, and nothing has been acted on.
+
+| Gene | Variant | Genotype | Significance | Origin | Evidence |
+|---|---|---|---|---|---|
+{% for c in limited_clinical %}| {{ (c.gene or "-")|md }} | {{ (c.rsid or (c.chrom ~ ":" ~ c.pos))|md }} | `{{ c.genotype|md }}` | {{ (c.clinical_significance|plain_significance)|md }} | {{ c.origin.value|md }}{% if c.dr2 is not none %} (DR2 {{ "%.2f"|format(c.dr2) }}){% endif %} | {{ c.review_stars }}★ {{ c.confidence.value|md }} |
+{% endfor %}
+{% if limited_artifact_clinical %}
+
+A further {{ limited_artifact_clinical|length }} call(s) at this evidence level were set aside as probable genotyping artifacts and are not listed.
+{% endif %}
+</details>
+{% endif %}
+
+<details>
+<summary>How this report was made</summary>
+
+{% for line in how_made_lines %}
+- {{ line|md }}
+{% endfor %}
+
+```bash
+gene-analyser run <export.txt> --sample <name> --skip-imputation --trait "<trait>"
+```
+
+Every stage writes a JSON artifact to `results/<sample>/`, so each can be re-run
+independently and this document regenerated from them. The same command works
+for 23andMe, AncestryDNA, MyHeritage, FamilyTreeDNA, LivingDNA and the other
+formats the `snps` library recognises.
+{% if prs %}
+
+{% for p in prs_explainer %}
+{{ p|md }}
+
+{% endfor %}
+{% endif %}
+</details>
+{% endif %}
+{% endfor %}
+
+*Polygenic scores: PGS Catalog via just-prs. Clinical variants: ClinVar.
+Pharmacogenomics: PharmCAT/CPIC. Catalogue: in-repo panel.{% if result.provenance.just_prs_version or result.provenance.clinvar_file_date or result.provenance.pharmcat_version %} Versions:{% if result.provenance.just_prs_version %} just-prs {{ result.provenance.just_prs_version }}.{% endif %}{% if result.provenance.clinvar_file_date %} ClinVar {{ result.provenance.clinvar_file_date }}.{% endif %}{% if result.provenance.pharmcat_version %} PharmCAT {{ result.provenance.pharmcat_version }}.{% endif %}{% endif %} This report is for personal education and is not medical advice.*

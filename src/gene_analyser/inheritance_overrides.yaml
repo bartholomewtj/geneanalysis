@@ -1,0 +1,56 @@
+name: Inheritance overrides
+version: '2026-09-04'
+notes: >
+  Genes ClinGen has not curated (or has curated only for an unrelated
+  disease) that this project's catalogue or carrier panel already lists.
+  Every entry cites the in-repo source that states the mode. Overrides win
+  over the ClinGen table. Do not add a gene here without a citation.
+genes:
+  - gene: CFTR
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Cystic fibrosis, AR"
+  - gene: HBB
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Sickle cell disease and beta-thalassaemia, AR"
+  - gene: HEXA
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Tay-Sachs disease, AR"
+  - gene: GJB2
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Non-syndromic hearing loss, AR"
+  - gene: PAH
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Phenylketonuria, AR"
+  - gene: ATP7B
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Wilson disease, AR"
+  - gene: HFE
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Hereditary haemochromatosis, AR"
+  - gene: SMN1
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Spinal muscular atrophy, AR"
+  - gene: GBA1
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Gaucher disease, AR"
+  - gene: ASPA
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Canavan disease, AR"
+  - gene: MCOLN1
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Mucolipidosis type IV, AR"
+  - gene: BLM
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Bloom syndrome, AR"
+  - gene: FANCC
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Fanconi anaemia, group C, AR"
+  - gene: DHCR7
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Smith-Lemli-Opitz syndrome, AR"
+  - gene: G6PD
+    inheritance: XL
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): G6PD deficiency, XL"
+  - gene: SERPINA1
+    inheritance: AR
+    citation: "carrier_panel.yaml (Curated carrier coverage panel): Alpha-1 antitrypsin deficiency, AR"

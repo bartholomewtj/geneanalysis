@@ -1,0 +1,130 @@
+name: ACMG SF
+version: ACMG SF v3.2
+citation: >-
+  Miller DT, Lee K, Abul-Husn NS, et al. ACMG SF v3.2 list for reporting of
+  secondary findings in clinical exome and genome sequencing: a policy
+  statement of the American College of Medical Genetics and Genomics (ACMG).
+  Genet Med. 2023;25(8):100866.
+url: https://www.acmg.net/ACMG/Medical-Genetics-Practice-Resources/Secondary_Findings.aspx
+notes: >-
+  Transcribed by hand from the published ACMG SF v3.2 table, without network
+  access. Nothing fetches this file at runtime. A curator should diff it
+  against the cited paper before any release, and bump `version` when ACMG
+  publishes v3.3. `condition` is filled where it is obvious and short; it is
+  display-only and nothing branches on it. ACMG SF v3.2 lists HFE for p.C282Y
+  homozygotes only; `when: homozygous_alt` encodes that; other genes stay
+  gene-only.
+gene_count: 81
+entries:
+  - gene: ACTA2
+  - gene: ACTC1
+  - gene: ACVRL1
+  - gene: APC
+    condition: Familial adenomatous polyposis
+  - gene: APOB
+    condition: Familial hypercholesterolemia
+  - gene: ATP7B
+    condition: Wilson disease
+  - gene: BAG3
+  - gene: BMPR1A
+  - gene: BRCA1
+    condition: Hereditary breast and ovarian cancer
+  - gene: BRCA2
+    condition: Hereditary breast and ovarian cancer
+  - gene: BTD
+    condition: Biotinidase deficiency
+  - gene: CACNA1S
+  - gene: CALM1
+  - gene: CALM2
+  - gene: CALM3
+  - gene: CASQ2
+  - gene: CDH1
+    condition: Hereditary diffuse gastric cancer
+  - gene: COL3A1
+  - gene: DES
+  - gene: DSC2
+  - gene: DSG2
+  - gene: DSP
+  - gene: ENG
+  - gene: FBN1
+    condition: Marfan syndrome
+  - gene: FLNC
+  - gene: GAA
+    condition: Pompe disease
+  - gene: GLA
+    condition: Fabry disease
+  - gene: HFE
+    condition: Hereditary hemochromatosis
+    when: homozygous_alt
+  - gene: HNF1A
+  - gene: KCNH2
+    condition: Long QT syndrome
+  - gene: KCNQ1
+    condition: Long QT syndrome
+  - gene: LDLR
+    condition: Familial hypercholesterolemia
+  - gene: LMNA
+  - gene: MAX
+  - gene: MEN1
+  - gene: MLH1
+    condition: Lynch syndrome
+  - gene: MSH2
+    condition: Lynch syndrome
+  - gene: MSH6
+    condition: Lynch syndrome
+  - gene: MUTYH
+    condition: MUTYH-associated polyposis
+  - gene: MYBPC3
+  - gene: MYH11
+  - gene: MYH7
+  - gene: MYL2
+  - gene: MYL3
+  - gene: NF2
+  - gene: OTC
+  - gene: PALB2
+    condition: Hereditary breast cancer
+  - gene: PCSK9
+    condition: Familial hypercholesterolemia
+  - gene: PKP2
+  - gene: PMS2
+    condition: Lynch syndrome
+  - gene: PRKAG2
+  - gene: PTEN
+    condition: PTEN hamartoma tumor syndrome
+  - gene: RB1
+    condition: Retinoblastoma
+  - gene: RET
+    condition: Multiple endocrine neoplasia type 2
+  - gene: RPE65
+  - gene: RYR1
+  - gene: RYR2
+  - gene: SCN5A
+  - gene: SDHAF2
+  - gene: SDHB
+  - gene: SDHC
+  - gene: SDHD
+  - gene: SMAD3
+  - gene: SMAD4
+  - gene: STK11
+    condition: Peutz-Jeghers syndrome
+  - gene: TGFBR1
+  - gene: TGFBR2
+  - gene: TMEM127
+  - gene: TMEM43
+  - gene: TNNC1
+  - gene: TNNI3
+  - gene: TNNT2
+  - gene: TP53
+    condition: Li-Fraumeni syndrome
+  - gene: TPM1
+  - gene: TRDN
+  - gene: TSC1
+    condition: Tuberous sclerosis
+  - gene: TSC2
+    condition: Tuberous sclerosis
+  - gene: TTN
+  - gene: TTR
+    condition: Hereditary transthyretin amyloidosis
+  - gene: VHL
+    condition: Von Hippel-Lindau disease
+  - gene: WT1

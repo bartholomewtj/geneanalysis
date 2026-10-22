@@ -1,0 +1,105 @@
+# Genomic data must never be committed — it is both large and personally identifying.
+data/
+results/
+
+# profile.json (age, sex at birth, current medications) is health data about a
+# real person. results/ above already covers the default
+# results/<sample>/profile.json; these are the backstop for a copy dropped
+# elsewhere, same reasoning as the VCF patterns below. examples/profile.example.json
+# is deliberately exempt -- see scripts/hooks/pre-commit.
+profile.json
+**/profile.json
+# `snps` caches downloaded assembly maps and reference sequences here on first use.
+resources/
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.bref3
+*.bcf
+*.pgen
+*.pvar
+*.pvar.zst
+*.psam
+*.bed
+*.bim
+*.fam
+*.txt.gz
+*.fa
+*.fa.gz
+*.fai
+
+# The local gnomAD frequency table scripts/build_gnomad_af.py writes
+# (issue #4). Already covered by data/ above; this is a backstop for a table
+# dropped outside data/, same reasoning as the VCF patterns above it.
+*.tsv.gz
+*.tsv.gz.tbi
+
+# Mis-quoted Docker volume mounts (e.g. `-v "dir;C:\..."` instead of
+# `-v "dir:C:\..."`) create a literal `<dir>;C` directory at the repo root
+# instead of mounting. Backstop for #56 in case the accident recurs.
+*;C/
+
+# Raw consumer DNA exports. `data/` above already covers data/raw/, where these
+# belong; the patterns below are a second net for a file dropped elsewhere in the
+# tree. A pre-commit hook (scripts/install-hooks.ps1) is the third — it inspects
+# content, so a raw export renamed to something not matched here is still caught.
+genome_*.txt
+*_raw_dna.txt
+AncestryDNA*.txt
+23andMe*.txt
+MyHeritage*.txt
+*_genome_*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# sssf runtime. The `sssf*` glob rather than `sssf.db*` is deliberate — see the
+# Google Drive note at the bottom of this file.
+adws/adw_data/sessions/
+adws/adw_data/sssf*.db*
+.env
+*.pyc
+
+# Local AI-session workbench: handoff notes and per-issue fix prompts. These
+# are working scratch for whoever (human or agent) is driving the repo, not
+# project deliverables, and reading like a half-finished AI workbench to a
+# visitor was #69. STATE.md is local pickup; requests/ live under .work/.
+# The patterns below are a backstop in case NEXT-SESSION.md reappears.
+.work/
+NEXT-SESSION.md
+requests/
+
+# This working tree is synced to Google Drive, which resolves a conflict by
+# writing a " (1)"-suffixed copy beside the original. A copy of a directory does
+# not match its own ignore rule — `.work (1)/` is not `.work/` — so the
+# workbench and the sssf runtime files get a wildcard above and here.
+#
+# Deliberately NOT a blanket `* (1)*` rule. A conflict copy of a tracked source
+# file is something to notice, not to hide: it means Drive overwrote something.
+# Only paths that are already ignored in their original form get widened.
+.work*/
+
+# sssf runtime
+adws/adw_data/sssf.db*
+
+# auto-written by agent /init; CLAUDE.md is the working agreement
+/AGENTS.md
+/GEMINI.md
+
+# Factory stays on this machine; not on GitHub
+/adws/
+/specs/
+/requests/
+/app_docs/
+/justfile
+
+# Pickup snapshot; leftover NEXT-SESSION/ROADMAP must not be committed.
+/STATE.md
+/NEXT-SESSION.md
+/ROADMAP.md

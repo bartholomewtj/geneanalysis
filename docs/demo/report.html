@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic analysis — demo</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1d21; --muted: #5c6570; --line: #e3e7ec;
+    --panel: #f7f9fb; --accent: #2b6cb0;
+    --high: #1a7f4b; --moderate: #9a6700; --low: #b4530f; --unreliable: #8a8f98;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171a; --fg: #e6e9ed; --muted: #9aa4b0; --line: #2a2f36;
+      --panel: #1c2025; --accent: #7aa7d9;
+      --high: #4ade80; --moderate: #fbbf24; --low: #fb923c; --unreliable: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.25rem; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; margin: 0 0 .25rem; }
+  h2 {
+    font-size: 1.2rem; margin: 2.5rem 0 .75rem;
+    padding-bottom: .4rem; border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+  .disclaimer {
+    background: var(--panel); border-left: 4px solid var(--accent);
+    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0;
+    font-size: .9rem;
+  }
+  .disclaimer strong { display: block; margin-bottom: .3rem; }
+  .briefing {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 1.5rem 0;
+  }
+  .briefing strong { display: block; margin-bottom: .4rem; font-size: 1rem; }
+  .briefing p { margin: .35rem 0; }
+  .explainer {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem;
+    font-size: .9rem;
+  }
+  .explainer p { margin: .4rem 0; }
+  .explainer p:first-child { margin-top: 0; }
+  .explainer p:last-child { margin-bottom: 0; }
+  tr.score-meaning-row td { border-bottom: 2px solid var(--line); padding-top: 0; }
+  /* Deliberately louder than the disclaimer below it, and above the heading
+     rather than after it: someone who opens this file and reads one thing
+     must read this one. */
+  .synthetic {
+    background: #fff4e5; color: #6b3f00; border: 2px solid #d98324;
+    padding: .9rem 1.1rem; border-radius: 6px; margin: 0 0 1.5rem;
+    font-size: .9rem;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1rem; }
+  @media (prefers-color-scheme: dark) {
+    .synthetic { background: #2e2113; color: #f2c98a; border-color: #b3701f; }
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .75rem; margin: 1rem 0;
+  }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .75rem .9rem; }
+  .stat .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 1.35rem; font-weight: 600; margin-top: .15rem; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 34rem; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  .badge {
+    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    border: 1px solid currentColor;
+  }
+  .badge.high { color: var(--high); } .badge.moderate { color: var(--moderate); }
+  .badge.low { color: var(--low); } .badge.unreliable { color: var(--unreliable); }
+  .bar { position: relative; height: 6px; background: var(--line); border-radius: 3px; min-width: 5rem; }
+  .bar > span { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--accent); }
+  /* Drawn hollow when no reference population stands behind the percentile. */
+  .bar.unmatched { background: transparent; border: 1px dashed var(--line); }
+  .bar.unmatched > span { background: var(--unreliable); }
+  .muted { color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; padding: .75rem 0; }
+  .snp-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .9rem 1.1rem; margin: .9rem 0; }
+  .snp-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .snp-head h4 { margin: 0; font-size: 1rem; }
+  .snp-card p { margin: .45rem 0; }
+  .snp-limited { border: 1px dashed var(--line); border-radius: 6px; padding: .6rem .8rem; margin: .7rem 0 .2rem; }
+  .snp-limited p { font-size: .9rem; }
+  .snp-limited-head { margin-top: 0; }
+  .snp-headline { font-weight: 600; }
+  .snp-citation, .snp-guard { font-size: .85rem; }
+  .note { font-size: .85rem; color: var(--muted); margin: .4rem 0 1rem; }
+  #drug-index-filter {
+    display: block; width: 100%; max-width: 28rem;
+    margin: .25rem 0 1rem; padding: .5rem .75rem;
+    border: 1px solid var(--line); border-radius: 6px; font-size: .9rem;
+    background: var(--panel); color: var(--fg); font-family: inherit;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
+  .rec { border-left: 3px solid var(--line); padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
+  .rec-established { border-left-color: var(--high); }
+  .rec-supported { border-left-color: var(--moderate); }
+  .rec-preliminary { border-left-color: var(--low); }
+  .rec-insufficient { border-left-color: var(--unreliable); }
+  .rec-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .rec-headline { font-size: 1.08rem; }
+  .rec-kicker { font-size: .85rem; color: var(--muted); }
+  .rec-why, .rec-do, .rec-life { margin: .4rem 0; }
+  .rec-life { font-size: 1.02rem; }
+  details.rec-more { margin: .6rem 0; }
+  details.rec-more summary { cursor: pointer; color: var(--muted); }
+  .rec-limits { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; color: var(--muted); }
+  .rec-limits li { margin: .2rem 0; }
+  .curiosity {
+    margin-top: 1.25rem; padding: .75rem 1rem; border: 1px dashed var(--line);
+    border-radius: 6px; background: var(--panel);
+  }
+  .curiosity h3 { margin-top: 0; }
+  .guideline-box { border: 1px dashed var(--line); background: var(--panel);
+                   padding: .6rem 1rem; margin: 1rem 0; }
+  .rec-guideline { border-left-style: dashed; border-left-color: var(--muted); }
+  .badge.guideline { color: var(--muted); }
+  nav.jump { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1.25rem 0; font-size: .85rem; }
+  nav.jump a { color: var(--accent); text-decoration: none; border: 1px solid var(--line);
+               border-radius: 999px; padding: .05rem .6rem; }
+  nav.jump a:hover { text-decoration: underline; }
+  details.report-section { margin: 1.5rem 0; }
+  details.report-section > summary { cursor: pointer; }
+  details.report-section > summary h2 { display: inline-block; margin: .5rem 0 .25rem;
+                                        padding-bottom: 0; border-bottom: 0; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  This report was generated from <code>demo-sample.txt</code>.
+  It is not anybody's DNA, and no finding below is a result about a real
+  person. It exists so the pipeline can be demonstrated without a real genome.
+</div>
+<h1>Genetic analysis</h1>
+<p class="sub">
+  Sample <code>demo</code> ·
+  23andMe ·
+  Data analysed 31 August 2026 ·
+  Report rendered 04 September 2026
+</p><p class="sub">No sample-quality problems found</p><p class="sub">No profile supplied. Add <code>results/&lt;sample&gt;/profile.json</code> (age, sex at birth, medicines) for medication matching and age-based screening.</p>
+<div class="disclaimer">
+  <strong>This is not a medical test.</strong>
+  This report is generated from consumer genotyping data for personal interest.
+  It is not a clinical diagnostic, has not been validated against a clinical
+  reference standard, and must not be used to make medical decisions. Genotyping arrays measure a small fraction of the genome.
+  Any finding that would change a health decision needs confirmation by an
+  accredited clinical laboratory, and interpretation by a clinician or genetic counsellor.
+</div><div class="disclaimer">
+  <strong>Only the variants the chip measured were used.</strong>
+  Nothing was filled in from neighbouring DNA. Every clinical finding below was read directly off the chip.
+</div><nav class="jump" aria-label="Report sections">  <a href="#in-brief">In brief (1)</a>  <a href="#look-into-this">Look into this (2)</a>  <a href="#worth-knowing">Worth knowing</a>  <a href="#chapter-heart_blood">Heart, blood and circulation (3)</a>  <a href="#chapter-brain_nervous">Brain and nervous system (6)</a>  <a href="#chapter-nutrition">Nutrition (1)</a>  <a href="#medicines">Medicines (23)</a>  <a href="#carrier-screening">Carrier screening (17)</a>  <a href="#ancestry">Ancestry and haplogroups (1)</a>  <a href="#appendix">Appendix (3)</a></nav><div class="briefing" id="in-brief">
+  <strong>In brief</strong>  <p>2 carrier findings worth mentioning if you plan a family.</p>  <p class="note">Nothing here is a diagnosis or a reason to start, stop, or change a medicine on your own.</p>
+</div><details class="report-section" id="look-into-this" open data-count="2">
+<summary><h2>Look into this</h2></summary><p class="note">
+  Things to mention — a conversation or a confirmatory test. Not a dose, a
+  supplement, or a scan booked from this report. Quieter results are under
+  Worth knowing.
+</p><p class="note section-caveats">This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result. Carrying a variant classified as pathogenic is not the same as having, or going on to develop, the condition. Penetrance varies widely and is often much lower than the classification suggests. </p><h4>To discuss with a prescriber or clinician</h4><p class="note">
+  Print the one-page GP card (<a href="gp-card.html"><code>gp-card.html</code></a>)
+  and take that to a GP — not this whole report.
+</p><div class="rec rec-supported">
+  <div class="rec-head">
+    <strong class="rec-headline">Carrier: a haemoglobin disorder</strong>    <span class="badge moderate" title="Expert database consensus, not a practice guideline.">curated</span>  </div>
+  <p class="rec-life">One copy of A, the sickle-cell allele (HbS). Sickle cell trait: a carrier state, relevant to relatives and usually not a personal disease state.</p>
+  <p class="rec-do"><strong>What to do:</strong> This is carrier status. Mention it if you are planning a family. It does not, on its own, need confirmatory testing or a genetics appointment.</p>  <p class="note rec-sure"><strong>How sure:</strong> curated · ClinVar 2 stars · 0.057 (gnomAD v4.1 exomes)</p>  <details class="rec-more rec-fold">
+    <summary>Details</summary>    <p class="rec-kicker">Carrier: one copy of a variant in HBB</p>    <p class="rec-why"><strong>Why:</strong> This chip called rs334 as one copy. ClinVar classifies it as Pathogenic (HBB (heterozygous, ClinVar 15333)), with 2 review stars. One copy in HBB is carrier status, not the disease genotype.</p>    <p class="note"><strong>Sources:</strong> ClinVar, NCBI. Review status is ClinVar&#39;s own star rating for how well the classification is supported. ncbi.nlm.nih.gov/clinvar</p>
+    <p class="note"><strong>Record:</strong> <code>ClinVar 15333</code></p>    <p class="note">On: measured pathogenic call</p>  </details>
+</div><div class="rec rec-supported">
+  <div class="rec-head">
+    <strong class="rec-headline">Carrier: haemochromatosis (iron overload)</strong>    <span class="badge moderate" title="Expert database consensus, not a practice guideline.">curated</span>  </div>
+  <p class="rec-life">You carry one copy of C282Y. About the same chance of iron overload as most people — one copy almost never makes you ill. Mention it if you plan a family. Not a diagnosis.</p>
+  <p class="rec-do"><strong>What to do:</strong> This is carrier status. Mention it if you are planning a family. It does not, on its own, need confirmatory testing or a genetics appointment.</p>  <p class="note rec-sure"><strong>How sure:</strong> curated · ClinVar 2 stars · 0.071 (gnomAD v4.1 exomes)</p>  <details class="rec-more rec-fold">
+    <summary>Details</summary>    <p class="rec-kicker">Carrier: one copy of a variant in HFE</p>    <p class="rec-why"><strong>Why:</strong> This chip called rs1800562 as one copy. ClinVar classifies it as Pathogenic/Pathogenic, low penetrance (HFE (heterozygous, ClinVar 9)), with 2 review stars. One copy in HFE is carrier status, not the disease genotype.</p>    <p class="note"><strong>Sources:</strong> ClinVar, NCBI. Review status is ClinVar&#39;s own star rating for how well the classification is supported. ncbi.nlm.nih.gov/clinvar</p>
+    <p class="note"><strong>Record:</strong> <code>ClinVar 9</code></p>    <p class="note">On: measured pathogenic call</p>  </details>
+</div></details><details class="report-section" id="worth-knowing" open data-count="0">
+<summary><h2>Worth knowing</h2></summary><p class="note">
+  Labels:
+  <strong>guideline</strong> — A practice guideline covers this.
+  <strong>curated</strong> — Expert database consensus, not a practice guideline.
+  <strong>association</strong> — A population association. Real, but weak for one person.
+  <strong>not a finding</strong> — A gap or a QC note. Not a result to act on.
+</p><p class="note">
+  Real associations, no specific next step this week. Stronger evidence first.
+  Full tables by topic are further down.
+</p><p class="empty">Every recommendation is in the list above.</p></details><details class="report-section" id="chapter-heart_blood" data-count="3">
+<summary><h2>Heart, blood and circulation</h2></summary><h3>Directly genotyped</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Inheritance</th><th>Condition</th><th>Population frequency</th><th>Evidence</th></tr></thead>
+  <tbody>    <tr>
+      <td>HFE</td>
+      <td><code>rs1800562</code><br><span class="muted">G&rarr;A</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic/Pathogenic, low penetrance</td>
+      <td>not recorded</td>
+      <td>Haemochromatosis C282Y</td>
+      <td>0.071 (gnomAD v4.1 exomes)</td>
+      <td>
+        <span class="badge moderate">2★ moderate</span>
+      </td>
+    </tr>    <tr><td colspan="8" class="muted">One copy of C282Y. Carriers rarely develop iron overload; relevant to relatives.</td></tr>  </tbody>
+</table>
+</div><p class="note">
+  Star ratings are ClinVar's own review status: 4★ practice guideline, 3★ expert panel,
+  2★ multiple submitters without conflict. Only pathogenic and likely-pathogenic
+  classifications at 2★ or above are shown; variants of uncertain
+  significance are excluded because they carry no interpretable meaning for an individual.  <strong>Every finding here requires confirmation by a clinical laboratory before it
+  means anything.</strong></p><article class="snp-card" data-snp="hfe_compound" data-search="hfe hfe_compound hfe c282y/h63d compound status a compound genotype needs blood-test context. adams 2005 reported elevated-ferritin proportions of 37% in men and 20% in women with c282y/h63d, and a liver-disease or of 1.65 (1.00–2.73) in men versus no hfe mutation. non-homozygote genotypes were below the upper reference range except c282y homozygotes." data-noteworthy="false">
+<header class="snp-head"><h4>HFE — HFE C282Y/H63D compound status</h4><span class="badge moderate">supported</span></header>
+<p class="snp-headline">A compound genotype needs blood-test context.</p><p class="snp-function"><strong>What the gene does.</strong> HFE variants alter iron handling; compound C282Y/H63D status is one genotype combination clinicians may interpret.</p><p class="snp-genotype"><strong>Your genotype.</strong> <code>unresolved</code></p>
+<p class="snp-for-you"><strong>What this means for you.</strong> HFE compound status could not be determined: rs1799945 not on this chip.</p><p class="snp-story"><strong>What the paper found.</strong> Adams 2005 reported elevated-ferritin proportions of 37% in men and 20% in women with C282Y/H63D, and a liver-disease OR of 1.65 (1.00–2.73) in men versus no HFE mutation. Non-homozygote genotypes were below the upper reference range except C282Y homozygotes.</p><p class="snp-citation muted">Feder 1996, Nat Genet; Adams 2005, NEJM</p>
+<p class="snp-guard muted">An association, not an instruction. Nothing here is a reason to start, stop or change anything.</p>
+</article>
+<p class="note">
+  Catalogue: 1 measured, 0 imputed, 26 not on this chip.
+  1 of the measured ones differed from typical.  Catalogue rows describe associations, not actions.
+</p><div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>What it means</th><th>Evidence</th></tr></thead>
+  <tbody>    <tr>
+      <td>F5</td>
+      <td>Factor V Leiden</td>
+      <td><code>0/1</code></td>
+      <td>One copy of factor V Leiden. Associated with higher venous thrombosis risk.</td>
+      <td><span class="badge moderate">supported</span></td>
+    </tr>  </tbody>
+</table>
+</div></details><details class="report-section" id="chapter-brain_nervous" data-count="6">
+<summary><h2>Brain and nervous system</h2></summary><article class="snp-card" data-snp="apoe" data-search="apoe apoe haplotype a well-studied association, not a personal diagnosis. reiman’s 2020 analysis compared apoe haplotypes with e3/e3 in a neuropathologically confirmed group of 5,007 non-hispanic white participants. the odds ratios were 0.13 (95% ci 0.05–0.36) for e2/e2, 6.13 (5.08–7.41) for e3/e4, and 31.22 (16.59–58.75) for e4/e4; the paper also reported 0.39 for e2/e3 and 2.68 for e2/e4. these were group odds ratios from an autopsy series, not a personal risk or a diagnosis." data-noteworthy="false">
+<header class="snp-head"><h4>APOE — APOE haplotype</h4><span class="badge moderate">supported</span></header>
+<p class="snp-headline">A well-studied association, not a personal diagnosis.</p><p class="snp-function"><strong>What the gene does.</strong> APOE helps transport lipids between cells and influences how the brain handles cholesterol and other fats.</p><p class="snp-genotype"><strong>Your genotype.</strong> <code>unresolved</code></p>
+<p class="snp-for-you"><strong>What this means for you.</strong> APOE could not be determined: rs429358, rs7412 not on this chip.</p><p class="snp-story"><strong>What the paper found.</strong> Reiman’s 2020 analysis compared APOE haplotypes with e3/e3 in a neuropathologically confirmed group of 5,007 non-Hispanic White participants. The odds ratios were 0.13 (95% CI 0.05–0.36) for e2/e2, 6.13 (5.08–7.41) for e3/e4, and 31.22 (16.59–58.75) for e4/e4; the paper also reported 0.39 for e2/e3 and 2.68 for e2/e4. These were group odds ratios from an autopsy series, not a personal risk or a diagnosis.</p><p class="snp-citation muted">Reiman 2020, Nat Commun; Corder 1993, Science</p>
+<p class="snp-guard muted">An association, not an instruction. Nothing here is a reason to start, stop or change anything.</p>
+</article>
+<p class="note">
+  Catalogue: 0 measured, 0 imputed, 11 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p><div class="curiosity">
+<h3>For interest only — not health information</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Finding</th><th>Genotype</th><th>What it means</th></tr></thead>
+  <tbody>    <tr>
+      <td>BDNF</td>
+      <td>BDNF Val66Met</td>
+      <td><code>not_on_chip</code></td>
+      <td>BDNF Val66Met was not on this chip.</td>
+    </tr>    <tr>
+      <td>COMT</td>
+      <td>COMT Val158Met</td>
+      <td><code>not_on_chip</code></td>
+      <td>COMT Val158Met was not on this chip.</td>
+    </tr>    <tr>
+      <td>OXTR</td>
+      <td>OXTR rs53576</td>
+      <td><code>not_on_chip</code></td>
+      <td>OXTR rs53576 was not on this chip.</td>
+    </tr>    <tr>
+      <td>HTR2A</td>
+      <td>HTR2A T102C</td>
+      <td><code>not_on_chip</code></td>
+      <td>HTR2A T102C was not on this chip.</td>
+    </tr>    <tr>
+      <td>ANKK1</td>
+      <td>DRD2/ANKK1 Taq1A</td>
+      <td><code>not_on_chip</code></td>
+      <td>DRD2/ANKK1 Taq1A was not on this chip.</td>
+    </tr>  </tbody>
+</table>
+</div>
+</div></details><details class="report-section" id="chapter-nutrition" data-count="1">
+<summary><h2>Nutrition</h2></summary><article class="snp-card" data-snp="mthfr_compound" data-search="mthfr mthfr_compound mthfr c677t/a1298c compound status a compound result does not change the professional position. the acmg practice guideline considered the common mthfr polymorphisms in the context of homocysteine and thrombophilia testing. it concluded that mthfr testing should not be ordered for thrombophilia or recurrent pregnancy loss, and that genotype should not change management; a compound result does not turn that guidance into a diagnosis." data-noteworthy="false">
+<header class="snp-head"><h4>MTHFR — MTHFR C677T/A1298C compound status</h4><span class="badge moderate">supported</span></header>
+<p class="snp-headline">A compound result does not change the professional position.</p><p class="snp-function"><strong>What the gene does.</strong> MTHFR helps process folate-related one-carbon reactions.</p><p class="snp-genotype"><strong>Your genotype.</strong> <code>unresolved</code></p>
+<p class="snp-for-you"><strong>What this means for you.</strong> MTHFR compound status could not be determined: rs1801133, rs1801131 not on this chip.</p><p class="snp-story"><strong>What the paper found.</strong> The ACMG practice guideline considered the common MTHFR polymorphisms in the context of homocysteine and thrombophilia testing. It concluded that MTHFR testing should not be ordered for thrombophilia or recurrent pregnancy loss, and that genotype should not change management; a compound result does not turn that guidance into a diagnosis.</p><p class="snp-citation muted">ACMG 2013 practice guideline</p>
+<p class="snp-guard muted">An association, not an instruction. Nothing here is a reason to start, stop or change anything.</p>
+</article>
+<p class="note">
+  Catalogue: 0 measured, 0 imputed, 22 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p></details><details class="report-section" id="medicines" data-count="23">
+<summary><h2>Medicines</h2></summary><h3>Untested genes</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Why</th><th>Positions on chip</th><th>Drugs</th></tr></thead>
+  <tbody>    <tr>
+      <td><code>ABCG2</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">allopurinol, rosuvastatin</td>
+    </tr>    <tr>
+      <td><code>CACNA1S</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">desflurane, enflurane, halothane, isoflurane, methoxyflurane, sevoflurane and 1 more</td>
+    </tr>    <tr>
+      <td><code>CFTR</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">ivacaftor</td>
+    </tr>    <tr>
+      <td><code>CYP2B6</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">efavirenz, sertraline</td>
+    </tr>    <tr>
+      <td><code>CYP2C19</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>0 of 33</td>
+      <td class="muted">abrocitinib, amitriptyline, belzutifan, brivaracetam, carisoprodol, citalopram and 18 more</td>
+    </tr>    <tr>
+      <td><code>CYP2C9</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">avatrombopag, celecoxib, deuruxolitinib, dronabinol, erdafitinib, flurbiprofen and 13 more</td>
+    </tr>    <tr>
+      <td><code>CYP2D6</code></td>
+      <td>Needs a dedicated gene test, not this chip</td>
+      <td>—</td>
+      <td class="muted">acetaminophen / caffeine / dihydrocodeine, amitriptyline, amoxapine, amphetamine, aripiprazole, aripiprazole lauroxil and 57 more</td>
+    </tr>    <tr>
+      <td><code>CYP3A4</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">quetiapine</td>
+    </tr>    <tr>
+      <td><code>CYP3A5</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">tacrolimus</td>
+    </tr>    <tr>
+      <td><code>CYP4F2</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">warfarin</td>
+    </tr>    <tr>
+      <td><code>DPYD</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">capecitabine, flucytosine, fluorouracil, tegafur</td>
+    </tr>    <tr>
+      <td><code>G6PD</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">Ascorbic acid (vitamin C), combinations, Ascorbic acid (vitamin C), plain, articaine / epinephrine, bupivacaine, chloroquine, chlorpropamide and 26 more</td>
+    </tr>    <tr>
+      <td><code>HLA-A</code></td>
+      <td>Needs specialised HLA typing</td>
+      <td>—</td>
+      <td class="muted">carbamazepine</td>
+    </tr>    <tr>
+      <td><code>HLA-B</code></td>
+      <td>Needs specialised HLA typing</td>
+      <td>—</td>
+      <td class="muted">abacavir, allopurinol, carbamazepine, flucloxacillin, fosphenytoin, lamotrigine and 3 more</td>
+    </tr>    <tr>
+      <td><code>IFNL3</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">peginterferon alfa-2a, peginterferon alfa-2b, ribavirin</td>
+    </tr>    <tr>
+      <td><code>MT-RNR1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">amikacin, dibekacin, gentamicin, kanamycin, neomycin, netilmicin and 5 more</td>
+    </tr>    <tr>
+      <td><code>NAT2</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">amifampridine, amifampridine phosphate, hydralazine, isoniazid, procainamide, sulfamethoxazole / trimethoprim and 1 more</td>
+    </tr>    <tr>
+      <td><code>NUDT15</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">azathioprine, mercaptopurine, thioguanine</td>
+    </tr>    <tr>
+      <td><code>RYR1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">desflurane, enflurane, halothane, isoflurane, methoxyflurane, sevoflurane and 1 more</td>
+    </tr>    <tr>
+      <td><code>SLCO1B1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">atorvastatin, elagolix, fluvastatin, lovastatin, pitavastatin, pravastatin and 2 more</td>
+    </tr>    <tr>
+      <td><code>TPMT</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">azathioprine, mercaptopurine, thioguanine</td>
+    </tr>    <tr>
+      <td><code>UGT1A1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">atazanavir, belinostat, dolutegravir, irinotecan, nilotinib, pazopanib and 2 more</td>
+    </tr>    <tr>
+      <td><code>VKORC1</code></td>
+      <td>Not enough of this gene was on the chip</td>
+      <td>—</td>
+      <td class="muted">acenocoumarol, phenprocoumon, warfarin</td>
+    </tr>  </tbody>
+</table>
+</div>
+<p class="note">A star allele is assigned the reference form when nothing contradicts it, so a diplotype built from the remaining positions would report positions that were never assayed as normal.</p><details>
+  <summary>ABCG2</summary>
+  <p>PharmCAT returned no call for ABCG2 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CACNA1S</summary>
+  <p>PharmCAT returned no call for CACNA1S from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CFTR</summary>
+  <p>PharmCAT returned no call for CFTR from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP2B6</summary>
+  <p>PharmCAT returned no call for CYP2B6 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP2C19</summary>
+  <p>33 of the 33 positions that define CYP2C19&#39;s star alleles were not observed in this input (rs113934938, rs118203756, rs118203757, and 30 more). The diplotype is withheld. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP2C9</summary>
+  <p>PharmCAT returned no call for CYP2C9 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP2D6</summary>
+  <p>CYP2D6 activity depends on gene deletions, duplications and CYP2D7 hybrid alleles. Copy number is not measurable from a genotyping array and cannot be recovered by imputation, so no diplotype is reported. Dedicated CYP2D6 genotyping (long-read or copy-number aware) is required.</p>
+</details><details>
+  <summary>CYP3A4</summary>
+  <p>PharmCAT returned no call for CYP3A4 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP3A5</summary>
+  <p>PharmCAT returned no call for CYP3A5 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>CYP4F2</summary>
+  <p>PharmCAT returned no call for CYP4F2 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>DPYD</summary>
+  <p>PharmCAT returned no call for DPYD from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>G6PD</summary>
+  <p>PharmCAT returned no call for G6PD from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>HLA-A</summary>
+  <p>HLA typing requires resolution of a highly polymorphic region that array genotyping does not cover at allele level.</p>
+</details><details>
+  <summary>HLA-B</summary>
+  <p>HLA typing requires resolution of a highly polymorphic region that array genotyping does not cover at allele level. This includes HLA-B*57:01 (abacavir), HLA-B*58:01 (allopurinol) and HLA-B*15:02 (carbamazepine).</p>
+</details><details>
+  <summary>IFNL3</summary>
+  <p>PharmCAT returned no call for IFNL3 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>MT-RNR1</summary>
+  <p>PharmCAT returned no call for MT-RNR1 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>NAT2</summary>
+  <p>PharmCAT returned no call for NAT2 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>NUDT15</summary>
+  <p>PharmCAT returned no call for NUDT15 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>RYR1</summary>
+  <p>PharmCAT returned no call for RYR1 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>SLCO1B1</summary>
+  <p>PharmCAT returned no call for SLCO1B1 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>TPMT</summary>
+  <p>PharmCAT returned no call for TPMT from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>UGT1A1</summary>
+  <p>PharmCAT returned no call for UGT1A1 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><details>
+  <summary>VKORC1</summary>
+  <p>PharmCAT returned no call for VKORC1 from this input. The positions defining its alleles were not all covered by the array, so no diplotype can be reported. This is an absence of evidence, not evidence of a normal result.</p>
+</details><p class="note">
+  Catalogue: 0 measured, 0 imputed, 15 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p></details><details class="report-section" id="carrier-screening" data-count="17">
+<summary><h2>Carrier screening</h2></summary><section id="carrier-coverage"><h3>Carrier screening: what this array could see</h3>
+<p class="note">These are the pathogenic variants ClinVar lists in each gene, and how many of them this array assayed, imputed, or did not cover. Most of them it could not assay. Finding nothing at the <strong>assayed</strong> sites says only that those sites were checked — it says nothing about the rest of the gene. Imputed counts are inferred, not tested. This is not carrier screening.</p>
+<div class="scroll"><table><thead><tr><th>Condition</th><th>Gene</th><th>Inheritance</th><th>Assayed / imputed / not covered</th><th>Findings</th></tr></thead><tbody><tr><td>Cystic fibrosis</td><td><code>CFTR</code><br><span class="muted">The array carries only a small subset of the pathogenic variants catalogued in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 674 not covered (of 674)</td><td>0</td></tr><tr><td>Sickle cell disease and beta-thalassaemia</td><td><code>HBB</code><br><span class="muted">The array carries only a small subset of the variants catalogued in this gene.</span></td><td>AR</td><td>1 assayed / 0 imputed / 125 not covered (of 126)</td><td>1</td></tr><tr><td>Tay-Sachs disease</td><td><code>HEXA</code><br><span class="muted">Only variants present on the array can be read in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 123 not covered (of 123)</td><td>0</td></tr><tr><td>Non-syndromic hearing loss</td><td><code>GJB2</code><br><span class="muted">Only variants present on the array can be read in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 112 not covered (of 112)</td><td>0</td></tr><tr><td>Phenylketonuria</td><td><code>PAH</code><br><span class="muted">The array carries very few of the variants catalogued in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 535 not covered (of 535)</td><td>0</td></tr><tr><td>Wilson disease</td><td><code>ATP7B</code><br><span class="muted">Array coverage of this gene is limited to variants present on the chip.</span></td><td>AR</td><td>0 assayed / 0 imputed / 356 not covered (of 356)</td><td>0</td></tr><tr><td>Hereditary haemochromatosis</td><td><code>HFE</code><br><span class="muted">Commonly typed HFE variants are covered in the genotype catalogue; other variants are not read here.</span></td><td>AR</td><td>1 assayed / 0 imputed / 10 not covered (of 11)</td><td>1</td></tr><tr><td>Spinal muscular atrophy</td><td><code>SMN1</code><br><span class="muted">Carrier status depends on copy number, which an array does not measure.</span></td><td>AR</td><td>cannot be called from an array</td><td>0</td></tr><tr><td>Gaucher disease</td><td><code>GBA</code><br><span class="muted">Array coverage of this gene is limited and only variants present on the chip can be read.</span></td><td>AR</td><td>no variants catalogued at this evidence level</td><td>0</td></tr><tr><td>Canavan disease</td><td><code>ASPA</code><br><span class="muted">Only variants present on the array can be read in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 76 not covered (of 76)</td><td>0</td></tr><tr><td>Mucolipidosis type IV</td><td><code>MCOLN1</code><br><span class="muted">Only variants present on the array can be read in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 39 not covered (of 39)</td><td>0</td></tr><tr><td>Bloom syndrome</td><td><code>BLM</code><br><span class="muted">The commonly typed structural variant is generally not assayed by arrays.</span></td><td>AR</td><td>cannot be called from an array</td><td>0</td></tr><tr><td>Fanconi anaemia, group C</td><td><code>FANCC</code><br><span class="muted">The array carries only a small subset of the variants catalogued in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 105 not covered (of 105)</td><td>0</td></tr><tr><td>Smith-Lemli-Opitz syndrome</td><td><code>DHCR7</code><br><span class="muted">Only variants present on the array can be read in this gene.</span></td><td>AR</td><td>0 assayed / 0 imputed / 115 not covered (of 115)</td><td>0</td></tr><tr><td>G6PD deficiency</td><td><code>G6PD</code><br><span class="muted">The array carries only some of the variants reported in this gene.</span></td><td>XL</td><td>0 assayed / 0 imputed / 81 not covered (of 81)</td><td>0</td></tr><tr><td>Alpha-1 antitrypsin deficiency</td><td><code>SERPINA1</code><br><span class="muted">Commonly typed variants are often on a chip; rarer variants are not.</span></td><td>AR</td><td>0 assayed / 0 imputed / 25 not covered (of 25)</td><td>0</td></tr></tbody></table></div></section><h3>Directly genotyped</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Gene</th><th>Variant</th><th>Genotype</th><th>Significance</th><th>Inheritance</th><th>Condition</th><th>Population frequency</th><th>Evidence</th></tr></thead>
+  <tbody>    <tr>
+      <td>HBB</td>
+      <td><code>rs334</code><br><span class="muted">T&rarr;A</span></td>
+      <td>Heterozygous</td>
+      <td>Pathogenic</td>
+      <td>not recorded</td>
+      <td>Sickle cell (HbS)</td>
+      <td>0.057 (gnomAD v4.1 exomes)</td>
+      <td>
+        <span class="badge moderate">2★ moderate</span>
+      </td>
+    </tr>    <tr><td colspan="8" class="muted">One copy of A, the sickle-cell allele (HbS). Sickle cell trait: a carrier state, relevant to relatives and usually not a personal disease state.</td></tr>  </tbody>
+</table>
+</div><p class="note">
+  Star ratings are ClinVar's own review status: 4★ practice guideline, 3★ expert panel,
+  2★ multiple submitters without conflict. Only pathogenic and likely-pathogenic
+  classifications at 2★ or above are shown; variants of uncertain
+  significance are excluded because they carry no interpretable meaning for an individual.  <strong>Every finding here requires confirmation by a clinical laboratory before it
+  means anything.</strong></p><p class="note">
+  Catalogue: 0 measured, 0 imputed, 15 not on this chip.
+  0 of the measured ones differed from typical.  That is not an all-clear — this catalogue does not test every variant.  Catalogue rows describe associations, not actions.
+</p></details><details class="report-section" id="ancestry" data-count="1">
+<summary><h2>Ancestry and haplogroups</h2></summary><div class="curiosity">
+<h3>Haplogroups — for interest only</h3>
+<p>
+  A haplogroup is a branch of the human family tree: mitochondrial DNA traces
+  your mother's mother's line, and the Y chromosome traces your father's
+  father's line. They are ancestry labels. They say nothing about your health,
+  and nothing here is a medical finding.
+</p>
+<p>  Maternal line (mtDNA): <strong>H2a2a1</strong>, from 15 mitochondrial site(s).  <br>  Paternal line (Y): not determined — The inferred sex for this sample is not male, so there is no Y chromosome to type.</p>
+<p class="note">
+  Consumer arrays assay very few mitochondrial and Y positions, so these labels
+  are broad branches rather than precise ones; a deeper branch would need
+  sequencing. Called with Haplogrep 3.3.2 (phylotree-rcrs@17.2) and yhaplo 2.1.18.
+</p>
+</div></details><details class="report-section" id="appendix" data-count="3">
+<summary><h2>Appendix</h2></summary><h3>Data quality</h3>
+<div class="grid">  <div class="stat"><div class="label">Variants in the export</div><div class="value">5,020</div></div>  <div class="stat"><div class="label">Filled-in DNA</div><div class="value">not run — only chip-measured variants</div></div>  <div class="stat"><div class="label">Genome build</div><div class="value">GRCh38 (guessed from variant positions)</div></div>  <div class="stat"><div class="label">Inferred sex</div><div class="value">Female</div></div></div><p class="note">Mitochondrial calls could not be quality-checked because the haplogroups stage did not run.</p><h3>Genetic ancestry</h3><p class="empty">Ancestry could not be inferred. Percentiles below fall back to each score's own reference distribution and are not matched to this sample's ancestry.</p><p class="empty">No polygenic scores met the coverage threshold for reporting.</p><h3>Scores withheld</h3>
+<p class="note">
+  <strong>7</strong> scores were
+  computed but withheld. Each is named here with the reason it was withheld, because a
+  gate you cannot see looks like an absence of findings. Reasons include failed coverage
+  floors, a trait that does not apply to the sample's sex, and no reference distribution
+  for the inferred ancestry. No percentile is shown for these: a percentile from a
+  fraction of a score's weight, from mostly population averages, or from a score nobody
+  can grade, is not a percentile.
+</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Score</th><th>Trait</th><th>Why withheld</th></tr></thead>
+  <tbody>    <tr><td>PGS000125</td><td>Type 2 diabetes (T2D)</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS004225</td><td>Type 2 diabetes</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS000853</td><td>Type 2 diabetes (based on SNPs associated with insulin secretion)</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS000032</td><td>Type 2 diabetes (based on SNPs involved in β-cell function)</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS000033</td><td>Type 2 diabetes (based on SNPs involved in insulin resistance)</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS000852</td><td>Type 2 diabetes (based on SNPs associated with insulin secretion)</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>    <tr><td>PGS000011</td><td>Coronary artery disease</td><td class="muted">only 0% of its variants were read from this sample rather than filled from population averages (floor 80%)</td></tr>  </tbody>
+</table>
+</div><h4>About this file</h4>
+<p class="note">QC notes, not findings. Nothing here is a reason to book a test or change a medicine. No action from anything here. Listed so this is not silent.</p><p class="note">Mitochondrial calls could not be quality-checked because the haplogroups stage did not run.</p><ul>  <li><strong>The file did not label its genome map</strong> — The export did not say which genome map it used, so that was guessed from variant positions (build 37). Everything after that depends on the guess being right.</li></ul><p class="muted">186 catalogue entries not measured on this chip.</p><section id="drug-index">
+<h3>Look up a drug</h3>
+<p class="note">
+  This chip called 0 genes, tagged 0, and left 23 untested.
+  <strong>Never start, stop or change a dose based on this report.</strong>
+</p>
+<p>
+  <label for="drug-index-filter" class="muted">Filter by drug or gene</label>
+  <input type="search" id="drug-index-filter" placeholder="Filter by drug or gene">
+</p><details>
+  <summary>All 220 drugs</summary>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Drug</th><th>Gene</th><th>Status</th><th>What this chip showed</th></tr></thead>
+    <tbody>      <tr>
+        <td>abacavir</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>abrocitinib</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>acenocoumarol</td>
+        <td><code>VKORC1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>acetaminophen / caffeine / dihydrocodeine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>allopurinol</td>
+        <td><code>ABCG2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>allopurinol</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amifampridine</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amifampridine phosphate</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amikacin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amitriptyline</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amitriptyline</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amoxapine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>amphetamine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>aripiprazole</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>aripiprazole lauroxil</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>articaine / epinephrine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>Ascorbic acid (vitamin C), combinations</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>Ascorbic acid (vitamin C), plain</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>atazanavir</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>atomoxetine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>atorvastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>avatrombopag</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>azathioprine</td>
+        <td><code>NUDT15</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>azathioprine</td>
+        <td><code>TPMT</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>belinostat</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>belzutifan</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>brexpiprazole</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>brivaracetam</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>bupivacaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>capecitabine</td>
+        <td><code>DPYD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>carbamazepine</td>
+        <td><code>HLA-A</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>carbamazepine</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>carisoprodol</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>carvedilol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>celecoxib</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>cevimeline</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>chloroquine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>chlorpropamide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>citalopram</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>clobazam</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>clomipramine</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>clomipramine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>clopidogrel</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>clozapine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>codeine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dabrafenib</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dapsone</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>darifenacin</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>desflurane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>desflurane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>desipramine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>deuruxolitinib</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>deutetrabenazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dexlansoprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dextromethorphan / quinidine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dextromethorphan hydrobromide / bupropion hydrochloride</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>diazepam</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dibekacin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dolutegravir</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>donepezil</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>doxepin</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>doxepin</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>dronabinol</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>efavirenz</td>
+        <td><code>CYP2B6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>elagolix</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>eliglustat</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>enflurane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>enflurane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>erdafitinib</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>escitalopram</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>esomeprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fesoterodine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flecainide</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flibanserin</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flucloxacillin</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flucytosine</td>
+        <td><code>DPYD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluorouracil</td>
+        <td><code>DPYD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluoxetine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluoxetine / olanzapine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flurbiprofen</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>flutamide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluvastatin</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluvastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fluvoxamine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fosphenytoin</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>fosphenytoin</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>galantamine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>gefitinib</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>gentamicin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>glimepiride</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>glipizide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>glyburide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>haloperidol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>halothane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>halothane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>hydralazine</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>hydrocodone</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>hydroxychloroquine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ibuprofen</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>iloperidone</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>imipramine</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>imipramine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>irinotecan</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>isoflurane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>isoflurane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>isoniazid</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ivacaftor</td>
+        <td><code>CFTR</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>kanamycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lamotrigine</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lansoprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lesinurad</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lidocaine / prilocaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lidocaine and tetracaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lofexidine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lornoxicam</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>lovastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>mavacamten</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>meclizine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>meloxicam</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>mepivacaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>mercaptopurine</td>
+        <td><code>NUDT15</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>mercaptopurine</td>
+        <td><code>TPMT</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>methoxyflurane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>methoxyflurane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>methylene blue</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>metoclopramide</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>metoprolol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>mirabegron</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>moviprep</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nalidixic acid</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nateglinide</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nebivolol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>neomycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>netilmicin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nilotinib</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nitrofurantoin</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>nortriptyline</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>oliceridine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>omeprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ondansetron</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>oxcarbazepine</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>oxymetazoline and tetracaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pantoprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>paromomycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>paroxetine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pazopanib</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pazopanib</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>peginterferon alfa-2a</td>
+        <td><code>IFNL3</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>peginterferon alfa-2b</td>
+        <td><code>IFNL3</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pegloticase</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>perphenazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>phenprocoumon</td>
+        <td><code>VKORC1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>phenytoin</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>phenytoin</td>
+        <td><code>HLA-B</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pimozide</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>piroxicam</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pitavastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pitolisant</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>plazomicin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>pravastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>primaquine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>primaquine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>procainamide</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>propafenone</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>propranolol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>protriptyline</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>quetiapine</td>
+        <td><code>CYP3A4</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>rabeprazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>raltegravir</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>rasburicase</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ribavirin</td>
+        <td><code>IFNL3</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ribostamycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>risperidone</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>ropivacaine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>rosuvastatin</td>
+        <td><code>ABCG2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>rosuvastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sacituzumab govitecan</td>
+        <td><code>UGT1A1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>seladelpar</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sertraline</td>
+        <td><code>CYP2B6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sertraline</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sevoflurane</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sevoflurane</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>simvastatin</td>
+        <td><code>SLCO1B1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>siponimod</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sodium ascorbate</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sodium nitrite</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>streptomycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>succinylcholine</td>
+        <td><code>CACNA1S</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>succinylcholine</td>
+        <td><code>RYR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sulfamethoxazole / trimethoprim</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sulfasalazine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>sulfasalazine</td>
+        <td><code>NAT2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tacrolimus</td>
+        <td><code>CYP3A5</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tafenoquine</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tamoxifen</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tamsulosin</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tegafur</td>
+        <td><code>DPYD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tenoxicam</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tetrabenazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>thioguanine</td>
+        <td><code>NUDT15</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>thioguanine</td>
+        <td><code>TPMT</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>thioridazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tobramycin</td>
+        <td><code>MT-RNR1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tolazamide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tolbutamide</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tolterodine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>toluidine blue</td>
+        <td><code>G6PD</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tramadol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>trimipramine</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>trimipramine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>tropisetron</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>valbenazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>venlafaxine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>viloxazine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>voriconazole</td>
+        <td><code>CYP2C19</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>vortioxetine</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>warfarin</td>
+        <td><code>CYP2C9</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>warfarin</td>
+        <td><code>CYP4F2</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>warfarin</td>
+        <td><code>VKORC1</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>      <tr>
+        <td>zuclopenthixol</td>
+        <td><code>CYP2D6</code></td>
+        <td>untested</td>
+        <td class="muted">not called from this array</td>
+      </tr>    </tbody>
+  </table>
+  </div>
+</details></section>
+<script>
+(function(doc) {
+  var input = doc.getElementById("drug-index-filter");
+  if (!input) return;
+  var section = doc.getElementById("drug-index");
+  if (!section) return;
+  var details = section.querySelector("details");
+  input.addEventListener("input", function(_e) {
+    var q = input.value.trim(0).toLowerCase(0);
+    var rows = section.querySelectorAll("tbody tr");
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (!q || row.textContent.toLowerCase(0).indexOf(q) !== -1) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    }
+    if (details) {
+      details.open = Boolean(q);
+    }
+  });
+})(document);
+</script><h3>How this report was made</h3>
+<ul>  <li>Genome build: GRCh38 (guessed from variant positions, not labelled in the file)</li>  <li>Variants in the export: 5,020</li>  <li>Filled-in DNA: not run, so no DR2 floor was applied — every finding was read off the chip.</li>  <li>Ancestry could not be inferred.</li></ul></details>
+<footer>
+  Generated by gene-analyser from demo-sample.txt.
+  Polygenic scores from the PGS Catalog; clinical annotations from ClinVar;
+  pharmacogenomics from PharmCAT/CPIC; catalogue variants from the in-repo panel.
+  Versions: just-prs 0.7.7. ClinVar 2026-07-28. PharmCAT 3.4.0.  This report is for personal education and is not medical advice.
+</footer>
+
+</main>
+</body>
+</html>

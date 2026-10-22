@@ -1,0 +1,353 @@
+- id: rs1815739
+  gene: ACTN3
+  name: ACTN3 R577X
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 11
+    pos: 66560624
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Arg577 - the R allele, and the one enriched in sprinters. Yang genotyped 429 elite white Australian athletes against 436 controls: RR was 50% of the 107 sprint and power athletes against 30% of controls, and the XX genotype 6% against 18% (allele frequencies differed at chi2 14.8, p under 0.001 in men and chi2 7.2, p under 0.01 in women). No female elite sprinter and no sprint Olympian in the study was XX. Yang reports no odds ratio. The reference genome carries the sprint-associated allele here, so this is the sprint-enriched genotype - and it is a group difference between elite athletes and controls, not a prediction for one person."
+    0/1: "One copy of T, the 577X stop allele, and one copy of C, which encodes Arg577. In Yang's 429 elite white Australian athletes and 436 controls, RX was 39% of male sprint and power athletes against 54% of male controls; the direction is carried by the R allele rather than by heterozygosity (allele frequencies differed at chi2 14.8, p under 0.001 in men and chi2 7.2, p under 0.01 in women). Yang reports no odds ratio, and athletic implications for one person are small."
+    1/1: "Two copies of T (X/X), which is a stop codon, so no alpha-actinin-3 protein at all. In Yang's study XX was 6% of the 107 elite sprint and power athletes against 18% of 436 controls, and no female elite sprinter or sprint Olympian was XX; XX was slightly commoner in the 194 endurance athletes (24% against 18%), a difference significant only in women. Yang reports no odds ratio. Complete alpha-actinin-3 deficiency is common - 18% of these white Australian controls, and about 19% of Europeans - and compatible with every sport, so athletic implications for one person are small."
+  function: 'ACTN3 helps anchor actin filaments in fast skeletal muscle fibres.'
+  headline: 'The “sprinter gene”, which explains very little.'
+  story: 'Yang’s study compared elite white Australian athletes with white controls. RR was 50% of sprint and power athletes versus 30% of controls, while XX was 6% versus 18%; the study reported group differences, not a prediction for one person.'
+  topics: [fitness]
+  noteworthy_genotypes:
+    - 1/1
+  for_you:
+    0/0: "In one Australian study, this call showed up more often among sprint and power athletes than among controls. It does not say how you will perform."
+    0/1: "In one Australian study, this mixed call was common in both athletes and controls. It does not say how you will perform."
+    1/1: "In one Australian study, this call showed up less often among sprint and power athletes than among controls. About one in five Europeans have it. It does not say how you will perform."
+  citation: Yang 2003, Am J Hum Genet
+
+- id: rs17822931
+  gene: ABCC11
+  name: Earwax / ABCC11
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 16
+    pos: 48224287
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Gly180 - the wet-earwax allele. Earwax type here is a genotype-to-trait call rather than an effect size: two copies of the dry allele give dry earwax, and any other genotype gives wet. In Nakano's Japanese sample, 78 of 79 people with axillary osmidrosis (98.7%) carried at least one wet allele against 35.4% (57 of 161) of general-population controls (p under 1.1e-24), so the wet allele carries the underarm-odour association as well. The wet allele is on about 86% of European chromosomes and about 22% of East Asian, so this is the usual European genotype. Nakano writes the alleles G and A on the coding strand; that paper's G is this entry's C."
+    0/1: "One copy of C, which encodes Gly180 - the wet-earwax allele - and one copy of T, which encodes Arg180, the dry allele. Dry earwax is recessive, so one wet copy gives wet earwax. In Nakano's Japanese sample, 78 of 79 people with axillary osmidrosis (98.7%) carried at least one wet allele against 35.4% (57 of 161) of general-population controls (p under 1.1e-24). Nakano writes the alleles G and A on the coding strand; that paper's G is this entry's C and its A is this entry's T."
+    1/1: "Two copies of T, which encodes Arg180 - the dry-earwax allele, and the genotype that gives dry earwax and little underarm odour. It is the usual genotype in East Asian ancestry, where the dry allele is on about 78% of chromosomes, and uncommon in European ancestry, where it is on about 14%. Nakano found 104 of 161 Japanese general-population controls carried this genotype, against 1 of 79 people with axillary osmidrosis (p under 1.1e-24). Nakano writes the alleles G and A on the coding strand; that paper's A is this entry's T."
+  citation: Nakano 2009, BMC Genet
+
+- id: rs1805007
+  gene: MC1R
+  name: MC1R R151C
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 16
+    pos: 89919709
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Arg151. No copies of T, the 151C red-hair allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, T carried an odds ratio of 10.98 for red hair before conditioning and was classed a strong (R) allele - the largest single-variant figure in Morgan's MC1R table. T is on about 11% of chromosomes in UK10K, the British panel Morgan measured frequencies in, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of T, the 151C red-hair allele (odds ratio 10.98 for red hair before conditioning, classed a strong R allele and the largest single-variant figure in Morgan's MC1R table, in 343,234 white British UK Biobank participants of whom 4.6% reported red hair), and one copy of C, which encodes Arg151. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of T, the 151C red-hair allele (odds ratio 10.98 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants). T is on about 11% of chromosomes in UK10K, so this genotype is uncommon. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs1805008
+  gene: MC1R
+  name: MC1R R160W
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 16
+    pos: 89919736
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Arg160. No copies of T, the 160W red-hair allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, T carried an odds ratio of 4.16 for red hair before conditioning and was classed a strong (R) allele. T is on about 9% of chromosomes in UK10K, the British panel Morgan measured frequencies in, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of T, the 160W red-hair allele (odds ratio 4.16 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants of whom 4.6% reported red hair), and one copy of C, which encodes Arg160. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of T, the 160W red-hair allele (odds ratio 4.16 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants). T is on about 9% of chromosomes in UK10K, so this genotype is uncommon. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs1805009
+  gene: MC1R
+  name: MC1R D294H
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 16
+    pos: 89920138
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of G, which encodes Asp294. No copies of C, the 294H red-hair allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, C carried an odds ratio of 5.21 for red hair before conditioning and was classed a strong (R) allele. C is on about 2% of chromosomes in UK10K, the British panel Morgan measured frequencies in, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of C, the 294H red-hair allele (odds ratio 5.21 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants of whom 4.6% reported red hair), and one copy of G, which encodes Asp294. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of C, the 294H red-hair allele (odds ratio 5.21 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants). C is on about 2% of chromosomes in UK10K, so two copies is rare. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs11547464
+  gene: MC1R
+  name: MC1R R142H
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919683
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G, which encodes Arg142. No copies of A, the 142H red-hair allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, A carried an odds ratio of 4.17 for red hair before conditioning and was classed a strong (R) allele. A is the rarest of the nine MC1R variants in this file, on about 0.7% of chromosomes in UK10K, the British panel Morgan measured frequencies in, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of A, the 142H red-hair allele (odds ratio 4.17 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants of whom 4.6% reported red hair), and one copy of G, which encodes Arg142. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of A, the 142H red-hair allele (odds ratio 4.17 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants). A is on about 0.7% of chromosomes in UK10K, so two copies is very rare. Most people carrying two MC1R variants in that study had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs1805005
+  gene: MC1R
+  name: MC1R V60L
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919436
+    ref: G
+    alt: T
+  genotypes:
+    0/0: "Two copies of G, which encodes Val60. No copies of T, the 60L allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, T was classed a weak (r) allele and its odds ratio for red hair before conditioning was 0.32. That figure is below 1 and is not protection: Morgan reports that all three weak alleles fall below 1 when measured on their own, and that conditioning V60L on the high-penetrance variants raises its odds ratio above 3, because a weak allele acts mainly alongside a strong one. T is on about 12% of chromosomes in UK10K, the British panel Morgan measured frequencies in, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of T, the 60L allele, and one copy of G, which encodes Val60. This is one of MC1R's weak (r) alleles. Its odds ratio for red hair before conditioning was 0.32 in 343,234 white British UK Biobank participants, which is below 1 and is not protection: Morgan reports that conditioning V60L on the high-penetrance variants raises its odds ratio above 3, because a weak allele acts mainly alongside a strong one. T is on about 12% of chromosomes in UK10K, the commonest of the nine MC1R variants in this file. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of T, the 60L allele - one of MC1R's weak (r) alleles, on about 12% of chromosomes in UK10K, so this genotype is uncommon rather than rare. Its odds ratio for red hair before conditioning was 0.32 in 343,234 white British UK Biobank participants, which is below 1 and is not protection: Morgan reports that conditioning V60L on the high-penetrance variants raises its odds ratio above 3, because a weak allele acts mainly alongside a strong one. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs2228479
+  gene: MC1R
+  name: MC1R V92M
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919532
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G, which encodes Val92. No copies of A, the 92M allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, A was classed a weak (r) allele and its odds ratio for red hair before conditioning was 0.11. That figure is below 1 and is not protection: Morgan reports that all three weak alleles fall below 1 when measured on their own, and that conditioning the weak allele V60L on the high-penetrance variants raises its odds ratio above 3, because a weak allele acts mainly alongside a strong one. A is on about 10% of chromosomes in UK10K, the British panel Morgan measured frequencies in, and about 29% in East Asian ancestry, so this is the usual genotype in Europeans. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of A, the 92M allele, and one copy of G, which encodes Val92. This is one of MC1R's weak (r) alleles. Its odds ratio for red hair before conditioning was 0.11 in 343,234 white British UK Biobank participants, which is below 1 and is not protection: Morgan reports that all three weak alleles fall below 1 when measured on their own, and that a weak allele acts mainly alongside a strong one. A is on about 10% of chromosomes in UK10K and about 29% in East Asian ancestry, where red hair is not the trait it tracks. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of A, the 92M allele - one of MC1R's weak (r) alleles, on about 10% of chromosomes in UK10K and about 29% in East Asian ancestry. Its odds ratio for red hair before conditioning was 0.11 in 343,234 white British UK Biobank participants, which is below 1 and is not protection: Morgan reports that all three weak alleles fall below 1 when measured on their own, and that a weak allele acts mainly alongside a strong one. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs885479
+  gene: MC1R
+  name: MC1R R163Q
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919746
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G, which encodes Arg163. No copies of A, the 163Q allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, A was classed a weak (r) allele and its odds ratio for red hair before conditioning was 0.16. That figure is below 1 and is not protection: Morgan reports that all three weak alleles fall below 1 when measured on their own, and that a weak allele acts mainly alongside a strong one. This is the one MC1R variant here that is common outside Europe - Harding 2000 found 163Q on 7% of European haplotypes against 39% of Asian, including 23 of 30 Japanese - and Harding found no evidence it damages the receptor at all. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of A, the 163Q allele, and one copy of G, which encodes Arg163. This is one of MC1R's weak (r) alleles: its odds ratio for red hair before conditioning was 0.16 in 343,234 white British UK Biobank participants, which is below 1 and is not protection - Morgan reports that all three weak alleles fall below 1 on their own and act mainly alongside a strong one. Read this row cautiously outside European ancestry: Harding 2000 found 163Q on 7% of European haplotypes against 39% of Asian, and found no evidence it damages the receptor. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of A, the 163Q allele - one of MC1R's weak (r) alleles, on about 4% of chromosomes in UK10K but about 62% in East Asian ancestry, where this is the usual genotype. Its odds ratio for red hair before conditioning was 0.16 in 343,234 white British UK Biobank participants, which is below 1 and is not protection - Morgan reports that all three weak alleles fall below 1 on their own and act mainly alongside a strong one. Harding 2000 found no evidence 163Q damages the receptor. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs2153271
+  gene: BNC2
+  name: BNC2 freckling tag
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 9
+    pos: 16864523
+    ref: C
+    alt: T
+  genotypes:
+    0/0: Two copies of C (the reference allele), associated with fewer freckles (0.40 points lower per C allele on a 17-point scale, 0 = no freckles; Eriksson 2010, northern European ancestry, n ≈ 4,405; Bayes factor 7.28).
+    0/1: One copy of C and one of T. Intermediate freckling score on a 17-point scale (0.40 points lower per C allele; Eriksson 2010).
+    1/1: Two copies of T (the alternative allele), associated with higher freckling scores on a 17-point scale (the reference C allele averages 0.40 points lower; Eriksson 2010).
+  citation: Eriksson 2010, PLoS Genet
+
+- id: rs1160312
+  gene: LINC01432
+  name: 20p11 baldness tag
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 20
+    pos: 22069865
+    ref: A
+    alt: G
+  genotypes:
+    0/0: Two copies of A (the reference allele), the higher-risk male-pattern baldness genotype at 20p11 (OR 1.60 per A allele, 95% CI 1.42-1.80, P = 1.1e-14 in 1,437 male cases and 1,338 controls of European descent; Richards 2008).
+    0/1: One copy of A (the reference allele) and one of G (OR 1.60 per A allele for male-pattern baldness in European ancestry; Richards 2008).
+    1/1: Two copies of G (the alternative allele), the lowest-risk genotype at this 20p11 locus (the risk allele is the reference A, OR 1.60 per copy; Richards 2008).
+  citation: Richards 2008, Nat Genet
+
+- id: rs10427255
+  gene: 2q22.3 (near ZEB2)
+  name: Photic sneeze tag
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 2
+    pos: 145367955
+    ref: C
+    alt: T
+  genotypes:
+    0/0: Two copies of C (the reference allele), associated with higher odds of the photic sneeze reflex (OR 1.32 per C allele on moving from dark into bright light; Eriksson 2010, northern European ancestry, n ≈ 5,390; Bayes factor 8.65).
+    0/1: One copy of C (the reference allele) and one of T (OR 1.32 per C allele for the photic sneeze reflex; Eriksson 2010).
+    1/1: Two copies of T (the alternative allele), the lowest-odds genotype for the photic sneeze reflex (OR 1.32 per copy of the reference C allele; Eriksson 2010).
+  citation: Eriksson 2010, PLoS Genet
+
+- id: rs11803731
+  gene: TCHH
+  name: TCHH hair-straight tag
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 1
+    pos: 152110849
+    ref: A
+    alt: T
+  genotypes:
+    0/0: Two copies of A (the reference allele), the most curly/wavy-hair genotype at this site (the derived T allele is associated with straighter hair; Medland 2009, European ancestry, n = 4,845). Tags the same trichohyalin signal as rs17646946 (r² > 0.8 in CEU).
+    0/1: One copy of the derived T allele (Leu790Met), associated with straighter hair in European ancestry (per-allele β 0.42-0.50 in standardised liability z units across a 3-point curl scale, meta P = 3.2e-31; Medland 2009). In high LD with rs17646946 (r² > 0.8 in CEU).
+    1/1: Two copies of the derived T allele (Leu790Met), the most straight-hair genotype at this site (per-allele β 0.42-0.50 in standardised liability z units across a 3-point curl scale, meta P = 3.2e-31; Medland 2009). In high LD with rs17646946 (r² > 0.8 in CEU).
+  citation: Medland 2009, Am J Hum Genet
+
+- id: rs17646946
+  gene: TCHH
+  name: TCHH rs17646946
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 1
+    pos: 152090291
+    ref: G
+    alt: A
+  genotypes:
+    0/0: Two copies of G (the reference allele), the most curly/wavy-hair genotype at this site (the minor A allele is associated with straighter hair; Medland 2009, European ancestry, n = 4,845). Tags the same trichohyalin signal as rs11803731 (r² > 0.8 in CEU).
+    0/1: One copy of the minor A allele, associated with straighter hair in European ancestry (per-allele β 0.39-0.50 in standardised liability z units across a 3-point curl scale, meta P = 1.5e-31; Medland 2009). In high LD with rs11803731 (r² > 0.8 in CEU).
+    1/1: Two copies of the minor A allele, the most straight-hair genotype at this site (per-allele β 0.39-0.50 in standardised liability z units across a 3-point curl scale, meta P = 1.5e-31; Medland 2009). In high LD with rs11803731 (r² > 0.8 in CEU).
+  citation: Medland 2009, Am J Hum Genet
+
+- id: rs3827760
+  gene: EDAR
+  name: EDAR V370A
+  category: fitness_traits
+  tier: supported
+  grch38:
+    chrom: 2
+    pos: 108897145
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, which encodes Val370. No copies of G, the derived 370A allele. Kimura measured that allele on tooth shape in 202 Japanese adults: each copy raised the shovel-shaped grade of the upper front incisor by about 0.7 points on the 0-to-7 Arizona State University scale, with mean grades of 1.93 for no copies, 2.52 for one and 3.26 for two (Spearman rho 0.42, p 8e-10). G is on about 1% of European chromosomes against 87% of East Asian, so this is the usual genotype in European ancestry and most readers of this report will see it."
+    0/1: "One copy of G, the derived 370A allele, and one copy of A, which encodes Val370. In 202 Japanese adults each G copy raised the shovel-shaped grade of the upper front incisor by about 0.7 points on the 0-to-7 Arizona State University scale, giving a mean grade of 2.52 for one copy against 1.93 for none (Spearman rho 0.42, p 8e-10). Kimura also notes the same allele is associated with thicker scalp hair fibre, reported by Fujimoto 2008, which could not be read for a figure. G is on about 87% of East Asian chromosomes against about 1% of European."
+    1/1: "Two copies of G, the derived 370A allele - the usual genotype in East Asian ancestry, where G is on about 87% of chromosomes, and rare in European ancestry, where it is on about 1%. In 202 Japanese adults this genotype averaged a shovel-shaped grade of 3.26 for the upper front incisor on the 0-to-7 Arizona State University scale against 1.93 for two copies of A, about 0.7 points per copy (Spearman rho 0.42, p 8e-10). Kimura also notes the same allele is associated with thicker scalp hair fibre, reported by Fujimoto 2008, which could not be read for a figure."
+  citation: Kimura 2009, Am J Hum Genet
+
+- id: rs1805006
+  gene: MC1R
+  name: MC1R D84E
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919510
+    ref: C
+    alt: A
+  genotypes:
+    0/0: "Two copies of C, which encodes Asp84. No copies of A, the 84E red-hair allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, A carried an odds ratio of 2.97 for red hair before conditioning and was classed a strong (R) allele. A is rare, on about 1% of European chromosomes, so this is the usual genotype. MC1R alleles act in combination, so one variant's odds ratio is not a prediction. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of A, the 84E red-hair allele (odds ratio 2.97 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants of whom 4.6% reported red hair), and one copy of C, which encodes Asp84. MC1R alleles act in combination: in the same study most people carrying two MC1R variants had blonde or light brown hair, not red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of A, the 84E red-hair allele (odds ratio 2.97 for red hair before conditioning, classed a strong R allele, in 343,234 white British UK Biobank participants). A is on about 1% of European chromosomes, so two copies is very rare. MC1R alleles act in combination, and in the same study most people carrying two MC1R variants had blonde or light brown hair rather than red. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs1110400
+  gene: MC1R
+  name: MC1R I155T
+  category: fitness_traits
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 89919722
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, which encodes Ile155. No copies of C, the 155T allele. In 343,234 white British UK Biobank participants, of whom 15,731 (4.6%) reported red hair, C carried an odds ratio of only 1.14 for red hair before conditioning and was classed a weak (r) allele. C is rare, on about 1% of European chromosomes, so this is the usual genotype. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    0/1: "One copy of C, the 155T allele, and one copy of T, which encodes Ile155. This is one of MC1R's weak (r) alleles: its odds ratio for red hair was 1.14 before conditioning in 343,234 white British UK Biobank participants, against 10.98 for R151C and 4.16 for R160W in the same table. The weak alleles matter mainly alongside a strong one, not on their own. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+    1/1: "Two copies of C, the 155T allele. This is one of MC1R's weak (r) alleles - odds ratio 1.14 for red hair before conditioning in 343,234 white British UK Biobank participants, against 10.98 for R151C in the same table - and C is on about 1% of European chromosomes, so two copies is very rare. The weak alleles matter mainly alongside a strong one. Red hair almost always takes two MC1R variants: 92% of red-haired UK Biobank participants carried two and only 6.3% carried one, and two different variants count the same as two copies of one."
+  citation: Morgan 2018, Nat Commun
+
+- id: rs1799752
+  gene: ACE
+  name: ACE I/D is not this SNP
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 17
+    pos: 63488529
+    ref: ATACAGTCACTTTT
+    alt: A
+  genotypes:
+    0/0: "Two copies of the catalogued 14-bp reference sequence (representing the insertion, II). Associated with lower serum ACE levels (mean 299.3 ± 49.0 μg/L vs 494.1 ± 88.3 μg/L for DD; Rigat 1990, 80 healthy subjects, 47% of variance). Note: consumer arrays often do not type the true 250-bp Alu I/D accurately."
+    0/1: One copy of the catalogued reference sequence and one deletion allele (ID). Intermediate serum ACE levels (mean 392.6 ± 66.8 μg/L; Rigat 1990). Consumer array representation should be confirmed by PCR.
+    1/1: Two copies of the catalogued deletion allele (representing DD). Associated with higher serum ACE levels (mean 494.1 ± 88.3 μg/L vs 299.3 ± 49.0 μg/L for II; Rigat 1990, 47% of variance). Consumer array representation should be confirmed by PCR.
+  citation: Rigat 1990, J Clin Invest
+
+- id: rs4253778
+  gene: PPARA
+  name: PPARA intron 7 G/C tag
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 22
+    pos: 46234737
+    ref: G
+    alt: C
+  genotypes:
+    0/0: "Two copies of G, associated with 55.5 ± 2.0% type I and 48.4 ± 2.2% type II fibres in Ahmetov's 40-man biopsy study (n = 25)."
+    0/1: "One copy of C. C was 16.4% in 1,242 sedentary controls, 10.8% in 491 endurance athletes, 20.4% in 115 mixed power/endurance athletes and 27.2% in 180 power athletes (linear trend P = 0.029). In the 40-man biopsy study, heterozygotes had 44.7 ± 2.6% type I and 58.1 ± 3.3% type II fibres."
+    1/1: "Two copies of C, associated with 38.5 ± 2.3% type I and 61.0 ± 2.1% type II fibres in the 40-man biopsy study (n = 4). C was 27.2% in 180 power athletes and 10.8% in 491 endurance athletes; each group was compared with the 16.4% in controls (P = 0.0001 for both). The paper reports no direct power-versus-endurance test."
+  function: 'PPARα is expressed in skeletal muscle and is involved in energy metabolism.'
+  headline: 'A small athletic-status and muscle-fibre study, not a performance prediction.'
+  story: 'Ahmetov 2006 studied the PPARα intron 7 G/C variant in Russian athletes and controls. The fibre-type figures came from 40 men, only four of them CC homozygotes, and the athlete comparison describes who entered which sport, not what any one person can do.'
+  topics: [fitness]
+  for_you:
+    0/0: "In a small Russian study, this call was commoner in endurance athletes than in power athletes. Fibre-type figures came from 40 men. It does not say how you will perform."
+    0/1: "In a small Russian study, this mixed call sat between the two homozygote groups for muscle-fibre mix. It does not say how you will perform."
+    1/1: "In a small Russian study, this call showed up more often among power athletes than among endurance athletes. Fibre-type figures for this genotype came from four men. It does not say how you will perform."
+  citation: Ahmetov 2006, Eur J Appl Physiol
+
+- id: rs8192678
+  gene: PPARGC1A
+  name: PGC1A G482S
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 4
+    pos: 23814039
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "Two copies of C, which encodes Gly482 - the allele found more often in athletes, and the common European allele at about 64%, so this is the usual genotype. Pooling ten case-control studies (3,708 athletes, 6,228 controls), Gly/Gly ran at an odds ratio of 1.26 (95% CI 1.11 to 1.42) in Caucasian endurance athletes and 1.30 (95% CI 1.16 to 1.46) in power athletes, against controls. Take that lightly: one allele coming out ahead in both endurance and power athletes is the pattern small candidate-gene studies produce, and none of it predicts an individual."
+    0/1: "One copy of C, which encodes Gly482 - the allele found more often in athletes - and one copy of T, which encodes Ser482. Pooling ten case-control studies (3,708 athletes, 6,228 controls), the Gly allele ran at an odds ratio of 1.29 (95% CI 1.09 to 1.52) in Caucasian endurance athletes and 1.22 (95% CI 1.12 to 1.33) in power athletes. Take that lightly: one allele coming out ahead in both endurance and power athletes is the pattern small candidate-gene studies produce, and individual prediction is weak."
+    1/1: "Two copies of T, which encodes Ser482. No copies of C, the Gly482 allele found more often in athletes: pooling ten case-control studies (3,708 athletes, 6,228 controls), the Gly allele ran at an odds ratio of 1.29 (95% CI 1.09 to 1.52) in Caucasian endurance athletes and 1.22 (95% CI 1.12 to 1.33) in power athletes. Take that lightly: one allele coming out ahead in both endurance and power athletes is the pattern small candidate-gene studies produce, and individual prediction is weak."
+  citation: Chen 2019, Biol Sport
+
+- id: rs4994
+  gene: ADRB3
+  name: ADRB3 W64R
+  category: fitness_traits
+  tier: curiosity
+  grch38:
+    chrom: 8
+    pos: 37966280
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, which encodes Trp64. No copies of G, the 64R allele. Pooling 16 studies (5,147 overweight or obese children and adolescents against 7,350 non-obese controls, 69.9% of them from East Asia), each G copy carried an odds ratio of 1.23 for childhood or adolescent overweight and obesity (95% CI 1.10 to 1.38); on stratified analysis that association was only detectable in the East Asian subgroup. G is on about 8% of European chromosomes and 13% of East Asian, so this is the usual genotype in either."
+    0/1: "One copy of G, the 64R allele (odds ratio 1.23 per copy for childhood or adolescent overweight and obesity, 95% CI 1.10 to 1.38, pooling 16 studies of 5,147 cases against 7,350 controls, 69.9% from East Asia; 1.39 for heterozygotes against Trp/Trp, 95% CI 1.16 to 1.68), and one copy of A, which encodes Trp64. The association was only detectable in the East Asian subgroup on stratified analysis, and the trait measured is childhood and adolescent weight, not adult metabolism."
+    1/1: "Two copies of G, the 64R allele (odds ratio 1.23 per copy for childhood or adolescent overweight and obesity, 95% CI 1.10 to 1.38, pooling 16 studies of 5,147 cases against 7,350 controls, 69.9% from East Asia). The association was only detectable in the East Asian subgroup on stratified analysis. G is on about 8% of European chromosomes and 13% of East Asian, so two copies is uncommon."
+  citation: Xie 2020, Adipocyte

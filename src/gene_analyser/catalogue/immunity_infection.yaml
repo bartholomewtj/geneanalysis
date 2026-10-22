@@ -1,0 +1,223 @@
+- id: rs2187668
+  gene: HLA-DQA1
+  name: Coeliac HLA-DQ2.5 tag
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 32638107
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of the common HLA-DQ2.5 tag for coeliac risk.
+    0/1: One copy of a tag for HLA-DQ2.5, the main coeliac-risk haplotype. A tag is not HLA typing.
+    1/1: Two copies of a tag for HLA-DQ2.5. A tag is not HLA typing and is not a coeliac diagnosis.
+  citation: van Heel 2007, Nat Genet
+
+- id: rs7454108
+  gene: HLA-DQB1
+  name: Coeliac HLA-DQ8 tag
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 32713706
+    ref: T
+    alt: C
+  genotypes:
+    0/0: No copies of the common HLA-DQ8 tag for coeliac risk.
+    0/1: One copy of a tag for HLA-DQ8. A tag is not HLA typing.
+    1/1: Two copies of a tag for HLA-DQ8. A tag is not HLA typing.
+  citation: van Heel 2007, Nat Genet
+
+- id: rs601338
+  gene: FUT2
+  name: FUT2 W143X (secretor)
+  category: immunity_infection
+  tier: supported
+  grch38:
+    chrom: 19
+    pos: 48703417
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of FUT2 W143X. Secretor-associated genotype at this site.
+    0/1: One copy of W143X. Still usually a secretor.
+    1/1: Two copies of W143X. Non-secretor genotype; associated with norovirus resistance and B12/Crohn findings.
+  citation: Kelly 1995, J Biol Chem; Carlsson 2009
+
+- id: rs602662
+  gene: FUT2
+  name: FUT2 rs602662
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 48703728
+    ref: G
+    alt: A
+  genotypes:
+    0/0: "Two copies of G. This is the lower-vitamin-B12 form at this site - geometric mean plasma B12 was 417 pg/mL with two copies of G against 490 pg/mL with two copies of A, in European-ancestry women. In LD with FUT2 secretor status; this is not a secretor test."
+    0/1: "One copy of A, the allele associated with higher plasma vitamin B12, and one copy of G. Geometric mean plasma B12 was 419 pg/mL for this genotype against 490 pg/mL with two copies of A, in European-ancestry women. In LD with FUT2 secretor status; this is not a secretor test."
+    1/1: "Two copies of A, the allele associated with higher plasma vitamin B12 (geometric mean 490 pg/mL against 417 pg/mL with no copies, in European-ancestry women). In LD with FUT2 secretor status; this is not a secretor test."
+  citation: Hazra 2008, Nat Genet
+
+- id: rs2476601
+  gene: PTPN22
+  name: PTPN22 R620W
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 113834946
+    ref: A
+    alt: G
+  genotypes:
+    0/0: Two copies of R620W. Stronger autoimmune-disease association than one copy. Not a diagnosis.
+    0/1: One copy of R620W. Associated with several autoimmune diseases in GWAS. Not a diagnosis.
+    1/1: No copies of R620W; two copies of the common allele at this site.
+  citation: Begovich 2004, Am J Hum Genet
+
+- id: rs3087243
+  gene: CTLA4
+  name: CTLA4 CT60
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 203874196
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of CTLA4 CT60 as catalogued.
+    0/1: One copy of a CTLA4 variant associated with autoimmune disease in GWAS.
+    1/1: Two copies of a CTLA4 variant associated with autoimmune disease in GWAS.
+  citation: Ueda 2003, Nature
+
+- id: rs231775
+  gene: CTLA4
+  name: CTLA4 T17A
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 203867991
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of CTLA4 T17A as catalogued.
+    0/1: One copy of a common CTLA4 coding variant studied in autoimmunity.
+    1/1: Two copies of a common CTLA4 coding variant studied in autoimmunity.
+  citation: Nistico 1996, Hum Mol Genet
+
+- id: rs11209026
+  gene: IL23R
+  name: IL23R R381Q
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 67240275
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of IL23R R381Q.
+    0/1: One copy of R381Q. Associated with lower Crohn disease risk.
+    1/1: Two copies of R381Q. Associated with lower Crohn disease risk.
+  citation: Duerr 2006, Science
+
+- id: rs2066844
+  gene: NOD2
+  name: NOD2 R702W
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 50712015
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of NOD2 R702W.
+    0/1: One copy of R702W. Associated with Crohn disease in European-ancestry GWAS.
+    1/1: Two copies of R702W. Stronger Crohn association than one copy. Not a diagnosis.
+  citation: Hugot 2001, Nature
+
+- id: rs2066845
+  gene: NOD2
+  name: NOD2 G908R
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 50722629
+    ref: G
+    alt: C
+  genotypes:
+    0/0: No copies of NOD2 G908R.
+    0/1: One copy of G908R. Associated with Crohn disease.
+    1/1: Two copies of G908R. Associated with Crohn disease.
+  citation: Hugot 2001, Nature
+
+- id: rs2066847
+  gene: NOD2
+  name: NOD2 1007fs
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 16
+    pos: 50729867
+    ref: C
+    alt: CC
+  genotypes:
+    0/0: No copies of NOD2 1007fs.
+    0/1: One copy of the 1007fs frameshift. Associated with Crohn disease.
+    1/1: Two copies of the 1007fs frameshift. Associated with Crohn disease.
+  citation: Ogura 2001, Nature
+
+- id: rs7574865
+  gene: STAT4
+  name: STAT4 lupus/RA tag
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 191099907
+    ref: T
+    alt: G
+  genotypes:
+    0/0: "Two copies of T, the allele associated with rheumatoid arthritis and lupus (odds ratio 1.32 for rheumatoid arthritis and 1.55 for lupus per T allele, in people of European descent). Small effect. Not a diagnosis."
+    0/1: "One copy of T, the allele associated with rheumatoid arthritis and lupus (odds ratio 1.32 for rheumatoid arthritis and 1.55 for lupus per T allele, in people of European descent), and one copy of G. Small effect. Not a diagnosis."
+    1/1: "Two copies of G, the more common form at this site. The autoimmune-risk allele here is T. Small effect. Not a diagnosis."
+  citation: Remmers 2007, NEJM
+
+- id: rs3135388
+  gene: HLA-DRA
+  name: "HLA-DRB1*15:01 MS tag"
+  category: immunity_infection
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 32445274
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "No copies of the common MS HLA-DRB1*15:01 tag."
+    0/1: "One copy of a tag for HLA-DRB1*15:01, the main multiple-sclerosis HLA risk. A tag is not HLA typing."
+    1/1: "Two copies of a tag for HLA-DRB1*15:01. A tag is not HLA typing and is not a diagnosis."
+  citation: Hafler 2007, NEJM
+
+- id: rs333
+  gene: CCR5
+  name: CCR5-delta32
+  category: immunity_infection
+  tier: supported
+  grch38:
+    chrom: 3
+    pos: 46373452
+    ref: TACAGTCAGTATCAATTCTGGAAGAATTTCCAG
+    alt: T
+  genotypes:
+    0/0: No copies of CCR5-delta32.
+    0/1: One copy of CCR5-delta32. Associated with slower HIV progression in older studies. Not immunity to HIV.
+    1/1: Two copies of CCR5-delta32. Associated with strong resistance to R5-tropic HIV. Not a vaccine and not a clean bill of health.
+  citation: Dean 1996, Science; Liu 1996, Cell

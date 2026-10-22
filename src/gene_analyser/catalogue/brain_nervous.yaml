@@ -1,0 +1,299 @@
+- id: rs429358
+  gene: APOE
+  name: APOE rs429358 (e4-defining)
+  category: brain_nervous
+  tier: supported
+  grch38:
+    chrom: 19
+    pos: 44908684
+    ref: T
+    alt: C
+  genotypes:
+    0/0: No copies of the APOE e4-defining SNP rs429358.
+    0/1: One copy of rs429358. APOE haplotype still depends on rs7412.
+    1/1: Two copies of rs429358. APOE haplotype still depends on rs7412.
+  citation: Strittmatter 1993, PNAS; Corder 1993, Science
+
+- id: rs7412
+  gene: APOE
+  name: APOE rs7412 (e2-defining)
+  category: brain_nervous
+  tier: supported
+  grch38:
+    chrom: 19
+    pos: 44908822
+    ref: C
+    alt: T
+  genotypes:
+    0/0: No copies of the APOE e2-defining SNP rs7412.
+    0/1: One copy of rs7412. APOE haplotype still depends on rs429358.
+    1/1: Two copies of rs7412. APOE haplotype still depends on rs429358.
+  citation: Corder 1994, Nat Genet
+
+- id: rs2075650
+  gene: TOMM40
+  name: TOMM40 Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 44892362
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of G, the allele associated with higher Alzheimer disease risk at this site. Not a diagnosis.
+    0/1: "One copy of G, the allele associated with higher Alzheimer disease risk (odds ratio 2.53 per G allele in Europeans). This SNP sits next to APOE and partly tracks the e4 allele, so it is not an independent APOE result. Not a diagnosis."
+    1/1: "Two copies of G, the allele associated with higher Alzheimer disease risk (odds ratio 2.53 per G allele in Europeans). This SNP sits next to APOE and partly tracks the e4 allele, so it is not an independent APOE result. Not a diagnosis."
+  citation: Harold 2009, Nat Genet
+
+- id: rs11136000
+  gene: CLU
+  name: Clusterin Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 8
+    pos: 27607002
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, the allele associated with lower Alzheimer disease risk (odds ratio 0.86 per T allele in Europeans). Small effect. Not a diagnosis."
+    0/1: "One copy of T, the allele associated with lower Alzheimer disease risk (odds ratio 0.86 per T allele in Europeans), and one copy of C. Small effect. Not a diagnosis."
+    1/1: "Two copies of C, the more common form at this site. The lower-risk allele here is T. Small effect. Not a diagnosis."
+  citation: Harold 2009, Nat Genet; Lambert 2009, Nat Genet
+
+- id: rs3851179
+  gene: PICALM
+  name: PICALM Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 11
+    pos: 86157598
+    ref: T
+    alt: C
+  genotypes:
+    0/0: "Two copies of T, the allele associated with lower Alzheimer disease risk (odds ratio 0.86 per T allele in Europeans). Small effect. Not a diagnosis."
+    0/1: "One copy of T, the allele associated with lower Alzheimer disease risk (odds ratio 0.86 per T allele in Europeans), and one copy of C. Small effect. Not a diagnosis."
+    1/1: "Two copies of C, the more common form at this site. The lower-risk allele here is T. Small effect. Not a diagnosis."
+  citation: Harold 2009, Nat Genet
+
+- id: rs3764650
+  gene: ABCA7
+  name: ABCA7 Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 19
+    pos: 1046521
+    ref: T
+    alt: G
+  genotypes:
+    0/0: No copies of G, the allele associated with higher Alzheimer disease risk at this site. Not a diagnosis.
+    0/1: "One copy of G, the allele associated with higher Alzheimer disease risk (odds ratio 1.23 per G allele in Europeans). Small effect. Not a diagnosis."
+    1/1: "Two copies of G, the allele associated with higher Alzheimer disease risk (odds ratio 1.23 per G allele in Europeans). Small effect. Not a diagnosis."
+  citation: Hollingworth 2011, Nat Genet
+
+- id: rs6656401
+  gene: CR1
+  name: CR1 Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 1
+    pos: 207518704
+    ref: A
+    alt: G
+  genotypes:
+    0/0: "Two copies of A, the allele associated with higher Alzheimer disease risk (odds ratio 1.21 per A allele in Europeans). Small effect. Not a diagnosis."
+    0/1: "One copy of A, the allele associated with higher Alzheimer disease risk (odds ratio 1.21 per A allele in Europeans), and one copy of G. Small effect. Not a diagnosis."
+    1/1: "Two copies of G. This is the lower-risk form at this site; the Alzheimer-risk allele here is A. Small effect. Not a diagnosis."
+  citation: Lambert 2009, Nat Genet
+
+- id: rs744373
+  gene: BIN1
+  name: BIN1 Alzheimer tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 2
+    pos: 127137039
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of G, the allele associated with higher Alzheimer disease risk at this site. Not a diagnosis.
+    0/1: "One copy of G, the allele associated with higher Alzheimer disease risk (odds ratio 1.15 per G allele in Europeans). Small effect. Not a diagnosis."
+    1/1: "Two copies of G, the allele associated with higher Alzheimer disease risk (odds ratio 1.15 per G allele in Europeans). Small effect. Not a diagnosis."
+  citation: Seshadri 2010, JAMA
+
+- id: rs6265
+  gene: BDNF
+  name: BDNF Val66Met
+  category: brain_nervous
+  tier: curiosity
+  grch38:
+    chrom: 11
+    pos: 27658369
+    ref: C
+    alt: T
+  genotypes:
+    0/0: "No copies of BDNF Val66Met (val/val at this coding). Correlated with the BDNF body-mass tag rs10767664 in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings, and this entry is about the coding variant, not the body-mass trait."
+    0/1: "One copy of Val66Met. A well-studied common variant; individual behavioural effects are small and mixed. Correlated with the BDNF body-mass tag rs10767664 in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings, and this entry is about the coding variant, not the body-mass trait."
+    1/1: "Two copies of Val66Met. Same caveat: not health information. Correlated with the BDNF body-mass tag rs10767664 in Europeans (r2 0.78 in 1000 Genomes European reference data); the two entries read one region rather than two independent findings, and this entry is about the coding variant, not the body-mass trait."
+  citation: Egan 2003, Cell
+
+- id: rs4680
+  gene: COMT
+  name: COMT Val158Met
+  category: brain_nervous
+  tier: curiosity
+  grch38:
+    chrom: 22
+    pos: 19963748
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of COMT Val158Met (val/val).
+    0/1: One copy of Val158Met. Famous, poorly predictive for any individual trait. For interest only.
+    1/1: Two copies of Val158Met (met/met). Famous, poorly predictive for any individual trait. For interest only.
+  citation: Lachman 1996, Pharmacogenetics
+
+- id: rs53576
+  gene: OXTR
+  name: OXTR rs53576
+  category: brain_nervous
+  tier: curiosity
+  grch38:
+    chrom: 3
+    pos: 8762685
+    ref: A
+    alt: G
+  genotypes:
+    0/0: Two A copies at rs53576. Popular-science claims around this SNP outrun the evidence.
+    0/1: One G copy and one A. Popular-science claims around this SNP outrun the evidence.
+    1/1: Two G copies, the genotype most of the popular writing is about. Those claims outrun the evidence.
+  citation: Bakermans-Kranenburg 2008, Soc Cogn Affect Neurosci
+
+- id: rs6313
+  gene: HTR2A
+  name: HTR2A T102C
+  category: brain_nervous
+  tier: curiosity
+  grch38:
+    chrom: 13
+    pos: 46895805
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of HTR2A T102C as catalogued.
+    0/1: One copy of a common serotonin-receptor variant. Not a diagnosis and not a treatment guide.
+    1/1: Two copies of a common serotonin-receptor variant. Not a diagnosis and not a treatment guide.
+  citation: Arranz 1995, Lancet
+
+- id: rs1800497
+  gene: ANKK1
+  name: DRD2/ANKK1 Taq1A
+  category: brain_nervous
+  tier: curiosity
+  grch38:
+    chrom: 11
+    pos: 113400106
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of Taq1A.
+    0/1: One copy of the Taq1A variant near DRD2. Popular claims about reward are stronger than the data.
+    1/1: Two copies of Taq1A. Popular claims about reward are stronger than the data.
+  citation: Noble 1991, Arch Gen Psychiatry
+
+- id: rs1799971
+  gene: OPRM1
+  name: OPRM1 A118G
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 6
+    pos: 154039662
+    ref: A
+    alt: G
+  genotypes:
+    0/0: No copies of OPRM1 A118G.
+    0/1: One copy of A118G. Studied in opioid response; not a prescribing result.
+    1/1: Two copies of A118G. Studied in opioid response; not a prescribing result.
+  citation: Bond 1998, PNAS
+
+- id: rs16969968
+  gene: CHRNA5
+  name: CHRNA5 D398N
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 78590583
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of CHRNA5 D398N.
+    0/1: One copy of D398N. Associated with heaviness of smoking in GWAS.
+    1/1: Two copies of D398N. Stronger smoking-heaviness association than one copy.
+  citation: Saccone 2007, Hum Mol Genet
+
+- id: rs1051730
+  gene: CHRNA3
+  name: CHRNA3 smoking tag
+  category: brain_nervous
+  tier: preliminary
+  grch38:
+    chrom: 15
+    pos: 78601997
+    ref: G
+    alt: A
+  genotypes:
+    0/0: No copies of A, the allele associated with smoking more heavily among people who already smoke.
+    0/1: "One copy of A, the allele associated with smoking more heavily among people who already smoke (about one extra cigarette per day per A allele, in European smokers). It does not affect whether someone takes up smoking."
+    1/1: "Two copies of A, the allele associated with smoking more heavily among people who already smoke (about one extra cigarette per day per A allele, in European smokers). It does not affect whether someone takes up smoking."
+  citation: Thorgeirsson 2008, Nature
+
+- id: apoe
+  kind: composite
+  gene: APOE
+  name: APOE haplotype
+  named: true
+  category: brain_nervous
+  tier: supported
+  members:
+    - rs429358
+    - rs7412
+  genotypes:
+    TT+CC: APOE e3/e3 — the most common form, baseline Alzheimer risk relative to e4.
+    CT+CC: APOE e3/e4 — one e4 allele. Associated with higher Alzheimer disease risk than e3/e3. Not a diagnosis.
+    CC+CC: APOE e4/e4 — two e4 alleles. The highest common-genotype Alzheimer risk. Not a diagnosis.
+    TT+CT: APOE e2/e3 — one e2 allele. Associated with lower Alzheimer risk than e3/e3.
+    TT+TT: APOE e2/e2 — two e2 alleles. Associated with type III hyperlipoproteinaemia risk in some people, and lower Alzheimer risk.
+    CT+CT: APOE e2/e4 — mixed haplotype. Alzheimer risk sits between e3/e3 and e3/e4 in most series.
+    CC+CT: APOE e1/e4 or a rare combination; treat as unresolved without a clinical APOE test.
+    CC+TT: APOE e1/e1 or a rare combination; treat as unresolved without a clinical APOE test.
+    CT+TT: APOE e1/e2 or a rare combination; treat as unresolved without a clinical APOE test.
+    unresolved: "APOE could not be determined: {missing} {not_covered}."
+  function: 'APOE helps transport lipids between cells and influences how the brain handles cholesterol and other fats.'
+  headline: 'A well-studied association, not a personal diagnosis.'
+  story: 'Reiman’s 2020 analysis compared APOE haplotypes with e3/e3 in a neuropathologically confirmed group of 5,007 non-Hispanic White participants. The odds ratios were 0.13 (95% CI 0.05–0.36) for e2/e2, 6.13 (5.08–7.41) for e3/e4, and 31.22 (16.59–58.75) for e4/e4; the paper also reported 0.39 for e2/e3 and 2.68 for e2/e4. These were group odds ratios from an autopsy series, not a personal risk or a diagnosis.'
+  topics: [apoe, heart_lipids]
+  limited:
+    labs:
+      - A standard lipid panel — total cholesterol and HDL
+    notes:
+      - text: 'In the Framingham Heart Study Original Cohort, APOE e2+ subjects had lower total cholesterol, higher HDL cholesterol and lower total:HDL cholesterol ratios than APOE e3 and e4+ subjects from midlife to late life. This is a group difference in that cohort, not a personal cholesterol level; a lipid panel measures yours, and what it means is a conversation with a doctor.'
+        citation: Downer 2014, Int J Environ Res Public Health
+  noteworthy_genotypes: ["CT+CC", "CC+CC", "TT+CT", "TT+TT", "CT+CT", "CC+CT", "CC+TT", "CT+TT"]
+  for_you:
+    TT+CC: "From this haplotype, about the same chance of Alzheimer disease as the baseline group in a large autopsy series of non-Hispanic White people. Not a diagnosis."
+    CT+CC: "You have a much higher chance of Alzheimer disease than people with two e3 copies, in a large autopsy series of non-Hispanic White people. Not a diagnosis."
+    CC+CC: "You have a much higher chance of Alzheimer disease than people with two e3 copies, in a large autopsy series of non-Hispanic White people. This is the highest common-genotype chance in that series. Not a diagnosis."
+    TT+CT: "You have a lower chance of Alzheimer disease than people with two e3 copies, in a large autopsy series of non-Hispanic White people. Not a diagnosis."
+    TT+TT: "You have a much lower chance of Alzheimer disease than people with two e3 copies, in a large autopsy series of non-Hispanic White people. A different lipid condition is the clinical concern for some people with this haplotype. Not a diagnosis."
+    CT+CT: "You have a higher chance of Alzheimer disease than people with two e3 copies, in a large autopsy series of non-Hispanic White people — sitting between e3/e3 and e3/e4. Not a diagnosis."
+    CC+CT: "This combination is rare. Treat Alzheimer chance from it as unknown without a clinical APOE test. Not a diagnosis."
+    CC+TT: "This combination is rare. Treat Alzheimer chance from it as unknown without a clinical APOE test. Not a diagnosis."
+    CT+TT: "This combination is rare. Treat Alzheimer chance from it as unknown without a clinical APOE test. Not a diagnosis."
+  citation: Reiman 2020, Nat Commun; Corder 1993, Science

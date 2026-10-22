@@ -1,0 +1,25 @@
+# The build context is uploaded to the Docker daemon in full, so excluding
+# genomic data here is a privacy control, not just a speed one: without this,
+# data/raw/AncestryDNA.txt is sent to the daemon on every build even though the
+# Dockerfile never COPYs it.
+data/
+results/
+resources/
+
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.bref3
+
+# examples/ is where the demo pattern invites files to live, so a real export
+# parked there must never reach the daemon in the build context. Only the one
+# vetted synthetic file is allowed through (the Dockerfile COPYs exactly it).
+examples/*
+!examples/demo-sample.txt

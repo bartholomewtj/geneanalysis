@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacogenomic summary — {{ result.provenance.sample_id }}</title>
+{#-
+  Length is deliberately not capped. This was measured (issue #26): a sample
+  with 19 callable genes prints to three A4 pages, and tightening the spacing
+  does not change that -- the drug lists do. Four genes carry most of the
+  height, G6PD alone listing 33 drugs.
+
+  The card is still not squeezed to a fixed page count, and there is still no
+  row limit — every gene, callable or not, appears. Drug cells are truncated at
+  eight names because a wall of sixty names is not readable and the full list
+  is one click away in report.html. Type stays at 10pt.
+-#}
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1rem; background: #ffffff; color: #111111;
+    font: 11pt/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 100%; }
+  h1 { font-size: 1.4rem; margin: 0 0 .2rem; }
+  h2 {
+    font-size: 1.05rem; margin: 1.2rem 0 .5rem;
+    padding-bottom: .3rem; border-bottom: 2px solid #111111;
+    page-break-after: avoid;
+  }
+  .sub { color: #333333; margin: 0 0 .8rem; font-size: .95rem; }
+  .instruction {
+    border: 2px solid #111111; padding: .7rem .9rem; margin: .8rem 0 1.2rem;
+    font-size: .95rem;
+  }
+  .instruction strong { display: block; margin-bottom: .3rem; }
+  .summary { border-left: 4px solid #111111; padding: .2rem 0 .2rem .8rem; margin: 0 0 1.1rem; }
+  .summary p { margin: .25rem 0; font-size: 1rem; }
+  /* This card is meant to be printed and handed to a prescriber, so the
+     warning has to survive being photocopied in black and white: heavy border
+     and bold text rather than a background colour. */
+  .synthetic {
+    border: 3px solid #111111; padding: .7rem .9rem; margin: 0 0 1rem;
+    font-size: .95rem; font-weight: 600;
+  }
+  .synthetic strong { display: block; margin-bottom: .3rem; font-size: 1.05rem; }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 10pt; margin: .4rem 0 1rem;
+  }
+  th, td {
+    text-align: left; padding: .4rem .5rem; border: 1px solid #666666;
+    vertical-align: top;
+  }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; background: #f5f5f5; }
+  tr { page-break-inside: avoid; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95em; }
+  .note { font-size: .9rem; color: #333333; margin: .4rem 0; }
+  .empty { font-style: italic; margin: .5rem 0; }
+  footer { margin-top: 1.5rem; padding-top: .6rem; border-top: 1px solid #666666; font-size: .8rem; color: #333333; }
+  @media print {
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+{%- if result.provenance.synthetic %}
+
+<div class="synthetic">
+  <strong>Synthetic demo data: not a real genome.</strong>
+  {% if result.provenance.source_files %}
+  This card was generated from <code>{{ result.provenance.source_files|join(", ") }}</code>.
+  {% else %}
+  This is synthetic demo data.
+  {% endif %}
+  It is not anybody's DNA. Do not file it in a record, and do not act on it.
+</div>
+{%- endif %}
+
+<h1>Pharmacogenomic summary</h1>
+<p class="sub">
+  Sample <code>{{ result.provenance.sample_id }}</code> ·
+  {{ result.provenance.source }}{% if result.provenance.chip %} · {{ result.provenance.chip }}{% endif %} ·
+  generated {{ rendered_at.strftime("%d %B %Y") }}{% if analysed_long_ago %} · data analysed {{ result.provenance.analysed_at.strftime("%d %B %Y") }}{% endif %}
+</p>
+
+<div class="instruction">
+  <strong>This is not a medical test. Do not file this card in a clinical record; it is not an accredited pharmacogenomic test.</strong>
+  <strong>For the prescriber or pharmacist.</strong>
+  {{ words.platform_lab_sentence }} They have not been confirmed by a clinical test. This card carries
+  <strong>no dosing advice</strong> — it exists so that a drug-gene interaction is known
+  about before a prescription is written, not to recommend a drug or a dose. If a listed
+  drug is being considered, CPIC guidance for that drug-gene pair (cpicpgx.org) is the
+  source to check, and confirmatory testing is the appropriate step before acting on
+  anything here.
+</div>
+{%- if pgx_card_summary %}
+<div class="summary">
+  {%- for line in pgx_card_summary %}
+  <p>{{ line }}</p>
+  {%- endfor %}
+</div>
+{%- endif %}
+{%- if profile_missing %}
+<div class="note">
+  <p>No profile supplied. Add <code>results/&lt;sample&gt;/profile.json</code> (age, sex at birth, medicines) for medication matching and age-based screening.</p>
+</div>
+{%- elif profile and profile.medications %}
+<div class="note">
+  <strong>Reported medications:</strong>
+  <ul>
+  {%- for m in profile.medications %}
+    <li>{{ m }}{% if m in unmatched_medications %} — listed, name not recognised{% endif %}</li>
+  {%- endfor %}
+  </ul>
+  <p>
+    Drugs listed under "Currently taking" are ones the person reported taking when
+    this card was generated. An empty "Currently taking" cell means no listed medication
+    was matched to that gene's drug names. A name this report did not recognise still
+    leaves the cell empty — an empty cell is not a statement that the person is not
+    taking the drug.
+  </p>
+</div>
+{%- endif %}
+
+<h2>Genes that could be called</h2>
+{%- if callable_pgx %}
+<table>
+  <thead>
+    <tr><th>Gene</th><th>Result (phenotype)</th><th>Diplotype</th><th>Drugs affected</th>{% if has_medication_list %}<th>Currently taking</th>{% endif %}<th>Evidence</th></tr>
+  </thead>
+  <tbody>
+  {%- for g in callable_pgx %}
+    {%- set phrase = g|pgx_phrase %}
+    <tr>
+      <td>{{ g.gene }}</td>
+      <td>
+        {{ phrase or g.phenotype or "No phenotype reported" }}
+        {%- if g.activity_score %}<br>activity score {{ g.activity_score }}{% endif %}
+      </td>
+      <td><code>{{ g.diplotype or "—" }}</code></td>
+      <td>{{ g.drugs|card_drugs or "None recorded" }}</td>
+      {% if has_medication_list %}<td>{{ taken_drugs.get(g.gene)|join("; ") if taken_drugs.get(g.gene) else "" }}</td>{% endif %}
+      <td>{{ "genotype result, not a metaboliser class" if phrase else ("Statistically imputed — weaker" if g.origin.value == "imputed" else "Directly measured") }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+{%- else %}
+<p class="empty">
+  No gene could be called from this data. That is a limitation of the input, not a
+  normal result.
+</p>
+{%- endif %}
+
+{%- if tagged_pgx %}
+<h2>Tagged proxy results (not sequenced types)</h2>
+<p class="note">
+  These are {{ words.tagged_proxy_noun }} used as proxies, not sequenced gene types. A negative result means that SNP was not detected — other variants in the gene were not tested.
+</p>
+<table>
+  <thead>
+    <tr><th>Gene</th><th>Result (phenotype)</th><th>Diplotype</th><th>Drugs affected</th>{% if has_medication_list %}<th>Currently taking</th>{% endif %}<th>Evidence</th></tr>
+  </thead>
+  <tbody>
+  {%- for g in tagged_pgx %}
+    {%- set phrase = g|pgx_phrase %}
+    <tr>
+      <td>{{ g.gene }}</td>
+      <td>
+        {{ phrase or g.phenotype or "No phenotype reported" }}
+        {%- if g.activity_score %}<br>activity score {{ g.activity_score }}{% endif %}
+      </td>
+      <td><code>{{ g.diplotype or "—" }}</code></td>
+      <td>{{ g.drugs|card_drugs or "None recorded" }}</td>
+      {% if has_medication_list %}<td>{{ taken_drugs.get(g.gene)|join("; ") if taken_drugs.get(g.gene) else "" }}</td>{% endif %}
+      <td>proxy SNP, not a sequenced type</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endif %}
+
+{%- if fda_label_flags %}
+<p><strong>Regulator labels ({{ fda_label_flags[0].regulator }}).</strong></p>
+<ul>
+{% for f in fda_label_flags %}
+  <li>{{ f.gene }}: {% if f.boxed_warning_drugs %}boxed warning — {{ f.boxed_warning_drugs|join(", ") }}{% endif %}{% if f.boxed_warning_drugs and f.dose_section_drugs %}; {% endif %}{% if f.dose_section_drugs %}dosage section — {{ f.dose_section_drugs|join(", ") }}{% endif %}</li>
+{% endfor %}
+</ul>
+<p class="note">{{ fda_label_caveat }}</p>
+{%- endif %}
+
+<h2>Genes that could NOT be called</h2>
+<p class="note">
+  These genes were refused rather than guessed. Nothing is known about them from
+  this data — treat each as untested, not as normal.
+</p>
+{%- if uncallable_pgx %}
+<table>
+  <thead>
+    <tr><th>Gene</th><th>Drugs affected</th>{% if has_medication_list %}<th>Currently taking</th>{% endif %}<th>Why</th><th>Positions on input</th></tr>
+  </thead>
+  <tbody>
+  {%- for g in uncallable_pgx %}
+    <tr>
+      <td>{{ g.gene }}</td>
+      <td>{{ g.drugs|card_drugs or "Not recorded" }}</td>
+      {% if has_medication_list %}<td>{{ taken_drugs.get(g.gene)|join("; ") if taken_drugs.get(g.gene) else "" }}</td>{% endif %}
+      <td>{{ g.uncallable_reason|short_gap(words) }}</td>
+      <td>{{ g|positions_on_chip }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+<p class="note">{{ pgx_reference_allele_note }}</p>
+{%- else %}
+<p class="empty">No genes were refused in this analysis.</p>
+{%- endif %}
+
+<footer>
+  Generated by gene-analyser from PharmCAT/CPIC annotations.
+  {% if result.provenance.just_prs_version or result.provenance.clinvar_file_date or result.provenance.pharmcat_version %}
+  Versions:
+  {%- if result.provenance.just_prs_version %} just-prs {{ result.provenance.just_prs_version }}.{% endif %}
+  {%- if result.provenance.clinvar_file_date %} ClinVar {{ result.provenance.clinvar_file_date }}.{% endif %}
+  {%- if result.provenance.pharmcat_version %} PharmCAT {{ result.provenance.pharmcat_version }}.{% endif %}
+  {% endif %}
+  This is not a clinical test result and has not been confirmed by an accredited laboratory.
+</footer>
+
+</main>
+</body>
+</html>

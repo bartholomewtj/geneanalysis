@@ -7,7 +7,7 @@ Local genetic analytics pipeline (`gene-analyser` CLI). GitHub `bartholomewtj/ge
 | Task | Read |
 |---|---|
 | Overview, live demo, setup, usage | `README.md` |
-| Architecture, domain invariants, traps | `docs/architecture.md`, `docs/invariants.md`, `docs/traps.md` |
+| Architecture, domain invariants, traps | `docs/architecture.md`, `docs/invariants.md`, `docs/traps.md`, `docs/hazard-log.md` |
 | Interactive maps and synthetic demo | `docs/index.html`, `docs/archify/`, `docs/demo/` |
 | Pipeline code | `src/gene_analyser/` |
 | Test suite and privacy guards | `tests/`, `scripts/hooks/pre-commit` |

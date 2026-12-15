@@ -44,6 +44,7 @@ These outputs are built from fake DNA and hosted live on GitHub Pages (with the 
 - **[Pharmacogenomic card](https://bartholomewtj.github.io/geneanalysis/demo/pgx-card.html)** — printable pharmacogenomic card for a GP or pharmacist
 - **[GP summary card](https://bartholomewtj.github.io/geneanalysis/demo/gp-card.html)** — printable carrier / confirmatory card for a GP
 - **[Landing-page preview](https://bartholomewtj.github.io/geneanalysis/demo/display-preview.html)** — filled landing-page preview (constructed fixture, not a pipeline run)
+- **[Pharmacogenomic FHIR bundle](https://bartholomewtj.github.io/geneanalysis/demo/pgx.fhir.json)** — the same constructed fixture's pharmacogenomic results as an HL7 FHIR R4 Genomics Reporting bundle (see [FHIR export](#fhir-export))
 - **[docs/demo/report.md](docs/demo/report.md)** — the same report in GitHub-rendered Markdown
 
 Each carries a synthetic banner. Half the demo report is empty on purpose:
@@ -60,10 +61,56 @@ Output lands in `results/<sample>/`:
 | `report.html` | Self-contained report. No network requests. |
 | `report.md` | Same content, for a terminal or a diff. |
 | `pgx-card.html` | Printable medicines card for a GP or pharmacist. |
+| `pgx.fhir.json` | The same pharmacogenomic results as an HL7 FHIR R4 bundle ([FHIR export](#fhir-export)). |
 | `gp-card.html` | Printable carrier / confirmatory card, when there is something to hand over. |
 
 A section with nothing to say is omitted. HTML folds; markdown is the same
 order, flat.
+
+## FHIR export
+
+Whenever the PGx card is written, `report` also writes `pgx.fhir.json`: an HL7
+FHIR R4 (4.0.1) `collection` Bundle following the
+[HL7 Genomics Reporting Implementation Guide](https://hl7.org/fhir/uv/genomics-reporting/STU3/)
+**3.0.0 (STU3)**, package `hl7.fhir.uv.genomics-reporting#3.0.0`.
+
+- One **GenomicReport** (`DiagnosticReport`, LOINC 51969-4) with the
+  not-a-medical-test disclaimer in `conclusion` and in a `test-disclaimer`
+  coded note.
+- Per called gene, a **Genotype** Observation (LOINC 84413-4; the diplotype in
+  CPIC/PharmVar star-allele nomenclature; the gene as an HGNC id) and a
+  **TherapeuticImplication** Observation carrying the CPIC phenotype (coded to
+  the IG's LOINC answers where one matches exactly, such as LA10317-8
+  "Intermediate metabolizer", and kept as text where none does) and the
+  medicines PharmCAT relates to it.
+- Every Observation says in `method.text` whether its genotype was measured
+  or imputed. Imputed ones also carry a note.
+
+The card's refusals carry over. Genes the input cannot call (CYP2D6, HLA
+typing, incomplete coverage) are **not emitted as results**, even when PharmCAT
+printed a diplotype. They are listed by name and reason in a
+`test-methodology` note, since the IG has no "not tested" genotype. Chip-tag
+proxies (HLA-B\*57:01, MT-RNR1) are exported as a Genotype only, never as a
+therapeutic implication. Everything is `preliminary`, not `final`. The patient
+is a placeholder: no name, identifier or sample id is exported, and the
+receiving system binds the report to its own Patient. UUIDs are derived from
+the result, so the same result always gives the same file.
+
+**Scope.** This is an export format, not a clinical integration. It does not
+emit dosing recommendations (`MedicationRecommendation` tasks), variant-level
+Observations, RxNorm codes for medicines, or a performing organisation, because
+no accredited laboratory performed the test. It has been validated with the
+official HL7 FHIR Validator on synthetic data only:
+
+```bash
+java -jar validator_cli.jar docs/demo/pgx.fhir.json -version 4.0.1 \
+    -ig hl7.fhir.uv.genomics-reporting#3.0.0
+```
+
+That run gives 0 errors. It gives three kinds of warning, all accepted:
+there is no `performer`, the validator's terminology service cannot check
+HGNC codes, and a CPIC phenotype with no exact LOINC answer is sent as text
+only. `scripts/render_fhir_demo.py` regenerates the demo.
 
 ## Setup
 
@@ -170,7 +217,8 @@ person. `report.html` includes information about relatives who did not consent;
 if a clinician needs to see it, keep the printout yourself. Do not send either
 file as an unencrypted email attachment, through a consumer chat app, or to a
 website that offers to “interpret” it. If you must send a file, encrypt it and
-give the password by a different route.
+give the password by a different route. The same applies to `pgx.fhir.json`:
+it is the PGx card in machine-readable form.
 
 `--relative` compares this sample with another already analysed on the same
 machine. Only do that with their agreement; the report then belongs to both of

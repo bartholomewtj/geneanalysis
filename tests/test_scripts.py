@@ -309,6 +309,34 @@ def test_hook_blocks_findings_json(tmp_path: Path, payload: dict):
     assert name in result.stderr
 
 
+def test_hook_blocks_a_renamed_fhir_bundle(tmp_path: Path):
+    from gene_analyser import fhir
+
+    bundle = {
+        "resourceType": "Bundle",
+        "entry": [
+            {
+                "resource": {
+                    "meta": {"profile": [fhir.PROFILE_GENOTYPE]},
+                    "subject": fhir.PLACEHOLDER_SUBJECT,
+                }
+            }
+        ],
+    }
+    name = _write(tmp_path, "notes.json", json.dumps(bundle))
+    result = run_hook(tmp_path, name)
+    assert result.returncode == 1
+    assert "FHIR genomics bundle" in result.stderr
+
+
+def test_hook_allows_a_doc_that_only_cites_the_ig(tmp_path: Path):
+    from gene_analyser import fhir
+
+    name = _write(tmp_path, "notes.md", f"Profiled against {fhir.PROFILE_GENOTYPE}.\n")
+    result = run_hook(tmp_path, name)
+    assert result.returncode == 0, result.stderr
+
+
 def test_hook_blocks_rendered_report_html(tmp_path: Path):
     content = (
         "<html><body><h1>Genetic analysis</h1>"
@@ -339,7 +367,9 @@ def test_hook_allows_doc_quoting_one_report_signature(tmp_path: Path):
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("filename", ["prs.json", "haplogroups.json", "panel.json"])
+@pytest.mark.parametrize(
+    "filename", ["prs.json", "haplogroups.json", "panel.json", "pgx.fhir.json"]
+)
 def test_hook_blocks_artifact_filename(tmp_path: Path, filename: str):
     name = _write(tmp_path, filename, "")
     result = run_hook(tmp_path, name)
@@ -500,7 +530,12 @@ DEMO_ARTIFACTS = [
     "docs/demo/pgx-card.html",
     "docs/demo/gp-card.html",
     "docs/demo/display-preview.html",
+    "docs/demo/pgx.fhir.json",
 ]
+
+# Exported from the constructed preview result rather than a pipeline run over
+# demo-sample.txt, so the hook keys their exemption on the preview label.
+PREVIEW_ARTIFACTS = {"docs/demo/display-preview.html", "docs/demo/pgx.fhir.json"}
 
 
 def _synthetic_report(
@@ -532,7 +567,7 @@ def _synthetic_report(
 @pytest.mark.parametrize("relpath", DEMO_ARTIFACTS)
 def test_hook_allows_the_committed_demo_artifacts(tmp_path: Path, relpath: str):
     """The exemption doing its job: right path, banner, demo provenance."""
-    is_preview = relpath == "docs/demo/display-preview.html"
+    is_preview = relpath in PREVIEW_ARTIFACTS
     name = _write(tmp_path, relpath, _synthetic_report(preview=is_preview))
     result = run_hook(tmp_path, name)
     assert result.returncode == 0, result.stderr
@@ -586,7 +621,7 @@ def test_hook_refuses_an_unbannered_artifact_at_a_demo_path(
 
     A real report copied to docs/demo/report.html has exactly this shape.
     """
-    is_preview = relpath == "docs/demo/display-preview.html"
+    is_preview = relpath in PREVIEW_ARTIFACTS
     name = _write(
         tmp_path, relpath, _synthetic_report(banner=False, preview=is_preview)
     )

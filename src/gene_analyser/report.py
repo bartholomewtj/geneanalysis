@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, TypedDict
 
 from jinja2 import Environment, FileSystemLoader
 
-from . import atomicio, carrier, medications, recommend
+from . import atomicio, carrier, fhir, medications, recommend
 from .actionability import Actionability
 from .categories import (
     category_for_clinical,
@@ -3075,14 +3075,18 @@ def write_all(result: AnalysisResult, settings: Settings) -> list[Path]:
     """Write every output format, returning the paths actually written.
 
     The pharmacogenomic card is omitted (and a leftover card is removed) when
-    there are no pharmacogenomic findings. The GP card is omitted (and a leftover
-    card is removed) when there are no carrier or confirmatory findings to hand
-    over. This can return two, three, or four paths.
+    there are no pharmacogenomic findings, and so is the FHIR bundle
+    (`pgx.fhir.json`) that travels with it. The GP card is omitted (and a
+    leftover card is removed) when there are no carrier or confirmatory findings
+    to hand over. This can return two to five paths.
     """
     paths = [write(result, settings), write_markdown(result, settings)]
     card = write_card(result, settings)
     if card is not None:
         paths.append(card)
+    bundle = fhir.write(result, settings)
+    if bundle is not None:
+        paths.append(bundle)
     gp_card = write_gp_card(result, settings)
     if gp_card is not None:
         paths.append(gp_card)

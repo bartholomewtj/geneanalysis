@@ -1,0 +1,728 @@
+{
+  "resourceType": "Bundle",
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:74d5c268-7c46-5710-92db-5b7867f8eb1d"
+  },
+  "type": "collection",
+  "timestamp": "2026-08-21T00:00:00+00:00",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:f5b834d2-f19b-5e02-a164-50ac43d45995",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "f5b834d2-f19b-5e02-a164-50ac43d45995",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Synthetic demo data: not a real genome. This is not a medical test. This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result. Genotyping arrays measure a small fraction of the genome, and imputed genotypes are statistical guesses, not observations. Do not use any result here to start, stop or change a medicine without confirmation by an accredited laboratory and interpretation by a clinician. 2 genes called, 1 tag SNP reported, 8 genes not reported (see the test-methodology note).</p><p>Not reported (untested): CYP2C9, CYP2D6, DPYD, G6PD, HLA-B, SLCO1B1, TPMT, UGT1A1.</p></div>"
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report-note",
+            "valueAnnotation": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/annotation-code",
+                  "valueCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/coded-annotation-types-cs",
+                        "code": "test-disclaimer",
+                        "display": "Test Disclaimer"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "This is not a medical test. This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result. Genotyping arrays measure a small fraction of the genome, and imputed genotypes are statistical guesses, not observations. Do not use any result here to start, stop or change a medicine without confirmation by an accredited laboratory and interpretation by a clinician."
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report-note",
+            "valueAnnotation": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/annotation-code",
+                  "valueCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/coded-annotation-types-cs",
+                        "code": "test-methodology",
+                        "display": "Test Methodology"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "Star-allele diplotypes called by PharmCAT from a consumer genotyping array and reported in CPIC/PharmVar nomenclature; phenotypes are CPIC terms. Each Observation states in method.text whether its genotype was measured or imputed. Dosing recommendations are not exported. Source: constructed preview (not a pipeline run)."
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report-note",
+            "valueAnnotation": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/annotation-code",
+                  "valueCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/coded-annotation-types-cs",
+                        "code": "test-methodology",
+                        "display": "Test Methodology"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "Not reported as results, because this input cannot support a call (treat as untested): CYP2C9: Defining positions were not all covered by the array.; CYP2D6: CYP2D6 activity depends on copy number an array cannot see.; DPYD: Defining positions were not all covered by the array.; G6PD: Defining positions were not all covered by the array.; HLA-B: HLA typing is not possible from this array.; SLCO1B1: Defining positions were not all covered by the array.; TPMT: Defining positions were not all covered by the array.; UGT1A1: Defining positions were not all covered by the array."
+            }
+          }
+        ],
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "51969-4",
+              "display": "Genetic analysis report"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "result": [
+          {
+            "reference": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec"
+          },
+          {
+            "reference": "urn:uuid:c3471029-5e78-52db-8db7-85068c2c67ba"
+          },
+          {
+            "reference": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79"
+          },
+          {
+            "reference": "urn:uuid:d283b859-d208-5f9b-852a-3849520eab74"
+          },
+          {
+            "reference": "urn:uuid:61ae3d22-c4b1-523e-99f5-9662022d2061"
+          }
+        ],
+        "conclusion": "Synthetic demo data: not a real genome. This is not a medical test. This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result. Genotyping arrays measure a small fraction of the genome, and imputed genotypes are statistical guesses, not observations. Do not use any result here to start, stop or change a medicine without confirmation by an accredited laboratory and interpretation by a clinician. 2 genes called, 1 tag SNP reported, 8 genes not reported (see the test-methodology note)."
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "2893a657-ba50-5373-8a13-7e91e6521bec",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>ABCG2 genotype: rs2231142 G/G.</p><p>Measured: called by PharmCAT from positions measured directly on a consumer genotyping array.</p></div>"
+        },
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "84413-4",
+              "display": "Genotype display name"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "valueCodeableConcept": {
+          "text": "ABCG2 rs2231142 G/G"
+        },
+        "method": {
+          "text": "Measured: called by PharmCAT from positions measured directly on a consumer genotyping array."
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48018-6",
+                  "display": "Gene studied [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://www.genenames.org",
+                  "code": "HGNC:74",
+                  "display": "ABCG2"
+                }
+              ],
+              "text": "ABCG2"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:c3471029-5e78-52db-8db7-85068c2c67ba",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "c3471029-5e78-52db-8db7-85068c2c67ba",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>ABCG2 rs2231142 G/G: Normal Function (CPIC term).</p><p>Measured: called by PharmCAT from positions measured directly on a consumer genotyping array.</p></div>"
+        },
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+              "code": "therapeutic-implication",
+              "display": "Therapeutic Implication"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "method": {
+          "text": "Measured: called by PharmCAT from positions measured directly on a consumer genotyping array."
+        },
+        "derivedFrom": [
+          {
+            "reference": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec"
+          }
+        ],
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "LA25393-2",
+                  "display": "Normal function"
+                }
+              ],
+              "text": "Normal Function"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+                  "code": "conclusion-string",
+                  "display": "Conclusion Text"
+                }
+              ]
+            },
+            "valueString": "ABCG2 rs2231142 G/G: Normal Function (CPIC term)."
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "51963-7",
+                  "display": "Medication assessed [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "text": "allopurinol"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "51963-7",
+                  "display": "Medication assessed [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "text": "rosuvastatin"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "01c776e0-02cb-5a34-8d97-cf093d82ed79",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>CYP2C19 genotype: *1/*2.</p><p>Measured: called by PharmCAT from positions measured directly on a consumer genotyping array.</p></div>"
+        },
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "84413-4",
+              "display": "Genotype display name"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "valueCodeableConcept": {
+          "text": "CYP2C19 *1/*2"
+        },
+        "method": {
+          "text": "Measured: called by PharmCAT from positions measured directly on a consumer genotyping array."
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48018-6",
+                  "display": "Gene studied [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://www.genenames.org",
+                  "code": "HGNC:2621",
+                  "display": "CYP2C19"
+                }
+              ],
+              "text": "CYP2C19"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:d283b859-d208-5f9b-852a-3849520eab74",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "d283b859-d208-5f9b-852a-3849520eab74",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>CYP2C19 *1/*2: Intermediate Metabolizer (CPIC term).</p><p>Measured: called by PharmCAT from positions measured directly on a consumer genotyping array.</p></div>"
+        },
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+              "code": "therapeutic-implication",
+              "display": "Therapeutic Implication"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "method": {
+          "text": "Measured: called by PharmCAT from positions measured directly on a consumer genotyping array."
+        },
+        "derivedFrom": [
+          {
+            "reference": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79"
+          }
+        ],
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+                  "code": "therapeutic-implication",
+                  "display": "Therapeutic Implication"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "LA10317-8",
+                  "display": "Intermediate metabolizer"
+                }
+              ],
+              "text": "Intermediate Metabolizer"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+                  "code": "conclusion-string",
+                  "display": "Conclusion Text"
+                }
+              ]
+            },
+            "valueString": "CYP2C19 *1/*2: Intermediate Metabolizer (CPIC term)."
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "51963-7",
+                  "display": "Medication assessed [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "text": "citalopram"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "51963-7",
+                  "display": "Medication assessed [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "text": "clopidogrel"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "51963-7",
+                  "display": "Medication assessed [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "text": "escitalopram"
+            }
+          }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:61ae3d22-c4b1-523e-99f5-9662022d2061",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "61ae3d22-c4b1-523e-99f5-9662022d2061",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
+          ],
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>HLA-B*57:01 genotype: rs2395029 T/T.</p><p>Measured: a single tag SNP measured directly on a consumer genotyping array and looked up by geneanalysis; not a PharmCAT star-allele call.</p></div>"
+        },
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "GE",
+                "display": "Genetics"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "84413-4",
+              "display": "Genotype display name"
+            }
+          ]
+        },
+        "subject": {
+          "type": "Patient",
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
+        },
+        "effectiveDateTime": "2026-08-21T00:00:00+00:00",
+        "issued": "2026-08-21T00:00:00+00:00",
+        "valueCodeableConcept": {
+          "text": "HLA-B*57:01 tag SNP rs2395029 T/T (not a HLA-B type)"
+        },
+        "method": {
+          "text": "Measured: a single tag SNP measured directly on a consumer genotyping array and looked up by geneanalysis; not a PharmCAT star-allele call."
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48018-6",
+                  "display": "Gene studied [ID]"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://www.genenames.org",
+                  "code": "HGNC:4932",
+                  "display": "HLA-B"
+                }
+              ],
+              "text": "HLA-B"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://hl7.org/fhir/uv/genomics-reporting/CodeSystem/tbd-codes-cs",
+                  "code": "conclusion-string",
+                  "display": "Conclusion Text"
+                }
+              ]
+            },
+            "valueString": "This SNP not detected; other variants not tested"
+          }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          },
+          {
+            "text": "Chip-tag proxy, not a star-allele call: one SNP stands in for the allele, and other variants in this gene were not tested. A negative tag is not clearance."
+          }
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "tag": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+        "code": "HTEST",
+        "display": "test health data"
+      }
+    ]
+  }
+}

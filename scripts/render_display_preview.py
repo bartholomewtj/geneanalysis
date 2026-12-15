@@ -178,12 +178,16 @@ def result() -> AnalysisResult:
                 phenotype="Intermediate Metabolizer",
                 drugs=["clopidogrel", "citalopram", "escitalopram"],
                 cpic_level_a_drugs=["clopidogrel"],
+                defining_positions_total=12,
+                defining_positions_missing=0,
             ),
             PgxFinding(
                 gene="ABCG2",
                 diplotype="rs2231142 G/G",
                 phenotype="Normal Function",
                 drugs=["allopurinol", "rosuvastatin"],
+                defining_positions_total=1,
+                defining_positions_missing=0,
             ),
             *[
                 PgxFinding(gene=gene, uncallable_reason=reason, drugs=drugs)

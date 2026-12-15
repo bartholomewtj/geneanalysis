@@ -60,6 +60,7 @@ Residual risk is the risk with the controls below in place.
 | G9 | Results from the wrong sample or an earlier run | 3 | 2 | Partly controlled, **open** |
 | G10 | A software error gives a wrong report quietly | 3 | 2 | Controlled |
 | G11 | An unwanted finding, or a report about a child | 3 | 3 | **Open** |
+| G12 | An exported FHIR result is filed or shown without its context | 4 | 2 | Controlled |
 
 ## Hazards
 
@@ -148,6 +149,8 @@ Residual risk is the risk with the controls below in place.
   ([`pgx.py:820`](https://github.com/bartholomewtj/geneanalysis/blob/66939fc222ed904d68381392298f242c6100a076/src/gene_analyser/pgx.py#L820-L827)),
   and an unaudited diplotype looks the same as an audited one on the card.
   Genes PharmCAT does not report at all (CYP2A6, for example) get no row.
+  The FHIR export (G12) does not carry this gap: it withholds any call whose
+  coverage was not audited as complete (`fhir.exportable`).
 - **Residual:** 3.
 - **Action:** refuse every diplotype when the audit cannot run, or mark it "not
   audited" on the card.
@@ -263,8 +266,12 @@ Residual risk is the risk with the controls below in place.
     and serves HTML only
     ([`viewer.py:117`](https://github.com/bartholomewtj/geneanalysis/blob/66939fc222ed904d68381392298f242c6100a076/src/gene_analyser/viewer.py#L117-L137)).
   - PharmCAT reads the input read-only.
+  - The FHIR export carries no name, sample id or file name for real input,
+    and the hook refuses a bundle by its content under any file name.
 - **Tests:** `test_privacy_hygiene.py::TestPrivacyHygiene`;
-  `test_scripts.py::test_hook_blocks_vcf_body`, `test_hook_blocks_findings_json`;
+  `test_scripts.py::test_hook_blocks_vcf_body`, `test_hook_blocks_findings_json`,
+  `test_hook_blocks_a_renamed_fhir_bundle`;
+  `test_fhir.py::TestPrivacy`;
   `test_report_layout.py::TestRendering::test_makes_no_external_requests`;
   `test_viewer.py::test_lan_without_token_is_refused`.
 - **Gaps:** the content hook is opt-in and CI does not run it. The containers
@@ -335,6 +342,35 @@ Residual risk is the risk with the controls below in place.
 - **Action:** make APOE and ACMG secondary findings opt-in, with a plain
   explanation before they are shown. Withhold adult-onset findings when the
   profile age is under 18.
+
+### G12. An exported FHIR result is filed or shown without its context
+
+- **Cause:** `pgx.fhir.json` is machine-readable. A receiving system can import
+  it, and can show one Observation on its own, away from the report and its
+  disclaimer.
+- **Effect:** a consumer-array call is filed or read as an accredited
+  laboratory result, or an absent call is read as normal.
+- **Severity / likelihood:** Major. High without controls, Very low with them.
+- **Controls** (`src/gene_analyser/fhir.py`):
+  - Every resource is `preliminary`, never `final`, and the placeholder
+    patient says the bundle must not be filed in a clinical record.
+  - Every Observation carries its own note: its origin (measured, imputed or
+    mixed) and "Not a medical test … Do not file as a laboratory result". The
+    report carries the full disclaimer in `conclusion` and a coded note.
+  - Refused genes, genes with no diplotype and calls whose star-allele
+    coverage was not audited as complete are never exported as results. They
+    are named with their reason in a methodology note.
+  - Tag SNPs export as a genotype only, never as a therapeutic implication,
+    and the value says the gene was not typed.
+  - Synthetic input is tagged as test data.
+- **Tests:** `test_fhir.py`, including
+  `test_an_unaudited_call_is_never_a_result`,
+  `test_a_refused_gene_is_never_a_result`,
+  `test_every_observation_carries_the_caution_on_its_own`,
+  `test_a_tag_snp_is_a_genotype_without_a_therapeutic_implication`. The demo
+  bundle validates with 0 errors against Genomics Reporting 3.0.0.
+- **Residual:** 2. A receiving system can still strip the notes. Nothing in a
+  file can stop that.
 
 ## Open actions
 

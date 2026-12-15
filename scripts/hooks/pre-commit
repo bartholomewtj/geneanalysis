@@ -127,7 +127,10 @@ for file in $files; do
                 continue
             fi
             ;;
-        docs/demo/display-preview.html)
+        # The FHIR demo is exported from the same constructed result as the
+        # preview (scripts/render_fhir_demo.py). fhir.py writes the banner and
+        # the source file name only when provenance.synthetic is set.
+        docs/demo/display-preview.html|docs/demo/pgx.fhir.json)
             git show ":$file" 2>/dev/null > "$tmp" || : > "$tmp"
             [ -s "$tmp" ] || cat "$file" > "$tmp" 2>/dev/null || : > "$tmp"
             if grep -q 'Synthetic demo data: not a real genome' "$tmp" &&
@@ -145,7 +148,8 @@ for file in $files; do
     case "$base" in
         report.html|report.md|prs.json|clinical.json|pgx.json|ancestry.json|\
 haplogroups.json|panel.json|\
-provenance.json|imputation_qc.json|pgx-card.html|pgx-card.pdf|gp-card.html|profile.json|\
+provenance.json|imputation_qc.json|pgx-card.html|pgx-card.pdf|pgx.fhir.json|\
+gp-card.html|profile.json|\
 *.vcf|*.vcf.gz|*.vcf.gz.tbi|*.bcf)
             blocked="$blocked\n  $file (pipeline artifact filename)"
             continue
@@ -245,6 +249,17 @@ provenance.json|imputation_qc.json|pgx-card.html|pgx-card.pdf|gp-card.html|profi
     fi
     if [ "$has_heading" -eq 1 ] && [ "$has_disclaimer" -eq 1 ]; then
         blocked="$blocked\n  $file (rendered analysis report)"
+        continue
+    fi
+
+    # Rule G: an exported FHIR bundle (fhir.py), whatever it is named. Requires
+    # a Genomics Reporting profile URL together with the export's placeholder
+    # patient wording, so a doc that only cites the IG stays committable. The
+    # patterns are split ('a''b') so this hook does not match its own text.
+    if grep -q 'genomics-reporting/Structure''Definition/' "$tmp" 2>/dev/null &&
+       grep -q 'Placeholder patient: no ''identity is exported' "$tmp" 2>/dev/null
+    then
+        blocked="$blocked\n  $file (FHIR genomics bundle)"
         continue
     fi
 done

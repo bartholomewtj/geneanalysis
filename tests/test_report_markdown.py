@@ -624,6 +624,7 @@ class TestWriting:
             "report.html",
             "report.md",
             "pgx-card.html",
+            "pgx.fhir.json",
             "gp-card.html",
         }
         assert all(p.exists() for p in paths)

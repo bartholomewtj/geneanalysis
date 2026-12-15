@@ -1,18 +1,18 @@
-# geneanalysis (public) — map
+# geneanalysis — repo map
 
-Public distribution of the gene-analyser local pipeline.
-Upstream is `Projects\geneanalysis` (`bartholomewtj/gene-analyser`).
-GitHub `bartholomewtj/geneanalysis`. Not medical care.
+Local genetic analytics pipeline (`gene-analyser` CLI). GitHub `bartholomewtj/geneanalysis`. Not medical care.
 
 ## Go here for
 
 | Task | Read |
 |---|---|
-| What it is, demo, how to run | `README.md` |
-| Architecture, invariants, traps | `docs/architecture.md`, `docs/invariants.md`, `docs/traps.md` |
-| Pipeline code | `src/gene_analyser/`; tests in `tests/` |
+| Overview, live demo, setup, usage | `README.md` |
+| Architecture, domain invariants, traps | `docs/architecture.md`, `docs/invariants.md`, `docs/traps.md` |
+| Interactive maps and synthetic demo | `docs/index.html`, `docs/archify/`, `docs/demo/` |
+| Pipeline code | `src/gene_analyser/` |
+| Test suite and privacy guards | `tests/`, `scripts/hooks/pre-commit` |
 
 ## Standing rules
 
-- Never commit genomic data, raw exports, VCFs, or real sample results.
-- Upstream changes land in `Projects\geneanalysis` first, then pull over here.
+- Never commit personal genomic data, raw exports, VCFs, `profile.json`, or real sample results under `data/raw/` or `results/`.
+- Keep the repo self-contained and public-safe (`tests/test_privacy_hygiene.py` enforces this in CI).

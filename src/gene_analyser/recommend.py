@@ -722,6 +722,251 @@ def _zygosity_phrase(zygosity: str | None) -> str:
     return zygosity or "an unspecified call"
 
 
+def _clinvar_source(finding: ClinicalFinding, variant: str) -> str:
+    """The card's source line: the ClinVar variation id, else the variant itself."""
+    return (
+        f"ClinVar {finding.clinvar_variation_id}"
+        if finding.clinvar_variation_id
+        else f"ClinVar {variant}"
+    )
+
+
+def _artifact_recommendation(
+    finding: ClinicalFinding, variant: str, label: str, words: SourceWords
+) -> Recommendation:
+    """A "no action" data-quality card for a probable genotyping artifact."""
+    # Deliberately not a confirmatory-testing item. Telling someone to
+    # take a probable artifact to a genetics service converts a
+    # measurement error into a frightening appointment, and the
+    # arithmetic behind the call says it is an error. It is reported
+    # rather than dropped so the reader can see what the input produced
+    # and why it was set aside.
+    return Recommendation(
+        title=f"{variant} in {finding.gene or 'an unnamed gene'}: probable genotyping artifact",
+        action=(
+            "No action. This is reported for transparency, not as a "
+            "finding. It does not warrant testing, and it is not a "
+            "reason for concern."
+        ),
+        rationale=(
+            f"{words.platform_noun_cap} called {variant} as "
+            f"{_zygosity_phrase(finding.zygosity)} and "
+            f"ClinVar classifies it as "
+            f"{_plain_clnsig(finding.clinical_significance)} "
+            f"({label}). "
+            f"{finding.artifact_reason}"
+        ),
+        meaning=(
+            f"{words.produced_a_call} that looks like a platform "
+            "error, not a real variant. Day to day: ignore it. It is "
+            "listed so a missing row is not read as a clean result."
+        ),
+        category=Category.DATA_QUALITY,
+        grade=EvidenceGrade.INSUFFICIENT,
+        source=_clinvar_source(finding, variant),
+        citation=CLINVAR_CITATION,
+        finding_ref=variant,
+        gene=_gene_symbol(finding),
+        caveats=[
+            "Several such calls in one report "
+            f"{words.points_at_platform} "
+            "at the person. Rare pathogenic sites are exactly where a "
+            "genotyping platform's error rate becomes visible.",
+            "If a specific condition here is a genuine concern for "
+            "family-history reasons, that is a conversation worth "
+            "having on its own merits — not because of this call.",
+        ],
+    )
+
+
+def _quiet_carrier_recommendation(
+    finding: ClinicalFinding,
+    variant: str,
+    label: str,
+    grade: EvidenceGrade,
+    words: SourceWords,
+    rare_het_af: float,
+) -> Recommendation:
+    """A "mention it if planning a family" card for carrier status in a recessive gene."""
+    # #36, #243: a single het in a recessive gene is carrier
+    # status. The loud confirmatory + family pair is for
+    # everything else, including a compound het in the same gene.
+    caveats = [
+        words.not_diagnostic,
+        PENETRANCE_VARIES,
+    ]
+    if finding.frequency_caveat:
+        caveats.append(finding.frequency_caveat)
+    rare_caveat = rare_het_caveat(finding, rare_het_af)
+    if rare_caveat:
+        caveats.append(rare_caveat)
+
+    symbol = _gene_symbol(finding)
+    if symbol in QUIET_CARRIER_GENES:
+        carrier_sentence = (
+            f"One copy in {finding.gene} is carrier status, not the disease genotype."
+        )
+    else:
+        source = finding.inheritance_source or "The consulted source"
+        carrier_sentence = (
+            f"{source} records {finding.gene} as autosomal recessive, "
+            "so one copy is carrier status rather than the disease genotype."
+        )
+
+    return Recommendation(
+        title=_clinical_title("carrier", finding, variant),
+        action=(
+            "This is carrier status. Mention it if you are planning "
+            "a family. It does not, on its own, need confirmatory "
+            "testing or a genetics appointment."
+        ),
+        meaning=_carrier_meaning(finding),
+        rationale=(
+            f"{words.called_lead} {variant} as "
+            f"{_zygosity_phrase(finding.zygosity)}. "
+            f"ClinVar classifies it as "
+            f"{_plain_clnsig(finding.clinical_significance)} "
+            f"({label}), with {finding.review_stars} review star"
+            f"{'s' if finding.review_stars != 1 else ''}. "
+            f"{carrier_sentence}"
+        ),
+        category=Category.FAMILY,
+        grade=grade,
+        source=_clinvar_source(finding, variant),
+        citation=CLINVAR_CITATION,
+        finding_ref=variant,
+        gene=_gene_symbol(finding),
+        caveats=caveats,
+    )
+
+
+def _heterozygous_mode_caveat(finding: ClinicalFinding) -> str:
+    """What one copy means for this gene's recorded mode of inheritance."""
+    mode = _inheritance_mode(finding)
+    if mode == "AR":
+        return (
+            "Two variants in the same recessive gene were called, which is "
+            "the disease genotype rather than carrier status if both are real "
+            "and on different copies — confirmation settles that too."
+        )
+    elif mode == "AD":
+        source = finding.inheritance_source or "The consulted source"
+        gene_name = finding.gene or "this gene"
+        return (
+            f"{source} records {gene_name} as autosomal dominant, so one copy is "
+            "the disease genotype rather than carrier status. That makes "
+            "confirming the call in an accredited laboratory the whole of the "
+            "right next step."
+        )
+    elif mode == "XL":
+        return (
+            "This gene is X-linked. In a person with two X chromosomes one copy is "
+            "usually carrier status, but some carriers do have symptoms, so this is "
+            "not treated as carrier status alone."
+        )
+    elif mode == "mixed":
+        return (
+            "More than one inheritance mode is recorded for this gene, so one copy may "
+            "or may not be enough to cause the condition. A clinician can establish "
+            "which applies here."
+        )
+    else:
+        return (
+            "This is a heterozygous call. For a recessive condition that "
+            "means carrier status, which is usually relevant to relatives "
+            "and reproductive planning rather than to personal health. "
+            "Inheritance mode is not recorded here — a clinician can "
+            "establish it for this specific condition."
+        )
+
+
+def _confirm_recommendation(
+    finding: ClinicalFinding,
+    variant: str,
+    label: str,
+    grade: EvidenceGrade,
+    words: SourceWords,
+    rare_caveat: str | None,
+) -> Recommendation:
+    """A "confirm in an accredited lab" card for a measured pathogenic call."""
+    caveats = [
+        words.not_diagnostic,
+        PENETRANCE_VARIES,
+    ]
+    if finding.zygosity == "heterozygous":
+        caveats.append(_heterozygous_mode_caveat(finding))
+    if finding.frequency_caveat:
+        caveats.append(finding.frequency_caveat)
+    if rare_caveat:
+        caveats.append(rare_caveat)
+
+    return Recommendation(
+        title=_clinical_title("confirm", finding, variant),
+        action=(
+            "Take this to your GP or a clinical genetics service and ask "
+            "for confirmatory testing in an accredited diagnostic "
+            "laboratory. Do not change anything on the basis of this "
+            "result alone."
+        ),
+        meaning=_confirm_meaning(finding, words),
+        rationale=(
+            f"{words.called_lead} {variant} as "
+            f"{_zygosity_phrase(finding.zygosity)}. "
+            f"ClinVar classifies it as "
+            f"{_plain_clnsig(finding.clinical_significance)} "
+            f"({label}), with {finding.review_stars} review star"
+            f"{'s' if finding.review_stars != 1 else ''}."
+        ),
+        category=Category.CONFIRMATORY,
+        grade=grade,
+        source=_clinvar_source(finding, variant),
+        citation=CLINVAR_CITATION,
+        finding_ref=variant,
+        gene=_gene_symbol(finding),
+        caveats=caveats,
+    )
+
+
+def _family_recommendation(
+    finding: ClinicalFinding,
+    variant: str,
+    label: str,
+    grade: EvidenceGrade,
+    words: SourceWords,
+    rare_caveat: str | None,
+) -> Recommendation:
+    """An "if confirmed, tell relatives" card paired with a heterozygous confirm."""
+    family_caveats = [
+        words.not_diagnostic,
+        "Confirm the variant before raising it with relatives. An "
+        f"{words.unconfirmed_call} can cause real distress for no reason.",
+    ]
+    if rare_caveat:
+        family_caveats.append(rare_caveat)
+    return Recommendation(
+        title=_clinical_title("family", finding, variant),
+        action=(
+            "If confirmed, ask about implications for blood relatives "
+            "and, if relevant, reproductive carrier screening for a "
+            "partner."
+        ),
+        meaning=_family_meaning(finding, words),
+        rationale=(
+            f"One copy of a "
+            f"{_plain_clnsig(finding.clinical_significance)} variant "
+            f"in {label} may be shared by first-degree relatives, who "
+            "each have roughly a 50% chance of carrying it."
+        ),
+        category=Category.FAMILY,
+        grade=grade,
+        source=_clinvar_source(finding, variant),
+        citation=CLINVAR_CITATION,
+        finding_ref=variant,
+        gene=_gene_symbol(finding),
+        caveats=family_caveats,
+    )
+
+
 def from_clinical(
     findings: list[ClinicalFinding],
     *,
@@ -741,7 +986,6 @@ def from_clinical(
     appointment. Compound hets stay loud.
     """
     words = source_words(source_kind)
-    not_diag = words.not_diagnostic
     out: list[Recommendation] = []
     het_counts = _measured_het_counts(findings)
     for finding in findings:
@@ -754,54 +998,7 @@ def from_clinical(
         )
 
         if finding.artifact_reason:
-            # Deliberately not a confirmatory-testing item. Telling someone to
-            # take a probable artifact to a genetics service converts a
-            # measurement error into a frightening appointment, and the
-            # arithmetic behind the call says it is an error. It is reported
-            # rather than dropped so the reader can see what the input produced
-            # and why it was set aside.
-            out.append(
-                Recommendation(
-                    title=f"{variant} in {finding.gene or 'an unnamed gene'}: probable genotyping artifact",
-                    action=(
-                        "No action. This is reported for transparency, not as a "
-                        "finding. It does not warrant testing, and it is not a "
-                        "reason for concern."
-                    ),
-                    rationale=(
-                        f"{words.platform_noun_cap} called {variant} as "
-                        f"{_zygosity_phrase(finding.zygosity)} and "
-                        f"ClinVar classifies it as "
-                        f"{_plain_clnsig(finding.clinical_significance)} "
-                        f"({label}). "
-                        f"{finding.artifact_reason}"
-                    ),
-                    meaning=(
-                        f"{words.produced_a_call} that looks like a platform "
-                        "error, not a real variant. Day to day: ignore it. It is "
-                        "listed so a missing row is not read as a clean result."
-                    ),
-                    category=Category.DATA_QUALITY,
-                    grade=EvidenceGrade.INSUFFICIENT,
-                    source=(
-                        f"ClinVar {finding.clinvar_variation_id}"
-                        if finding.clinvar_variation_id
-                        else f"ClinVar {variant}"
-                    ),
-                    citation=CLINVAR_CITATION,
-                    finding_ref=variant,
-                    gene=_gene_symbol(finding),
-                    caveats=[
-                        "Several such calls in one report "
-                        f"{words.points_at_platform} "
-                        "at the person. Rare pathogenic sites are exactly where a "
-                        "genotyping platform's error rate becomes visible.",
-                        "If a specific condition here is a genuine concern for "
-                        "family-history reasons, that is a conversation worth "
-                        "having on its own merits — not because of this call.",
-                    ],
-                )
-            )
+            out.append(_artifact_recommendation(finding, variant, label, words))
             continue
 
         if finding.origin is GenotypeOrigin.IMPUTED:
@@ -812,178 +1009,21 @@ def from_clinical(
             continue
 
         if _is_quiet_carrier(finding, het_counts):
-            # #36, #243: a single het in a recessive gene is carrier
-            # status. The loud confirmatory + family pair is for
-            # everything else, including a compound het in the same gene.
-            caveats = [
-                not_diag,
-                PENETRANCE_VARIES,
-            ]
-            if finding.frequency_caveat:
-                caveats.append(finding.frequency_caveat)
-            rare_caveat = rare_het_caveat(finding, rare_het_af)
-            if rare_caveat:
-                caveats.append(rare_caveat)
-
-            symbol = _gene_symbol(finding)
-            if symbol in QUIET_CARRIER_GENES:
-                carrier_sentence = (
-                    f"One copy in {finding.gene} is carrier status, not "
-                    "the disease genotype."
-                )
-            else:
-                source = finding.inheritance_source or "The consulted source"
-                carrier_sentence = (
-                    f"{source} records {finding.gene} as autosomal recessive, "
-                    "so one copy is carrier status rather than the disease genotype."
-                )
-
             out.append(
-                Recommendation(
-                    title=_clinical_title("carrier", finding, variant),
-                    action=(
-                        "This is carrier status. Mention it if you are planning "
-                        "a family. It does not, on its own, need confirmatory "
-                        "testing or a genetics appointment."
-                    ),
-                    meaning=_carrier_meaning(finding),
-                    rationale=(
-                        f"{words.called_lead} {variant} as "
-                        f"{_zygosity_phrase(finding.zygosity)}. "
-                        f"ClinVar classifies it as "
-                        f"{_plain_clnsig(finding.clinical_significance)} "
-                        f"({label}), with {finding.review_stars} review star"
-                        f"{'s' if finding.review_stars != 1 else ''}. "
-                        f"{carrier_sentence}"
-                    ),
-                    category=Category.FAMILY,
-                    grade=grade,
-                    source=(
-                        f"ClinVar {finding.clinvar_variation_id}"
-                        if finding.clinvar_variation_id
-                        else f"ClinVar {variant}"
-                    ),
-                    citation=CLINVAR_CITATION,
-                    finding_ref=variant,
-                    gene=_gene_symbol(finding),
-                    caveats=caveats,
+                _quiet_carrier_recommendation(
+                    finding, variant, label, grade, words, rare_het_af
                 )
             )
             continue
 
-        caveats = [
-            not_diag,
-            PENETRANCE_VARIES,
-        ]
-        if finding.zygosity == "heterozygous":
-            mode = _inheritance_mode(finding)
-            if mode == "AR":
-                caveats.append(
-                    "Two variants in the same recessive gene were called, which is "
-                    "the disease genotype rather than carrier status if both are real "
-                    "and on different copies — confirmation settles that too."
-                )
-            elif mode == "AD":
-                source = finding.inheritance_source or "The consulted source"
-                gene_name = finding.gene or "this gene"
-                caveats.append(
-                    f"{source} records {gene_name} as autosomal dominant, so one copy is "
-                    "the disease genotype rather than carrier status. That makes "
-                    "confirming the call in an accredited laboratory the whole of the "
-                    "right next step."
-                )
-            elif mode == "XL":
-                caveats.append(
-                    "This gene is X-linked. In a person with two X chromosomes one copy is "
-                    "usually carrier status, but some carriers do have symptoms, so this is "
-                    "not treated as carrier status alone."
-                )
-            elif mode == "mixed":
-                caveats.append(
-                    "More than one inheritance mode is recorded for this gene, so one copy may "
-                    "or may not be enough to cause the condition. A clinician can establish "
-                    "which applies here."
-                )
-            else:
-                caveats.append(
-                    "This is a heterozygous call. For a recessive condition that "
-                    "means carrier status, which is usually relevant to relatives "
-                    "and reproductive planning rather than to personal health. "
-                    "Inheritance mode is not recorded here — a clinician can "
-                    "establish it for this specific condition."
-                )
-        if finding.frequency_caveat:
-            caveats.append(finding.frequency_caveat)
         rare_caveat = rare_het_caveat(finding, rare_het_af)
-        if rare_caveat:
-            caveats.append(rare_caveat)
-
         out.append(
-            Recommendation(
-                title=_clinical_title("confirm", finding, variant),
-                action=(
-                    "Take this to your GP or a clinical genetics service and ask "
-                    "for confirmatory testing in an accredited diagnostic "
-                    "laboratory. Do not change anything on the basis of this "
-                    "result alone."
-                ),
-                meaning=_confirm_meaning(finding, words),
-                rationale=(
-                    f"{words.called_lead} {variant} as "
-                    f"{_zygosity_phrase(finding.zygosity)}. "
-                    f"ClinVar classifies it as "
-                    f"{_plain_clnsig(finding.clinical_significance)} "
-                    f"({label}), with {finding.review_stars} review star"
-                    f"{'s' if finding.review_stars != 1 else ''}."
-                ),
-                category=Category.CONFIRMATORY,
-                grade=grade,
-                source=(
-                    f"ClinVar {finding.clinvar_variation_id}"
-                    if finding.clinvar_variation_id
-                    else f"ClinVar {variant}"
-                ),
-                citation=CLINVAR_CITATION,
-                finding_ref=variant,
-                gene=_gene_symbol(finding),
-                caveats=caveats,
-            )
+            _confirm_recommendation(finding, variant, label, grade, words, rare_caveat)
         )
-
         if finding.zygosity == "heterozygous" and finding.conditions:
-            family_caveats = [
-                not_diag,
-                "Confirm the variant before raising it with relatives. An "
-                f"{words.unconfirmed_call} can cause real distress for no reason.",
-            ]
-            if rare_caveat:
-                family_caveats.append(rare_caveat)
             out.append(
-                Recommendation(
-                    title=_clinical_title("family", finding, variant),
-                    action=(
-                        "If confirmed, ask about implications for blood relatives "
-                        "and, if relevant, reproductive carrier screening for a "
-                        "partner."
-                    ),
-                    meaning=_family_meaning(finding, words),
-                    rationale=(
-                        f"One copy of a "
-                        f"{_plain_clnsig(finding.clinical_significance)} variant "
-                        f"in {label} may be shared by first-degree relatives, who "
-                        "each have roughly a 50% chance of carrying it."
-                    ),
-                    category=Category.FAMILY,
-                    grade=grade,
-                    source=(
-                        f"ClinVar {finding.clinvar_variation_id}"
-                        if finding.clinvar_variation_id
-                        else f"ClinVar {variant}"
-                    ),
-                    citation=CLINVAR_CITATION,
-                    finding_ref=variant,
-                    gene=_gene_symbol(finding),
-                    caveats=family_caveats,
+                _family_recommendation(
+                    finding, variant, label, grade, words, rare_caveat
                 )
             )
     return out

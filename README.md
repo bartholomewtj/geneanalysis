@@ -8,6 +8,8 @@ variants, polygenic scores with ancestry-matched percentiles, and a curated
 variant panel. Everything runs on the machine that holds the export. Your
 genotypes are never uploaded.
 
+**Live interactive overview:** [Architecture maps and synthetic demo](https://bartholomewtj.github.io/geneanalysis/)
+
 > **This is not a medical test.** Arrays measure a small fraction of the
 > genome. Imputed genotypes are statistical guesses, not observations. Do not
 > use any finding here to make a health decision without confirmation by an
@@ -20,29 +22,29 @@ is gated on coverage rather than a confident-looking posterior.
 
 ## How it fits together
 
-Open the HTML in a browser to pan, zoom, and step through views. GitHub will not run them in the README.
+Open any map directly in your browser to pan, zoom, and step through guided views (or browse the [live overview](https://bartholomewtj.github.io/geneanalysis/)).
 
-[Runtime](docs/archify/runtime.html) — Windows host, Docker, `cli.run`, host PharmCAT, Beagle, just-prs.
+[Runtime (interactive)](https://bartholomewtj.github.io/geneanalysis/archify/runtime.html) — Windows host, Docker, `cli.run`, host PharmCAT, Beagle, just-prs.
 
 ![Runtime](docs/archify/runtime.png)
 
-[Pipeline](docs/archify/pipeline.html) — ingest → score → annotate → panel → report, then PharmCAT. Scores below the floors are withheld; genes the array cannot see are refused.
+[Pipeline (interactive)](https://bartholomewtj.github.io/geneanalysis/archify/pipeline.html) — ingest → score → annotate → panel → report, then PharmCAT. Scores below the floors are withheld; genes the array cannot see are refused.
 
 ![Pipeline](docs/archify/pipeline.png)
 
-[Two genotype artifacts](docs/archify/genotypes.html) — raw export vs genotyped VCF vs imputed VCF, and which stage reads which.
+[Two genotype artifacts (interactive)](https://bartholomewtj.github.io/geneanalysis/archify/genotypes.html) — raw export vs genotyped VCF vs imputed VCF, and which stage reads which.
 
 ![Two genotype artifacts](docs/archify/genotypes.png)
 
 ## Look at a demo first
 
-These files are in the repo, built from fake DNA:
+These outputs are built from fake DNA and hosted live on GitHub Pages (with the source files committed under `docs/demo/`):
 
-- **[docs/demo/report.md](docs/demo/report.md)** — the full report (renders on GitHub)
-- **[docs/demo/report.html](docs/demo/report.html)** — the same report as a page (download and open)
-- **[docs/demo/pgx-card.html](docs/demo/pgx-card.html)** — printable pharmacogenomic card
-- **[docs/demo/gp-card.html](docs/demo/gp-card.html)** — printable carrier / confirmatory card for a GP
-- **[docs/demo/display-preview.html](docs/demo/display-preview.html)** — filled landing-page preview (download and open)
+- **[Live HTML report](https://bartholomewtj.github.io/geneanalysis/demo/report.html)** — the full self-contained report page
+- **[Pharmacogenomic card](https://bartholomewtj.github.io/geneanalysis/demo/pgx-card.html)** — printable pharmacogenomic card for a GP or pharmacist
+- **[GP summary card](https://bartholomewtj.github.io/geneanalysis/demo/gp-card.html)** — printable carrier / confirmatory card for a GP
+- **[Landing-page preview](https://bartholomewtj.github.io/geneanalysis/demo/display-preview.html)** — filled landing-page preview (constructed fixture, not a pipeline run)
+- **[docs/demo/report.md](docs/demo/report.md)** — the same report in GitHub-rendered Markdown
 
 Each carries a synthetic banner. Half the demo report is empty on purpose:
 invented rsIDs cannot support scores or ancestry, and five seeded rows are not

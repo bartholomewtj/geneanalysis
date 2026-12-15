@@ -133,20 +133,11 @@ that it did.
 
 **Never commit genomic data.** `.gitignore` covers `data/`, `results/`,
 `resources/` (the `snps` download cache) and VCF/PLINK extensions. These files
-are both large and personally identifying. See "Personal data is local-only"
-below for the full rule.
+are both large and personally identifying.
 
-`results/mva/` is the MVA hackathon child's genome, not a product fixture.
-Do not analyse it in this repo or mix it with Bart's sample. Kit and spec:
-`Projects\hackathons\rare-disease` (`CLAUDE.md`, then `SPEC.md`).
-
-**`AGENTS.md` and `GEMINI.md` were removed, and stay removed.** If either
-reappears at the repo root, an agent tool's `/init` wrote it, not you -- delete
-rather than fix. Both were byte-identical 427-byte stubs that said nothing but
-"read CLAUDE.md", and the template those tools write links this repo at the
-private `C:\claudeOS` layout it was generated beside. This file is the single
-working agreement. Both names are now in `.gitignore`, so a regenerated stub
-cannot be committed by accident; a real one would need `git add -f`.
+**`AGENTS.md` and `GEMINI.md` stay untracked.** If an agent tool's `/init`
+generates stub files at the repo root, delete them rather than committing
+them; both names are in `.gitignore`.
 
 ## Windows PowerShell traps
 

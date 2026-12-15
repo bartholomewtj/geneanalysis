@@ -224,6 +224,9 @@ it is the PGx card in machine-readable form.
 machine. Only do that with their agreement; the report then belongs to both of
 you.
 
+The clinical risks, which ones the code controls and which are still open, are in the
+[hazard log](docs/hazard-log.md).
+
 ## Optional
 
 **Profile** — copy `examples/profile.example.json` to

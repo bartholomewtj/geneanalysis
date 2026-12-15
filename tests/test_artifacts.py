@@ -32,8 +32,8 @@ from gene_analyser.clinvar import (
     frequency_unknown_caveat,
     implausible_homozygote,
 )
-from gene_analyser.gnomad import PopulationFrequency
 from gene_analyser.config import Settings
+from gene_analyser.gnomad import PopulationFrequency
 from gene_analyser.models import (
     AnalysisResult,
     ClinicalFinding,
@@ -41,7 +41,7 @@ from gene_analyser.models import (
     GenotypeOrigin,
     Provenance,
 )
-from gene_analyser.recommend import Category, EvidenceGrade, build, from_clinical
+from gene_analyser.recommend import Category, EvidenceGrade, from_clinical
 from gene_analyser.report import build_context, render, render_markdown
 
 
@@ -79,7 +79,10 @@ class TestImplausibleHomozygote:
         assert implausible_homozygote("homozygous_alt", 0.25) is None
 
     def test_threshold_boundary(self):
-        assert implausible_homozygote("homozygous_alt", MIN_PLAUSIBLE_HOMOZYGOTE_AF) is None
+        assert (
+            implausible_homozygote("homozygous_alt", MIN_PLAUSIBLE_HOMOZYGOTE_AF)
+            is None
+        )
         assert implausible_homozygote("homozygous_alt", MIN_PLAUSIBLE_HOMOZYGOTE_AF / 2)
 
     def test_heterozygote_is_never_flagged(self):
@@ -132,9 +135,12 @@ class TestMeasuredHomozygoteRate:
         """The headline case. af=5e-4 is below the floor, so today this call is
         flagged and the finding disappears — but gnomAD watched 700,000 people
         and saw 40 of them carry it in two copies."""
-        assert implausible_homozygote(
-            "homozygous_alt", 5e-4, surveyed=surveyed(nhomalt=40)
-        ) is None
+        assert (
+            implausible_homozygote(
+                "homozygous_alt", 5e-4, surveyed=surveyed(nhomalt=40)
+            )
+            is None
+        )
 
     def test_the_message_names_the_measurement_not_hardy_weinberg(self):
         reason = implausible_homozygote(
@@ -148,9 +154,12 @@ class TestMeasuredHomozygoteRate:
         """The same single observed homozygote is plausible in a survey too
         small to have found more, and implausible in one large enough that it
         should have. Pins that this is not `if nhomalt > 0: return None`."""
-        assert implausible_homozygote(
-            "homozygous_alt", 0.2, surveyed=surveyed(nhomalt=1, an=1_400_000)
-        ) is None
+        assert (
+            implausible_homozygote(
+                "homozygous_alt", 0.2, surveyed=surveyed(nhomalt=1, an=1_400_000)
+            )
+            is None
+        )
         assert implausible_homozygote(
             "homozygous_alt", 0.2, surveyed=surveyed(nhomalt=1, an=4_000_000)
         )
@@ -159,11 +168,18 @@ class TestMeasuredHomozygoteRate:
         """Mirrors `test_threshold_boundary`: at the floor is plausible."""
         people = 4_000_000
         at_floor = round(MIN_PLAUSIBLE_HOMOZYGOTE_RATE * people)
+        assert (
+            implausible_homozygote(
+                "homozygous_alt",
+                0.2,
+                surveyed=surveyed(nhomalt=at_floor, an=people * 2),
+            )
+            is None
+        )
         assert implausible_homozygote(
-            "homozygous_alt", 0.2, surveyed=surveyed(nhomalt=at_floor, an=people * 2)
-        ) is None
-        assert implausible_homozygote(
-            "homozygous_alt", 0.2, surveyed=surveyed(nhomalt=at_floor - 1, an=people * 2)
+            "homozygous_alt",
+            0.2,
+            surveyed=surveyed(nhomalt=at_floor - 1, an=people * 2),
         )
 
     def test_zero_homozygotes_observed_does_not_flag_a_plausible_call(self):
@@ -173,9 +189,12 @@ class TestMeasuredHomozygoteRate:
         homozygotes there, so seeing none happens 48% of the time to calls
         this check considers fine. Acting on it would be issue #59's bug with
         a better survey behind it."""
-        assert implausible_homozygote(
-            "homozygous_alt", 0.002, surveyed=surveyed(af=0.002, nhomalt=0)
-        ) is None
+        assert (
+            implausible_homozygote(
+                "homozygous_alt", 0.002, surveyed=surveyed(af=0.002, nhomalt=0)
+            )
+            is None
+        )
 
     def test_zero_homozygotes_still_corroborates_a_rare_frequency(self):
         """Where the frequency floor already fires, nothing changes — the
@@ -202,15 +221,15 @@ class TestMeasuredHomozygoteRate:
     def test_other_zygosities_ignore_the_count_entirely(self):
         """nhomalt counts homozygotes; it says nothing about one copy."""
         clears_the_floor = surveyed(nhomalt=500)
-        assert implausible_homozygote(
-            "heterozygous", 1e-9, surveyed=clears_the_floor
-        ) is None
-        assert implausible_homozygote(
-            "homoplasmic", 1e-9, surveyed=clears_the_floor
-        ) is None
-        assert implausible_homozygote(
-            "hemizygous", 1e-9, surveyed=clears_the_floor
+        assert (
+            implausible_homozygote("heterozygous", 1e-9, surveyed=clears_the_floor)
+            is None
         )
+        assert (
+            implausible_homozygote("homoplasmic", 1e-9, surveyed=clears_the_floor)
+            is None
+        )
+        assert implausible_homozygote("hemizygous", 1e-9, surveyed=clears_the_floor)
 
     def test_an_of_zero_does_not_divide_by_zero(self):
         """A count with nothing to divide it by is not a rate. Falls through
@@ -254,7 +273,9 @@ class TestConfidence:
         assert finding(review_stars=4).confidence is Confidence.UNRELIABLE
 
     def test_a_clean_call_is_unaffected(self):
-        assert finding(artifact_reason=None, review_stars=3).confidence is Confidence.HIGH
+        assert (
+            finding(artifact_reason=None, review_stars=3).confidence is Confidence.HIGH
+        )
 
     def test_frequency_caveat_caps_high_to_moderate(self):
         assert (
@@ -312,7 +333,12 @@ class TestRecommendations:
 
     def test_frequency_caveat_text_reaches_the_recommendation(self):
         out = from_clinical(
-            [finding(artifact_reason=None, frequency_caveat="unknown frequency caveat text")]
+            [
+                finding(
+                    artifact_reason=None,
+                    frequency_caveat="unknown frequency caveat text",
+                )
+            ]
         )
         confirmatory = next(r for r in out if r.category is Category.CONFIRMATORY)
         assert "unknown frequency caveat text" in confirmatory.caveats
@@ -329,8 +355,13 @@ class TestReportSeparation:
             provenance=Provenance(sample_id="s", source="AncestryDNA"),
             clinical=[
                 finding(),
-                finding(rsid="rs1799945", gene="HFE", zygosity="heterozygous",
-                        artifact_reason=None, population_af=0.1),
+                finding(
+                    rsid="rs1799945",
+                    gene="HFE",
+                    zygosity="heterozygous",
+                    artifact_reason=None,
+                    population_af=0.1,
+                ),
             ],
         )
 
@@ -365,4 +396,7 @@ class TestReportSeparation:
             provenance=Provenance(sample_id="s", source="AncestryDNA"),
             clinical=[finding(artifact_reason=None, zygosity="heterozygous")],
         )
-        assert "probable genotyping artifact" not in render_markdown(clean, settings).lower()
+        assert (
+            "probable genotyping artifact"
+            not in render_markdown(clean, settings).lower()
+        )

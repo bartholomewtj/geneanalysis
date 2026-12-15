@@ -162,15 +162,23 @@ class TestKnnPredict:
 
     def test_self_match_makes_raw_right_and_loo_wrong(self):
         """The headline case for the issue: raw recovery 1.0, leave-one-out 0.0."""
-        included = knn_predict(SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3)
+        included = knn_predict(
+            SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3
+        )
         excluded = knn_predict(
-            SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3, exclude_index=0
+            SELF_MATCH_REF_PCS,
+            SELF_MATCH_REF_LABELS,
+            SELF_MATCH_QUERY,
+            k=3,
+            exclude_index=0,
         )
         assert included[0] == "EUR"
         assert excluded[0] == "AFR"
 
     def test_confidence_is_share_of_k(self):
-        _, confidence = knn_predict(SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3)
+        _, confidence = knn_predict(
+            SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3
+        )
         assert confidence == pytest.approx(2 / 3)
 
     def test_tie_breaks_alphabetically_like_just_prs(self):
@@ -209,8 +217,13 @@ class TestKnnPredict:
             ([[0.0, 0.0]], ["EUR"], [0.0], 1, None),
         ],
     )
-    def test_returns_none_rather_than_guessing(self, ref_pcs, ref_labels, query, k, exclude_index):
-        assert knn_predict(ref_pcs, ref_labels, query, k, exclude_index=exclude_index) is None
+    def test_returns_none_rather_than_guessing(
+        self, ref_pcs, ref_labels, query, k, exclude_index
+    ):
+        assert (
+            knn_predict(ref_pcs, ref_labels, query, k, exclude_index=exclude_index)
+            is None
+        )
 
     def test_k_larger_than_available_rows_uses_all_of_them(self):
         ref_pcs = [[0.0], [1.0], [2.0]]
@@ -237,10 +250,16 @@ class TestKnnPredict:
         """
         expected_loo_neighbours = ["EUR", "AFR", "AFR"]
         expected_loo_label = "AFR"  # AFR appears twice, EUR once
-        assert expected_loo_neighbours.count("AFR") > expected_loo_neighbours.count("EUR")
+        assert expected_loo_neighbours.count("AFR") > expected_loo_neighbours.count(
+            "EUR"
+        )
 
         label, _ = knn_predict(
-            SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3, exclude_index=0
+            SELF_MATCH_REF_PCS,
+            SELF_MATCH_REF_LABELS,
+            SELF_MATCH_QUERY,
+            k=3,
+            exclude_index=0,
         )
         assert label == expected_loo_label
         # A broken implementation that ignores exclude_index returns the
@@ -399,8 +418,12 @@ class TestLevelStats:
         stats = LevelStats()
         for _ in range(10):
             stats.add(
-                "EUR", "EUR", 0.9, 1.0,
-                repro_label="EUR", loo_label="AFR",
+                "EUR",
+                "EUR",
+                0.9,
+                1.0,
+                repro_label="EUR",
+                loo_label="AFR",
             )
         assert stats.repro_accuracy == 1.0
         assert stats.loo_accuracy == 0.0
@@ -418,11 +441,19 @@ class TestLevelStats:
                 SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3
             )
             loo_label, _ = knn_predict(
-                SELF_MATCH_REF_PCS, SELF_MATCH_REF_LABELS, SELF_MATCH_QUERY, k=3, exclude_index=0
+                SELF_MATCH_REF_PCS,
+                SELF_MATCH_REF_LABELS,
+                SELF_MATCH_QUERY,
+                k=3,
+                exclude_index=0,
             )
             stats.add(
-                "EUR", repro_label, 1.0, 1.0,
-                repro_label=repro_label, loo_label=loo_label,
+                "EUR",
+                repro_label,
+                1.0,
+                1.0,
+                repro_label=repro_label,
+                loo_label=loo_label,
             )
         assert stats.repro_accuracy > stats.loo_accuracy
 
@@ -430,13 +461,21 @@ class TestLevelStats:
         stats = LevelStats()
         for _ in range(7):
             stats.add(
-                "EUR", "EUR", 0.9, 1.0,
-                repro_label="EUR", loo_label="EUR",
+                "EUR",
+                "EUR",
+                0.9,
+                1.0,
+                repro_label="EUR",
+                loo_label="EUR",
             )
         for _ in range(3):
             stats.add(
-                "EUR", "EUR", 0.9, 1.0,
-                repro_label="AFR", loo_label="EUR",
+                "EUR",
+                "EUR",
+                0.9,
+                1.0,
+                repro_label="AFR",
+                loo_label="EUR",
             )
         assert stats.repro_agreement == pytest.approx(0.7)
 

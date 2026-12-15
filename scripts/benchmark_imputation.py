@@ -80,7 +80,9 @@ class BinStats:
     true_dosages: list[int] = field(default_factory=list)
     imputed_dosages: list[float] = field(default_factory=list)
     # Confusion counts for IQS, indexed [true][imputed].
-    confusion: dict[tuple[int, int], int] = field(default_factory=lambda: defaultdict(int))
+    confusion: dict[tuple[int, int], int] = field(
+        default_factory=lambda: defaultdict(int)
+    )
 
     def add(self, true_d: int, imputed_d: int, imputed_dose: float) -> None:
         self.n += 1
@@ -233,8 +235,7 @@ def report(stats: dict[str, BinStats]) -> int:
             print(f"{label:<22} {'—':>9}")
             continue
         print(
-            f"{label:<22} {s.n:>9,} {s.concordance:>11.3f} "
-            f"{s.r2:>8.3f} {s.iqs:>8.3f}"
+            f"{label:<22} {s.n:>9,} {s.concordance:>11.3f} {s.r2:>8.3f} {s.iqs:>8.3f}"
         )
 
     common = stats[MAF_BINS[3][2]]
@@ -259,8 +260,12 @@ def report(stats: dict[str, BinStats]) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--truth", type=Path, required=True, help="VCF with known genotypes.")
-    parser.add_argument("--imputed", type=Path, required=True, help="Pipeline output VCF.")
+    parser.add_argument(
+        "--truth", type=Path, required=True, help="VCF with known genotypes."
+    )
+    parser.add_argument(
+        "--imputed", type=Path, required=True, help="Pipeline output VCF."
+    )
     parser.add_argument("--sample", required=True, help="Sample name in the truth VCF.")
     parser.add_argument(
         "--sites",
@@ -273,7 +278,9 @@ def main() -> int:
     if array_sites:
         logger.info("Excluding %d directly typed positions", len(array_sites))
 
-    return report(compare(args.truth, args.imputed, args.sample, array_sites=array_sites))
+    return report(
+        compare(args.truth, args.imputed, args.sample, array_sites=array_sites)
+    )
 
 
 if __name__ == "__main__":

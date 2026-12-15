@@ -30,7 +30,9 @@ class _Coords:
 
 
 class _Entry:
-    def __init__(self, rsid: str, gene: str, chrom: str, pos: int, ref: str, alt: str) -> None:
+    def __init__(
+        self, rsid: str, gene: str, chrom: str, pos: int, ref: str, alt: str
+    ) -> None:
         self.id = rsid
         self.gene = gene
         self.canonical_chrom = chrom
@@ -122,4 +124,3 @@ def test_missing_reference_coverage_message():
     assert "0 catalogue positions" in msg
     assert verify.missing_reference_coverage_message(1) is None
     assert verify.missing_reference_coverage_message(50) is None
-

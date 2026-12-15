@@ -27,7 +27,7 @@ from . import relatives as relatives_stage
 from . import report as report_stage
 from . import results as results_stage
 from .config import AUTOSOMES, MissingToolError, Settings, settings
-from .models import AnalysisResult, GenotypeOrigin, ImputationQC, SourceKind
+from .models import AnalysisResult, GenotypeOrigin, SourceKind
 
 app = typer.Typer(
     help="Analyse consumer DNA data: imputation, polygenic scores, "
@@ -75,6 +75,7 @@ def _score_limit(*, covered: bool, limit: int | None) -> int | None:
     if limit is not None:
         return limit
     return None if covered else DEFAULT_SCORE_LIMIT
+
 
 SampleOption = Annotated[str, typer.Option("--sample", "-s", help="Sample identifier.")]
 
@@ -141,7 +142,9 @@ def _configure_logging(verbose: bool) -> None:
 @app.callback()
 def main(
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
-    data_dir: Annotated[Path | None, typer.Option(help="Reference data directory.")] = None,
+    data_dir: Annotated[
+        Path | None, typer.Option(help="Reference data directory.")
+    ] = None,
     results_dir: Annotated[Path | None, typer.Option(help="Output directory.")] = None,
 ) -> None:
     _configure_logging(verbose)
@@ -334,8 +337,7 @@ def _merged_array_source(sample: str, array: Path) -> tuple[Path, str] | None:
             build = ingest_stage.detect_assembly(merged)
         except ingest_stage.IngestError:
             logger.warning(
-                "Could not detect the assembly of merged export %s; "
-                "scoring %s alone.",
+                "Could not detect the assembly of merged export %s; scoring %s alone.",
                 merged.name,
                 array.name,
             )
@@ -390,7 +392,9 @@ def impute(
         _fail(FileNotFoundError(f"{genotyped} not found. Run `ingest` first."))
 
     chroms = (
-        AUTOSOMES if chromosomes == "all" else tuple(c.strip() for c in chromosomes.split(","))
+        AUTOSOMES
+        if chromosomes == "all"
+        else tuple(c.strip() for c in chromosomes.split(","))
     )
     try:
         vcf, qc = impute_stage.impute(
@@ -417,8 +421,12 @@ def impute(
 @app.command()
 def score(
     sample: SampleOption = "sample",
-    pgs: Annotated[str | None, typer.Option(help="Comma-separated PGS Catalog IDs.")] = None,
-    trait: Annotated[str | None, typer.Option(help="Trait to search the catalogue for.")] = None,
+    pgs: Annotated[
+        str | None, typer.Option(help="Comma-separated PGS Catalog IDs.")
+    ] = None,
+    trait: Annotated[
+        str | None, typer.Option(help="Trait to search the catalogue for.")
+    ] = None,
     covered: Annotated[
         bool,
         typer.Option(
@@ -429,7 +437,9 @@ def score(
     ] = False,
     limit: Annotated[
         int | None,
-        typer.Option(help="Maximum scores to compute. Default 6 per trait; no cap with --covered."),
+        typer.Option(
+            help="Maximum scores to compute. Default 6 per trait; no cap with --covered."
+        ),
     ] = None,
     array: Annotated[
         Path | None,
@@ -473,7 +483,11 @@ def score(
             sample,
         )
         ancestry = None
-    superpopulation = ancestry.superpopulation if ancestry and ancestry.superpopulation != "UNKNOWN" else None
+    superpopulation = (
+        ancestry.superpopulation
+        if ancestry and ancestry.superpopulation != "UNKNOWN"
+        else None
+    )
     try:
         ids = prs_stage.select_scores(
             settings,
@@ -589,9 +603,7 @@ def score(
     prs_path = out / "prs.json"
     if replace:
         if prs_path.exists():
-            logger.warning(
-                "--replace: discarding every score already in %s.", prs_path
-            )
+            logger.warning("--replace: discarding every score already in %s.", prs_path)
     else:
         findings = _merge_prs(prs_path, findings)
 
@@ -662,8 +674,16 @@ def _merge_prs(path: Path, fresh: list) -> list:
 @app.command()
 def annotate(
     sample: SampleOption = "sample",
-    min_stars: Annotated[int | None, typer.Option(help="Minimum ClinVar review stars.")] = None,
-    clinvar_limited: Annotated[bool | None, typer.Option("--clinvar-limited/--no-clinvar-limited", help="Also list 1-star ClinVar records in a limited block.")] = None,
+    min_stars: Annotated[
+        int | None, typer.Option(help="Minimum ClinVar review stars.")
+    ] = None,
+    clinvar_limited: Annotated[
+        bool | None,
+        typer.Option(
+            "--clinvar-limited/--no-clinvar-limited",
+            help="Also list 1-star ClinVar records in a limited block.",
+        ),
+    ] = None,
 ) -> None:
     """Report pathogenic ClinVar variants the sample carries."""
     from . import carrier as carrier_stage
@@ -736,12 +756,18 @@ def annotate(
                 _fail(exc)
 
     if not genotyped.exists() and not imputed.exists():
-        _fail(FileNotFoundError(f"No VCF found for sample {sample!r}. Run `ingest` first."))
+        _fail(
+            FileNotFoundError(
+                f"No VCF found for sample {sample!r}. Run `ingest` first."
+            )
+        )
 
     atomicio.write_models(out / "clinical.json", findings)
     coverage = carrier_stage.count_coverage(
         clinvar_vcf=settings.clinvar_vcf,
-        min_stars=min_stars if min_stars is not None else settings.clinvar_min_review_stars,
+        min_stars=min_stars
+        if min_stars is not None
+        else settings.clinvar_min_review_stars,
         min_dr2=settings.min_dr2,
         genotyped=genotyped if genotyped.exists() else None,
         imputed=imputed_usable,
@@ -755,8 +781,12 @@ def annotate(
         clinvar_file_date=clinvar_stage.vcf_file_date(settings.clinvar_vcf),
         clinvar_limited=limited,
     )
-    typer.echo(f"{len(findings)} clinically annotated variants -> {out/'clinical.json'}")
-    typer.echo(f"carrier coverage for {len(coverage)} gene(s) -> {out/'carrier_coverage.json'}")
+    typer.echo(
+        f"{len(findings)} clinically annotated variants -> {out / 'clinical.json'}"
+    )
+    typer.echo(
+        f"carrier coverage for {len(coverage)} gene(s) -> {out / 'carrier_coverage.json'}"
+    )
 
 
 @app.command("prepare-pgx")
@@ -799,7 +829,11 @@ def pharmaco(
     out = settings.sample_dir(sample)
     source = _pgx_source(out)
     if source is None:
-        _fail(FileNotFoundError(f"No VCF found for sample {sample!r}. Run `ingest` first."))
+        _fail(
+            FileNotFoundError(
+                f"No VCF found for sample {sample!r}. Run `ingest` first."
+            )
+        )
 
     try:
         pgx_kind = ingest_stage.load_provenance(sample, settings).source_kind
@@ -826,7 +860,7 @@ def pharmaco(
             settings.pharmcat_image, report_json
         ),
     )
-    typer.echo(f"{len(findings)} pharmacogenomic genes -> {out/'pgx.json'}")
+    typer.echo(f"{len(findings)} pharmacogenomic genes -> {out / 'pgx.json'}")
 
 
 @app.command()
@@ -928,7 +962,9 @@ def haplogroups(
 
 @app.command()
 def lookup(
-    rsids: Annotated[list[str], typer.Argument(help="One or more rsIDs, e.g. rs429358.")],
+    rsids: Annotated[
+        list[str], typer.Argument(help="One or more rsIDs, e.g. rs429358.")
+    ],
     sample: SampleOption = "sample",
 ) -> None:
     """What this sample's data says at each rsID: genotype, provenance
@@ -996,9 +1032,7 @@ def _relative_pairs(
     relations = [(r or "").strip().casefold() for r in (relation or [])]
     if len(relatives) != len(relations):
         _fail(
-            ValueError(
-                "Give one --relation for every --relative, in the same order."
-            )
+            ValueError("Give one --relation for every --relative, in the same order.")
         )
     if relations.count("mother") > 1:
         _fail(ValueError("Give at most one --relation mother."))
@@ -1007,7 +1041,7 @@ def _relative_pairs(
     for rel_sample in relatives:
         if rel_sample == sample:
             _fail(ValueError("A sample cannot be its own relative."))
-    return list(zip(relatives, relations))
+    return list(zip(relatives, relations, strict=True))
 
 
 @app.command()
@@ -1055,7 +1089,9 @@ def run(
     trait: Annotated[
         list[str] | None, typer.Option(help="Trait to score; repeatable.")
     ] = None,
-    pgs: Annotated[str | None, typer.Option(help="Comma-separated PGS Catalog IDs.")] = None,
+    pgs: Annotated[
+        str | None, typer.Option(help="Comma-separated PGS Catalog IDs.")
+    ] = None,
     covered: Annotated[
         bool,
         typer.Option(
@@ -1101,12 +1137,16 @@ def run(
             "is no Docker socket for it.",
         ),
     ] = False,
-    clinvar_limited: Annotated[bool | None, typer.Option("--clinvar-limited/--no-clinvar-limited", help="Also list 1-star ClinVar records in a limited block.")] = None,
+    clinvar_limited: Annotated[
+        bool | None,
+        typer.Option(
+            "--clinvar-limited/--no-clinvar-limited",
+            help="Also list 1-star ClinVar records in a limited block.",
+        ),
+    ] = None,
     skip_haplogroups: Annotated[
         bool,
-        typer.Option(
-            help="Skip the haplogroup stage (mtDNA and Y lineage labels)."
-        ),
+        typer.Option(help="Skip the haplogroup stage (mtDNA and Y lineage labels)."),
     ] = False,
     profile: ProfileOption = None,
     relative: RelativeOption = None,

@@ -84,7 +84,10 @@ class GuidelineEntry(BaseModel):
                     f"{self.id}: caveat {i} contains URL scheme (use bare host)"
                 )
         # No dose in action or rationale
-        for field_name, text in [("action", self.action), ("rationale", self.rationale)]:
+        for field_name, text in [
+            ("action", self.action),
+            ("rationale", self.rationale),
+        ]:
             if _DOSE.search(text):
                 raise ValueError(f"{self.id}: {field_name} contains dosage")
         return self

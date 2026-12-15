@@ -139,7 +139,9 @@ def test_report_lint_prints_no_content_on_a_known_violation(tmp_path: Path):
 # names. Never real genotypes.
 
 
-def run_hook(cwd: Path, *names: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+def run_hook(
+    cwd: Path, *names: str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
     """Run the hook against explicit file paths, relative to cwd.
 
     Exit 0 means the hook allowed the content; exit 1 means it refused it.
@@ -250,7 +252,9 @@ def test_hook_ignores_nested_semicolon_c_dirs(tmp_path: Path):
 
 def test_hook_allows_the_genome_panel_catalogue(tmp_path: Path):
     """Public variant YAML is not a sample. Rule C would refuse 100+ rsIDs."""
-    rows = "".join(f"- id: rs{1_000_000 + i}\n  name: variant {i}\n" for i in range(120))
+    rows = "".join(
+        f"- id: rs{1_000_000 + i}\n  name: variant {i}\n" for i in range(120)
+    )
     name = _write(tmp_path, "src/gene_analyser/catalogue/heart_blood.yaml", rows)
     result = run_hook(tmp_path, name)
     assert result.returncode == 0, result.stderr
@@ -347,9 +351,7 @@ def test_hook_blocks_profile_json(tmp_path: Path):
     """Issue #44: profile.json is health data (age, sex, medications). Content
     inspection cannot help here -- it looks like ordinary JSON -- so the
     filename rule in Rule A is the whole defence."""
-    name = _write(
-        tmp_path, "profile.json", '{"age": 40, "medications": ["metformin"]}'
-    )
+    name = _write(tmp_path, "profile.json", '{"age": 40, "medications": ["metformin"]}')
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -369,7 +371,9 @@ def test_hook_allows_the_example_profile(tmp_path: Path):
 
 def test_hook_blocks_pdf(tmp_path: Path):
     path = tmp_path / "card.pdf"
-    path.write_bytes(b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\nsome bytes that are not real PDF structure\n")
+    path.write_bytes(
+        b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\nsome bytes that are not real PDF structure\n"
+    )
     result = run_hook(tmp_path, "card.pdf")
     assert result.returncode == 1
     assert "card.pdf" in result.stderr
@@ -437,7 +441,9 @@ def test_hook_refuses_an_unmarked_file_at_the_demo_path(tmp_path: Path):
     marker, still refused.
     """
     (tmp_path / "examples").mkdir()
-    name = _write(tmp_path, "examples/demo-sample.txt", _synthetic_vendor_export(marked=False))
+    name = _write(
+        tmp_path, "examples/demo-sample.txt", _synthetic_vendor_export(marked=False)
+    )
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -448,7 +454,9 @@ def test_hook_refuses_a_marked_file_at_another_path(tmp_path: Path):
     path, still refused.
     """
     (tmp_path / "examples").mkdir()
-    name = _write(tmp_path, "examples/other-sample.txt", _synthetic_vendor_export(marked=True))
+    name = _write(
+        tmp_path, "examples/other-sample.txt", _synthetic_vendor_export(marked=True)
+    )
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -476,7 +484,9 @@ def test_hook_refuses_an_oversized_marked_file_at_the_demo_path(tmp_path: Path):
 def test_hook_refuses_a_marked_demo_file_in_a_subdirectory(tmp_path: Path):
     """Guards against the exact-path match being loosened into a glob."""
     (tmp_path / "docs" / "examples").mkdir(parents=True)
-    name = _write(tmp_path, "docs/examples/demo-sample.txt", _synthetic_vendor_export(marked=True))
+    name = _write(
+        tmp_path, "docs/examples/demo-sample.txt", _synthetic_vendor_export(marked=True)
+    )
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -569,13 +579,17 @@ def test_committed_demo_artifacts_use_lf_endings(relpath: str):
 
 
 @pytest.mark.parametrize("relpath", DEMO_ARTIFACTS)
-def test_hook_refuses_an_unbannered_artifact_at_a_demo_path(tmp_path: Path, relpath: str):
+def test_hook_refuses_an_unbannered_artifact_at_a_demo_path(
+    tmp_path: Path, relpath: str
+):
     """This is the test the banner condition exists for: right path, no banner.
 
     A real report copied to docs/demo/report.html has exactly this shape.
     """
     is_preview = relpath == "docs/demo/display-preview.html"
-    name = _write(tmp_path, relpath, _synthetic_report(banner=False, preview=is_preview))
+    name = _write(
+        tmp_path, relpath, _synthetic_report(banner=False, preview=is_preview)
+    )
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -605,7 +619,9 @@ def test_hook_refuses_a_bannered_artifact_naming_a_real_export(tmp_path: Path):
     whatever file was actually ingested -- the half a real report cannot
     satisfy without being edited too.
     """
-    name = _write(tmp_path, "docs/demo/report.html", _synthetic_report(provenance=False))
+    name = _write(
+        tmp_path, "docs/demo/report.html", _synthetic_report(provenance=False)
+    )
     result = run_hook(tmp_path, name)
     assert result.returncode == 1
     assert name in result.stderr
@@ -1047,7 +1063,6 @@ def test_run_ps1_serve_refuses_bound_loopback_port():
     text = (REPO_ROOT / "scripts" / "run.ps1").read_text(encoding="utf-8")
     assert "TcpListener" in text
     assert "127.0.0.1:$port is already bound" in text
-
 
 
 # --- File-sync conflict copies ---------------------------------------------

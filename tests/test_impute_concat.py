@@ -168,9 +168,7 @@ class TestASubsetRunKeepsTheGenomeWideArtifact:
         cached_chrom(work, "21", [100, 200])
         cached_chrom(work, "22", [300])
 
-        merged, _ = impute_stage.impute(
-            genotyped, "s", settings, chromosomes=("21",)
-        )
+        merged, _ = impute_stage.impute(genotyped, "s", settings, chromosomes=("21",))
 
         with pysam.VariantFile(str(merged)) as vin:
             assert set(vin.header.contigs) == {"chr21", "chr22"}
@@ -238,9 +236,7 @@ class TestASubsetRunKeepsTheGenomeWideArtifact:
         cached_chrom(work, "21", [100])
         (work / "chr22.filtered.partial.vcf.gz").write_bytes(b"not a real vcf")
 
-        merged, qc = impute_stage.impute(
-            genotyped, "s", settings, chromosomes=("21",)
-        )
+        merged, qc = impute_stage.impute(genotyped, "s", settings, chromosomes=("21",))
 
         with pysam.VariantFile(str(merged)) as vin:
             assert set(vin.header.contigs) == {"chr21"}

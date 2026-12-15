@@ -24,7 +24,9 @@ from gene_analyser.models import HaplogroupResult, Provenance
 from tests.conftest import write_text_vcf, write_vcf
 
 
-def _extended_tsv(remaining: str, aac: str, found: str = "263G 750G 1438G 4769G") -> str:
+def _extended_tsv(
+    remaining: str, aac: str, found: str = "263G 750G 1438G 4769G"
+) -> str:
     """A Haplogrep 3 --extend-report row with the three QC columns filled."""
     return (
         '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\t"Range"\t"Not_Found_Polys"'
@@ -41,8 +43,20 @@ def test_extract_mt_vcf_filters_and_emits_valid_vcf(tmp_path: Path):
         [
             {"chrom": "1", "pos": 100, "ref": "A", "alt": "G", "gt": (1, 1)},
             {"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)},
-            {"chrom": "chrM", "pos": 263, "ref": "A", "alt": "G", "gt": (1, 1)},  # hom-alt coerced to 1
-            {"chrom": "chrM", "pos": 16570, "ref": "A", "alt": "G", "gt": (1,)},  # beyond rCRS
+            {
+                "chrom": "chrM",
+                "pos": 263,
+                "ref": "A",
+                "alt": "G",
+                "gt": (1, 1),
+            },  # hom-alt coerced to 1
+            {
+                "chrom": "chrM",
+                "pos": 16570,
+                "ref": "A",
+                "alt": "G",
+                "gt": (1,),
+            },  # beyond rCRS
         ],
         contigs=("1", "chrM"),
     )
@@ -84,9 +98,27 @@ def test_extract_mt_vcf_skips_hets_and_symbolic(tmp_path: Path):
     write_vcf(
         vcf,
         [
-            {"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (0, 1)},  # het -> skip
-            {"chrom": "chrM", "pos": 263, "ref": "A", "alt": "<NON_REF>", "gt": (1,)},  # symbolic -> skip
-            {"chrom": "chrM", "pos": 750, "ref": "A", "alt": "G", "gt": (1,)},  # haploid alt -> keep
+            {
+                "chrom": "chrM",
+                "pos": 73,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+            },  # het -> skip
+            {
+                "chrom": "chrM",
+                "pos": 263,
+                "ref": "A",
+                "alt": "<NON_REF>",
+                "gt": (1,),
+            },  # symbolic -> skip
+            {
+                "chrom": "chrM",
+                "pos": 750,
+                "ref": "A",
+                "alt": "G",
+                "gt": (1,),
+            },  # haploid alt -> keep
         ],
         contigs=("chrM",),
     )
@@ -130,12 +162,14 @@ def test_parse_haplogrep_csv_with_swapped_columns(tmp_path: Path):
     """The parser is header-driven: CSV with columns in another order still parses."""
     out = tmp_path / "haplogrep.csv"
     out.write_text(
-        'Quality,Haplogroup,Rank,SampleID,Not_Found_Polys\n'
+        "Quality,Haplogroup,Rank,SampleID,Not_Found_Polys\n"
         '0.8123,U5b1,1,sample,"A73G T146C"\n',
         encoding="utf-8",
     )
     call = parse_haplogrep(out)
-    assert call == MtCall(sample_id="sample", haplogroup="U5b1", quality="0.8123", rank="1")
+    assert call == MtCall(
+        sample_id="sample", haplogroup="U5b1", quality="0.8123", rank="1"
+    )
 
 
 def test_run_haplogrep_argv(tmp_path: Path):
@@ -173,7 +207,9 @@ def test_run_yhaplo_timeout_is_stage_error(tmp_path: Path):
         ),
     ):
         with pytest.raises(HaplogroupError, match="timed out"):
-            run_yhaplo(tmp_path / "y.genos.txt", tmp_path / "out", settings, timeout_seconds=1)
+            run_yhaplo(
+                tmp_path / "y.genos.txt", tmp_path / "out", settings, timeout_seconds=1
+            )
 
 
 def test_parse_haplogrep_tsv(tmp_path: Path):
@@ -202,7 +238,9 @@ def test_parse_haplogrep_empty_and_missing(tmp_path: Path):
         parse_haplogrep(empty_tsv)
 
     header_only = tmp_path / "header_only.txt"
-    header_only.write_text('"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n', encoding="utf-8")
+    header_only.write_text(
+        '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n', encoding="utf-8"
+    )
     with pytest.raises(HaplogroupError):
         parse_haplogrep(header_only)
 
@@ -256,19 +294,23 @@ def test_parse_haplogrep_floors_are_strict(tmp_path: Path):
     """Exactly the floor is 'ok'; one more is 'noisy'. Mutation-check target:
     a `>=` comparison on either floor fails here."""
     at_floor = tmp_path / "at_floor.txt"
-    at_floor.write_text(_extended_tsv(remaining="713A 1438G 16189C", aac="3671G"), encoding="utf-8")
+    at_floor.write_text(
+        _extended_tsv(remaining="713A 1438G 16189C", aac="3671G"), encoding="utf-8"
+    )
     call = parse_haplogrep(at_floor)
     assert call.mt_qc_status == "ok"
 
     over_mutations = tmp_path / "over_mutations.txt"
     over_mutations.write_text(
-        _extended_tsv(remaining="713A 1438G 16189C 16224C", aac="3671G"), encoding="utf-8"
+        _extended_tsv(remaining="713A 1438G 16189C 16224C", aac="3671G"),
+        encoding="utf-8",
     )
     assert parse_haplogrep(over_mutations).mt_qc_status == "noisy"
 
     over_aac = tmp_path / "over_aac.txt"
     over_aac.write_text(
-        _extended_tsv(remaining="713A 1438G 16189C", aac="3671G 4104A"), encoding="utf-8"
+        _extended_tsv(remaining="713A 1438G 16189C", aac="3671G 4104A"),
+        encoding="utf-8",
     )
     assert parse_haplogrep(over_aac).mt_qc_status == "noisy"
 
@@ -309,7 +351,10 @@ def test_analyse_passes_settings_floors_and_persists_status(tmp_path: Path):
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
     write_vcf(
         vcf,
-        [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(10)],
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(10)
+        ],
         contigs=("chrM",),
     )
     settings = Settings()
@@ -317,16 +362,22 @@ def test_analyse_passes_settings_floors_and_persists_status(tmp_path: Path):
     jar.write_text("dummy")
     settings.haplogrep_jar = jar
     settings.mt_private_mutation_floor = 2
-    prov = Provenance(sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=10)
+    prov = Provenance(
+        sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=10
+    )
 
     def mock_hg(v, o, s):
-        o.write_text(_extended_tsv(remaining="713A 1438G 16189C", aac="3671G"), encoding="utf-8")
+        o.write_text(
+            _extended_tsv(remaining="713A 1438G 16189C", aac="3671G"), encoding="utf-8"
+        )
 
     with (
         patch("gene_analyser.haplogroups.run_haplogrep", side_effect=mock_hg),
         patch("shutil.which", return_value="/usr/bin/java"),
     ):
-        result = haplogroups_stage.analyse(vcf, "s", settings, provenance=prov, work_dir=tmp_path / "w")
+        result = haplogroups_stage.analyse(
+            vcf, "s", settings, provenance=prov, work_dir=tmp_path / "w"
+        )
 
     assert result.mt_haplogroup == "H2a2a1"
     assert result.mt_found_polys == 4
@@ -338,15 +389,23 @@ def test_analyse_passes_settings_floors_and_persists_status(tmp_path: Path):
 def test_analyse_unavailable_paths_record_not_run(tmp_path: Path):
     """Every path where Haplogrep cannot produce a result leaves 'not_run'."""
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
-    write_vcf(vcf, [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}], contigs=("chrM",))
+    write_vcf(
+        vcf,
+        [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}],
+        contigs=("chrM",),
+    )
     settings = Settings()
     jar = tmp_path / "haplogrep3.jar"
     jar.write_text("dummy")
     settings.haplogrep_jar = jar
-    prov = Provenance(sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=1)
+    prov = Provenance(
+        sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=1
+    )
 
     with patch("shutil.which", return_value="/usr/bin/java"):
-        result = haplogroups_stage.analyse(vcf, "s", settings, provenance=prov, work_dir=tmp_path / "w")
+        result = haplogroups_stage.analyse(
+            vcf, "s", settings, provenance=prov, work_dir=tmp_path / "w"
+        )
 
     assert result.mt_reason == haplogroups_stage.MT_REASONS["uninformative"]
     assert result.mt_private_mutations is None
@@ -373,7 +432,11 @@ def test_write_y_genos_from_vendor_export(tmp_path: Path):
     assert out_genos.exists()
 
     content = out_genos.read_text(encoding="utf-8")
-    lines = [line.strip() for line in content.splitlines() if line.strip() and not line.startswith("#")]
+    lines = [
+        line.strip()
+        for line in content.splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
     assert len(lines) == 2
     assert lines[0] == "ID\t2655180\t2655644\t2655700"
     assert lines[1] == "sample\tA\tG\t."
@@ -469,8 +532,7 @@ def test_analyse_end_to_end_with_mocked_tools(tmp_path: Path):
 
     export = tmp_path / "export.txt"
     export.write_text(
-        "# rsid\tchromosome\tposition\tgenotype\n"
-        "rs2001\tY\t2655180\tA\n",
+        "# rsid\tchromosome\tposition\tgenotype\nrs2001\tY\t2655180\tA\n",
         encoding="utf-8",
     )
 
@@ -526,14 +588,16 @@ def test_analyse_end_to_end_above_mt_site_floor(tmp_path: Path):
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
     write_vcf(
         vcf,
-        [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(10)],
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(10)
+        ],
         contigs=("chrM",),
     )
 
     export = tmp_path / "export.txt"
     export.write_text(
-        "# rsid\tchromosome\tposition\tgenotype\n"
-        "rs2001\tY\t2655180\tA\n",
+        "# rsid\tchromosome\tposition\tgenotype\nrs2001\tY\t2655180\tA\n",
         encoding="utf-8",
     )
 
@@ -568,7 +632,9 @@ def test_analyse_end_to_end_above_mt_site_floor(tmp_path: Path):
         )
 
     with (
-        patch("gene_analyser.haplogroups.run_haplogrep", side_effect=mock_run_haplogrep),
+        patch(
+            "gene_analyser.haplogroups.run_haplogrep", side_effect=mock_run_haplogrep
+        ),
         patch("gene_analyser.haplogroups.run_yhaplo", side_effect=mock_run_yhaplo),
         patch("shutil.which", return_value="/usr/local/bin/yhaplo"),
     ):
@@ -595,14 +661,28 @@ def test_analyse_mt_site_floor_threshold(tmp_path: Path):
     jar = tmp_path / "haplogrep3.jar"
     jar.write_text("dummy")
     settings.haplogrep_jar = jar
-    prov = Provenance(sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=10)
+    prov = Provenance(
+        sample_id="s", source="23andMe", build_original=37, build_final=38, snp_count=10
+    )
 
     # 9 sites:
     vcf9 = tmp_path / "mt9.vcf.gz"
-    write_vcf(vcf9, [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(9)], contigs=("chrM",))
+    write_vcf(
+        vcf9,
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(9)
+        ],
+        contigs=("chrM",),
+    )
     mock9 = MagicMock()
-    with patch("gene_analyser.haplogroups.run_haplogrep", mock9), patch("shutil.which", return_value="/usr/bin/java"):
-        res9 = haplogroups_stage.analyse(vcf9, "s", settings, provenance=prov, work_dir=tmp_path / "w9")
+    with (
+        patch("gene_analyser.haplogroups.run_haplogrep", mock9),
+        patch("shutil.which", return_value="/usr/bin/java"),
+    ):
+        res9 = haplogroups_stage.analyse(
+            vcf9, "s", settings, provenance=prov, work_dir=tmp_path / "w9"
+        )
     mock9.assert_not_called()
     assert res9.mt_haplogroup is None
     assert res9.mt_reason == haplogroups_stage.MT_REASONS["uninformative"]
@@ -610,11 +690,27 @@ def test_analyse_mt_site_floor_threshold(tmp_path: Path):
 
     # 10 sites:
     vcf10 = tmp_path / "mt10.vcf.gz"
-    write_vcf(vcf10, [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(10)], contigs=("chrM",))
+    write_vcf(
+        vcf10,
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(10)
+        ],
+        contigs=("chrM",),
+    )
+
     def mock_hg(v, o, s):
-        o.write_text('"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"s"\t"H"\t"1"\t"0.9"\n')
-    with patch("gene_analyser.haplogroups.run_haplogrep", side_effect=mock_hg), patch("shutil.which", return_value="/usr/bin/java"):
-        res10 = haplogroups_stage.analyse(vcf10, "s", settings, provenance=prov, work_dir=tmp_path / "w10")
+        o.write_text(
+            '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"s"\t"H"\t"1"\t"0.9"\n'
+        )
+
+    with (
+        patch("gene_analyser.haplogroups.run_haplogrep", side_effect=mock_hg),
+        patch("shutil.which", return_value="/usr/bin/java"),
+    ):
+        res10 = haplogroups_stage.analyse(
+            vcf10, "s", settings, provenance=prov, work_dir=tmp_path / "w10"
+        )
     assert res10.mt_haplogroup == "H"
     assert res10.mt_sites_used == 10
 
@@ -622,7 +718,11 @@ def test_analyse_mt_site_floor_threshold(tmp_path: Path):
 def test_analyse_grch38_export_skips_y(tmp_path: Path):
     """A GRCh38 original export skips yhaplo because positions are GRCh37 only."""
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
-    write_vcf(vcf, [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}], contigs=("chrM",))
+    write_vcf(
+        vcf,
+        [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}],
+        contigs=("chrM",),
+    )
 
     export = tmp_path / "export.txt"
     export.write_text("rs1\t1\t100\tAA\n", encoding="utf-8")
@@ -643,7 +743,12 @@ def test_analyse_grch38_export_skips_y(tmp_path: Path):
     settings.haplogrep_jar = jar
 
     with (
-        patch("gene_analyser.haplogroups.run_haplogrep", side_effect=lambda v, o, s: o.write_text('"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n')),
+        patch(
+            "gene_analyser.haplogroups.run_haplogrep",
+            side_effect=lambda v, o, s: o.write_text(
+                '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n'
+            ),
+        ),
         patch("shutil.which", return_value="/usr/local/bin/yhaplo"),
     ):
         result = haplogroups_stage.analyse(
@@ -664,7 +769,10 @@ def _mt_only_setup(tmp_path: Path):
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
     write_vcf(
         vcf,
-        [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(10)],
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(10)
+        ],
         contigs=("chrM",),
     )
     settings = Settings()
@@ -675,22 +783,37 @@ def _mt_only_setup(tmp_path: Path):
 
 
 def _mock_haplogrep(v, o, s):
-    o.write_text('"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n')
+    o.write_text(
+        '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n'
+    )
 
 
 _Y_EXPORT = "# rsid\tchromosome\tposition\tgenotype\nrs2001\tY\t2655180\tA\n"
 
 
-def _run_y_gate(tmp_path, *, inferred_sex, export_text, build_original=37, array_present=True,
-                yhaplo=None, which=lambda b: "/usr/bin/" + b):
+def _run_y_gate(
+    tmp_path,
+    *,
+    inferred_sex,
+    export_text,
+    build_original=37,
+    array_present=True,
+    yhaplo=None,
+    which=lambda b: "/usr/bin/" + b,
+):
     """Run analyse with Haplogrep mocked and yhaplo replaced; return (result, yhaplo mock)."""
     vcf, settings = _mt_only_setup(tmp_path)
     export = tmp_path / "export.txt"
     if array_present:
         export.write_text(export_text, encoding="utf-8")
     prov = Provenance(
-        sample_id="sample", source="23andMe", source_files=[str(export)],
-        build_original=build_original, build_final=38, snp_count=2, inferred_sex=inferred_sex,
+        sample_id="sample",
+        source="23andMe",
+        source_files=[str(export)],
+        build_original=build_original,
+        build_final=38,
+        snp_count=2,
+        inferred_sex=inferred_sex,
     )
     yhaplo_mock = MagicMock(side_effect=yhaplo) if yhaplo else MagicMock()
     with (
@@ -699,8 +822,12 @@ def _run_y_gate(tmp_path, *, inferred_sex, export_text, build_original=37, array
         patch("shutil.which", side_effect=which),
     ):
         result = haplogroups_stage.analyse(
-            vcf, "sample", settings, provenance=prov,
-            array_path=export if array_present else None, work_dir=tmp_path / "work",
+            vcf,
+            "sample",
+            settings,
+            provenance=prov,
+            array_path=export if array_present else None,
+            work_dir=tmp_path / "work",
         )
     return result, yhaplo_mock
 
@@ -724,13 +851,17 @@ def test_y_gate_sex_unknown(tmp_path: Path, sex):
 
 
 def test_y_gate_no_export(tmp_path: Path):
-    result, yhaplo = _run_y_gate(tmp_path, inferred_sex="Male", export_text="", array_present=False)
+    result, yhaplo = _run_y_gate(
+        tmp_path, inferred_sex="Male", export_text="", array_present=False
+    )
     assert result.y_reason == haplogroups_stage.Y_REASONS["no_export"]
     yhaplo.assert_not_called()
 
 
 def test_y_gate_assembly(tmp_path: Path):
-    result, yhaplo = _run_y_gate(tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, build_original=38)
+    result, yhaplo = _run_y_gate(
+        tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, build_original=38
+    )
     assert result.y_reason == haplogroups_stage.Y_REASONS["assembly"]
     yhaplo.assert_not_called()
 
@@ -738,7 +869,8 @@ def test_y_gate_assembly(tmp_path: Path):
 def test_y_gate_no_y_calls(tmp_path: Path):
     """Male by inference, but the export has no usable Y genotype."""
     result, yhaplo = _run_y_gate(
-        tmp_path, inferred_sex="Male",
+        tmp_path,
+        inferred_sex="Male",
         export_text="# rsid\tchromosome\tposition\tgenotype\nrs1\t1\t100\tAA\nrs2\tY\t2655180\t--\n",
     )
     assert result.y_reason == haplogroups_stage.Y_REASONS["no_y_calls"]
@@ -747,7 +879,9 @@ def test_y_gate_no_y_calls(tmp_path: Path):
 
 def test_y_gate_tool_missing(tmp_path: Path):
     result, _ = _run_y_gate(
-        tmp_path, inferred_sex="Male", export_text=_Y_EXPORT,
+        tmp_path,
+        inferred_sex="Male",
+        export_text=_Y_EXPORT,
         yhaplo=MissingToolError("yhaplo not installed"),
         which=lambda b: "/usr/bin/java" if b == "java" else None,
     )
@@ -756,7 +890,9 @@ def test_y_gate_tool_missing(tmp_path: Path):
 
 def test_y_gate_tool_failed(tmp_path: Path):
     result, _ = _run_y_gate(
-        tmp_path, inferred_sex="Male", export_text=_Y_EXPORT,
+        tmp_path,
+        inferred_sex="Male",
+        export_text=_Y_EXPORT,
         yhaplo=HaplogroupError("yhaplo failed with returncode 1"),
     )
     assert result.y_reason == haplogroups_stage.Y_REASONS["tool_failed"]
@@ -765,22 +901,32 @@ def test_y_gate_tool_failed(tmp_path: Path):
 
 def test_y_gate_uninformative(tmp_path: Path):
     """yhaplo ran but placed the sample at the root: 'uninformative', not a call."""
+
     def root_call(genos, out_dir, s):
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "haplogroups.sample.txt").write_text("sample\tA\tA\n", encoding="utf-8")
+        (out_dir / "haplogroups.sample.txt").write_text(
+            "sample\tA\tA\n", encoding="utf-8"
+        )
 
-    result, _ = _run_y_gate(tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, yhaplo=root_call)
+    result, _ = _run_y_gate(
+        tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, yhaplo=root_call
+    )
     assert result.y_haplogroup is None
     assert result.y_reason == haplogroups_stage.Y_REASONS["uninformative"]
 
 
 def test_y_gate_male_calls(tmp_path: Path):
     """The production `snps` value is "Male": that is the path that runs yhaplo."""
+
     def called(genos, out_dir, s):
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "haplogroups.sample.txt").write_text("sample\tR-M269\tR1b1a1b\n", encoding="utf-8")
+        (out_dir / "haplogroups.sample.txt").write_text(
+            "sample\tR-M269\tR1b1a1b\n", encoding="utf-8"
+        )
 
-    result, yhaplo = _run_y_gate(tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, yhaplo=called)
+    result, yhaplo = _run_y_gate(
+        tmp_path, inferred_sex="Male", export_text=_Y_EXPORT, yhaplo=called
+    )
     yhaplo.assert_called_once()
     assert result.y_haplogroup == "R1b1a1b"
     assert result.y_reason is None
@@ -791,12 +937,18 @@ def test_analyse_missing_tools_records_reasons(tmp_path: Path):
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
     write_vcf(
         vcf,
-        [{"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)} for i in range(10)],
+        [
+            {"chrom": "chrM", "pos": 70 + i, "ref": "A", "alt": "G", "gt": (1,)}
+            for i in range(10)
+        ],
         contigs=("chrM",),
     )
 
     export = tmp_path / "export.txt"
-    export.write_text("# rsid\tchromosome\tposition\tgenotype\nrs2001\tY\t2655180\tA\n", encoding="utf-8")
+    export.write_text(
+        "# rsid\tchromosome\tposition\tgenotype\nrs2001\tY\t2655180\tA\n",
+        encoding="utf-8",
+    )
 
     prov = Provenance(
         sample_id="sample",
@@ -815,8 +967,16 @@ def test_analyse_missing_tools_records_reasons(tmp_path: Path):
     settings.haplogrep_jar = jar
 
     with (
-        patch("gene_analyser.haplogroups.run_haplogrep", side_effect=lambda v, o, s: o.write_text('"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n')),
-        patch("shutil.which", side_effect=lambda b: "/usr/bin/java" if b == "java" else None),  # yhaplo not found
+        patch(
+            "gene_analyser.haplogroups.run_haplogrep",
+            side_effect=lambda v, o, s: o.write_text(
+                '"SampleID"\t"Haplogroup"\t"Rank"\t"Quality"\n"sample"\t"H"\t"1"\t"0.9"\n'
+            ),
+        ),
+        patch(
+            "shutil.which",
+            side_effect=lambda b: "/usr/bin/java" if b == "java" else None,
+        ),  # yhaplo not found
     ):
         result = haplogroups_stage.analyse(
             vcf,
@@ -835,7 +995,11 @@ def test_analyse_missing_tools_records_reasons(tmp_path: Path):
 def test_analyse_both_missing_raises_missing_tool_error(tmp_path: Path):
     """When both tools are unavailable, analyse raises MissingToolError."""
     vcf = tmp_path / "genotyped.grch38.vcf.gz"
-    write_vcf(vcf, [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}], contigs=("chrM",))
+    write_vcf(
+        vcf,
+        [{"chrom": "chrM", "pos": 73, "ref": "A", "alt": "G", "gt": (1,)}],
+        contigs=("chrM",),
+    )
 
     prov = Provenance(
         sample_id="sample",

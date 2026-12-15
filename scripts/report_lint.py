@@ -46,7 +46,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from gene_analyser import recommend  # noqa: E402
 
-
 # Copied from gene_analyser.pgx.REFERENCE_ALLELE_SENTENCE so this script
 # does not import pgx. tests/test_report_quality.py asserts the two match.
 REFERENCE_ALLELE_SENTENCE = (
@@ -92,9 +91,7 @@ _HTML_SECTION = re.compile(
 _H2_HTML = re.compile(r"<h2>([^<]+)</h2>")
 _RSID = re.compile(r"rs\d+")
 _TAGS = re.compile(r"<[^>]+>")
-_SCRIPT_OR_STYLE = re.compile(
-    r"<(script|style)\b.*?</\1>", re.IGNORECASE | re.DOTALL
-)
+_SCRIPT_OR_STYLE = re.compile(r"<(script|style)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
 
 
 @dataclass(frozen=True)
@@ -139,9 +136,7 @@ def html_section_slices(html: str) -> dict[str, str]:
     ids = html_section_ids(html)
     positions: list[tuple[str, int]] = []
     for sid in ids:
-        briefing = re.search(
-            rf'<div class="briefing" id="{re.escape(sid)}"', html
-        )
+        briefing = re.search(rf'<div class="briefing" id="{re.escape(sid)}"', html)
         if briefing:
             positions.append((sid, briefing.start()))
             continue
@@ -178,8 +173,9 @@ def check_medicines_once(text: str, *, is_html: bool) -> list[Violation]:
         body = _strip_html(text)
     else:
         n_meds = sum(
-            1 for line in text.splitlines() if _H2_LINE.match(line)
-            and line[3:].strip() == "Medicines"
+            1
+            for line in text.splitlines()
+            if _H2_LINE.match(line) and line[3:].strip() == "Medicines"
         )
         body = text
     out: list[Violation] = []
@@ -335,7 +331,9 @@ def _parse_rule_list(raw: str) -> list[str]:
     resolved: list[str] = []
     unknown: list[str] = []
     for token in wanted:
-        matches = [rid for rid in RULE_IDS if rid == token or rid.startswith(token + "-")]
+        matches = [
+            rid for rid in RULE_IDS if rid == token or rid.startswith(token + "-")
+        ]
         if not matches and token in {rid.split("-")[0] for rid in RULE_IDS}:
             matches = [rid for rid in RULE_IDS if rid.startswith(token)]
         if not matches:
@@ -343,9 +341,7 @@ def _parse_rule_list(raw: str) -> list[str]:
         else:
             resolved.extend(matches)
     if unknown:
-        raise ValueError(
-            "unknown rule id(s): " + ", ".join(unknown)
-        )
+        raise ValueError("unknown rule id(s): " + ", ".join(unknown))
     # Preserve RULE_IDS order, unique.
     return [rid for rid in RULE_IDS if rid in set(resolved)]
 
@@ -386,9 +382,7 @@ def _detect_format(path: Path, requested: str) -> bool:
         return True
     if suffix in {".md", ".markdown"}:
         return False
-    raise ValueError(
-        f"cannot detect format from suffix {path.suffix!r}; pass --format"
-    )
+    raise ValueError(f"cannot detect format from suffix {path.suffix!r}; pass --format")
 
 
 def main(argv: list[str] | None = None) -> int:

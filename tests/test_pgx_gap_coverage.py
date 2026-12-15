@@ -17,6 +17,7 @@ from check_pgx_gap_coverage import (  # noqa: E402
     format_report,
     main,
 )
+
 from gene_analyser.config import Settings  # noqa: E402
 
 from .conftest import (  # noqa: E402
@@ -359,9 +360,7 @@ def test_hom_ref_site_no_alt(tmp_path: Path):
     assert results[0].note == "allele check limited to REF"
 
 
-def test_output_carries_no_genotype(
-    tmp_path: Path, capsys: pytest.CaptureFixture
-):
+def test_output_carries_no_genotype(tmp_path: Path, capsys: pytest.CaptureFixture):
     vcf = write_vcf(
         tmp_path / "sample_vcf.vcf.gz",
         [
@@ -401,42 +400,38 @@ def test_output_carries_no_genotype(
     report = format_report(results, Settings().min_dr2, filename=vcf.name)
     forbidden = ["0/1", "1/1", "0|1", "1|1", "0/0", "./.", "SAMPLE", "GT"]
     for word in forbidden:
-        assert (
-            word not in report
-        ), f"Found forbidden genotype/sample token {word!r} in report"
+        assert word not in report, (
+            f"Found forbidden genotype/sample token {word!r} in report"
+        )
 
     ret = main([str(vcf)])
     assert ret == 0
     captured = capsys.readouterr()
     for word in forbidden:
-        assert (
-            word not in captured.out
-        ), f"Found forbidden genotype/sample token {word!r} in stdout"
-        assert (
-            word not in captured.err
-        ), f"Found forbidden genotype/sample token {word!r} in stderr"
+        assert word not in captured.out, (
+            f"Found forbidden genotype/sample token {word!r} in stdout"
+        )
+        assert word not in captured.err, (
+            f"Found forbidden genotype/sample token {word!r} in stderr"
+        )
 
 
 def test_sample_columns_never_read_source_guard():
-    script_path = (
-        Path(__file__).parent.parent / "scripts" / "check_pgx_gap_coverage.py"
-    )
+    script_path = Path(__file__).parent.parent / "scripts" / "check_pgx_gap_coverage.py"
     text = script_path.read_text(encoding="utf-8")
-    assert (
-        ".samples" not in text
-    ), "scripts/check_pgx_gap_coverage.py must never access .samples"
+    assert ".samples" not in text, (
+        "scripts/check_pgx_gap_coverage.py must never access .samples"
+    )
 
 
 def test_floor_read_from_settings_not_hardcoded(
     monkeypatch: pytest.MonkeyPatch,
 ):
-    script_path = (
-        Path(__file__).parent.parent / "scripts" / "check_pgx_gap_coverage.py"
-    )
+    script_path = Path(__file__).parent.parent / "scripts" / "check_pgx_gap_coverage.py"
     text = script_path.read_text(encoding="utf-8")
-    assert (
-        "0.8" not in text
-    ), "scripts/check_pgx_gap_coverage.py must not contain hardcoded '0.8'"
+    assert "0.8" not in text, (
+        "scripts/check_pgx_gap_coverage.py must not contain hardcoded '0.8'"
+    )
 
     monkeypatch.setenv("GENE_ANALYSER_MIN_DR2", "0.95")
     settings = Settings()

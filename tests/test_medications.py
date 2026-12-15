@@ -74,9 +74,7 @@ class TestMatch:
         assert not (matched_drugs & set(cpic_drugs))
 
     def test_multi_word_drug_name_matches_whole(self):
-        out = medications.match(
-            ["peginterferon alfa-2b"], ["peginterferon alfa-2b"]
-        )
+        out = medications.match(["peginterferon alfa-2b"], ["peginterferon alfa-2b"])
         assert len(out) == 1
 
     def test_brand_name_is_not_matched(self):

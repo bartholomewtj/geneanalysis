@@ -17,7 +17,6 @@ from gene_analyser import pgx
 from gene_analyser.actionability import normalise_gene
 from gene_analyser.config import Settings
 from gene_analyser.models import Confidence, GenotypeOrigin, PgxFinding, SourceKind
-from gene_analyser.source_words import source_words
 from gene_analyser.pgx import (
     HLA_B_5701_NEGATIVE_PHENOTYPE,
     HLA_B_5701_POSITIVE_PHENOTYPE,
@@ -28,16 +27,17 @@ from gene_analyser.pgx import (
     MT_RNR1_POSITIVE_PHENOTYPE,
     MT_RNR1_TAG,
     STRUCTURALLY_UNCALLABLE,
+    PgxError,
+    TagObservation,
     apply_tagged_calls,
     find_report_json,
     lookup_tag_in_vcf,
     measured_tag,
     parse_report,
-    PgxError,
-    TagObservation,
     tagged_hla_b_5701,
     tagged_mt_rnr1,
 )
+from gene_analyser.source_words import source_words
 
 from .conftest import IMPUTED_INFO_LINES, write_text_vcf, write_vcf
 
@@ -58,7 +58,10 @@ class TestGeneParsing:
                         {
                             "gene": "CYP2C19",
                             "sourceDiplotypes": [
-                                {"label": "*1/*2", "phenotypes": ["Intermediate Metabolizer"]}
+                                {
+                                    "label": "*1/*2",
+                                    "phenotypes": ["Intermediate Metabolizer"],
+                                }
                             ],
                         }
                     ]
@@ -80,7 +83,11 @@ class TestGeneParsing:
     def test_handles_gene_reports_shape(self, tmp_path):
         report = write_report(
             tmp_path,
-            {"geneReports": [{"geneSymbol": "DPYD", "diplotypes": [{"label": "*1/*1"}]}]},
+            {
+                "geneReports": [
+                    {"geneSymbol": "DPYD", "diplotypes": [{"label": "*1/*1"}]}
+                ]
+            },
         )
         assert {f.gene for f in parse_report(report)} >= {"DPYD"}
 
@@ -140,13 +147,21 @@ class TestStructurallyUncallableGenes:
         report = write_report(
             tmp_path,
             {
-                "genes": {"CPIC": [{"gene": "CYP2D6", "sourceDiplotypes": [{"label": "*1/*1"}]}]},
+                "genes": {
+                    "CPIC": [
+                        {"gene": "CYP2D6", "sourceDiplotypes": [{"label": "*1/*1"}]}
+                    ]
+                },
                 "drugs": [
                     {
                         "name": "codeine",
                         "relatedGenes": ["CYP2D6"],
                         "guidelines": [
-                            {"annotations": [{"drugRecommendation": "Use standard dose."}]}
+                            {
+                                "annotations": [
+                                    {"drugRecommendation": "Use standard dose."}
+                                ]
+                            }
                         ],
                     }
                 ],
@@ -164,7 +179,11 @@ class TestDrugAssociation:
         report = write_report(
             tmp_path,
             {
-                "genes": {"CPIC": [{"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*2"}]}]},
+                "genes": {
+                    "CPIC": [
+                        {"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*2"}]}
+                    ]
+                },
                 "drugs": [
                     {
                         "name": "clopidogrel",
@@ -172,7 +191,9 @@ class TestDrugAssociation:
                         "guidelines": [
                             {
                                 "annotations": [
-                                    {"drugRecommendation": "Consider alternative therapy."}
+                                    {
+                                        "drugRecommendation": "Consider alternative therapy."
+                                    }
                                 ]
                             }
                         ],
@@ -188,14 +209,20 @@ class TestDrugAssociation:
         report = write_report(
             tmp_path,
             {
-                "genes": {"CPIC": [{"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*1"}]}]},
+                "genes": {
+                    "CPIC": [
+                        {"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*1"}]}
+                    ]
+                },
                 "drugs": [
                     {"name": "clopidogrel", "relatedGenes": ["CYP2C19"]},
                     {"name": "clopidogrel", "relatedGenes": ["CYP2C19"]},
                 ],
             },
         )
-        assert {f.gene: f for f in parse_report(report)}["CYP2C19"].drugs == ["clopidogrel"]
+        assert {f.gene: f for f in parse_report(report)}["CYP2C19"].drugs == [
+            "clopidogrel"
+        ]
 
     def test_cpic_level_a_pair_is_recorded(self, tmp_path):
         report = write_report(
@@ -322,18 +349,28 @@ class TestDrugAssociation:
         report = write_report(
             tmp_path,
             {
-                "genes": {"CPIC": [{"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*1"}]}]},
+                "genes": {
+                    "CPIC": [
+                        {"gene": "CYP2C19", "sourceDiplotypes": [{"label": "*1/*1"}]}
+                    ]
+                },
                 "drugs": [{"name": "warfarin", "relatedGenes": ["VKORC1"]}],
             },
         )
-        assert "warfarin" not in {f.gene: f for f in parse_report(report)}["CYP2C19"].drugs
+        assert (
+            "warfarin" not in {f.gene: f for f in parse_report(report)}["CYP2C19"].drugs
+        )
 
 
 class TestConfidence:
     def test_imputed_call_is_low_confidence(self, tmp_path):
         report = write_report(
             tmp_path,
-            {"genes": {"CPIC": [{"gene": "TPMT", "sourceDiplotypes": [{"label": "*1/*1"}]}]}},
+            {
+                "genes": {
+                    "CPIC": [{"gene": "TPMT", "sourceDiplotypes": [{"label": "*1/*1"}]}]
+                }
+            },
         )
         finding = {
             f.gene: f for f in parse_report(report, origin=GenotypeOrigin.IMPUTED)
@@ -345,9 +382,15 @@ class TestConfidence:
         covers only some of the positions that define each allele."""
         report = write_report(
             tmp_path,
-            {"genes": {"CPIC": [{"gene": "TPMT", "sourceDiplotypes": [{"label": "*1/*1"}]}]}},
+            {
+                "genes": {
+                    "CPIC": [{"gene": "TPMT", "sourceDiplotypes": [{"label": "*1/*1"}]}]
+                }
+            },
         )
-        assert {f.gene: f for f in parse_report(report)}["TPMT"].confidence is Confidence.MODERATE
+        assert {f.gene: f for f in parse_report(report)}[
+            "TPMT"
+        ].confidence is Confidence.MODERATE
 
 
 class TestSuppliedReport:
@@ -365,8 +408,16 @@ class TestSuppliedReport:
         report = tmp_path / "supplied.report.json"
         report.write_text(
             json.dumps(
-                {"genes": {"CPIC": [{"gene": "CYP2C19",
-                                     "sourceDiplotypes": [{"label": "*1/*2"}]}]}}
+                {
+                    "genes": {
+                        "CPIC": [
+                            {
+                                "gene": "CYP2C19",
+                                "sourceDiplotypes": [{"label": "*1/*2"}],
+                            }
+                        ]
+                    }
+                }
             )
         )
         findings = pgx.analyse(
@@ -388,8 +439,13 @@ class TestSuppliedReport:
         report = tmp_path / "supplied.report.json"
         report.write_text(
             json.dumps(
-                {"genes": {"CPIC": [{"gene": "CYP2D6",
-                                     "sourceDiplotypes": [{"label": "*1/*1"}]}]}}
+                {
+                    "genes": {
+                        "CPIC": [
+                            {"gene": "CYP2D6", "sourceDiplotypes": [{"label": "*1/*1"}]}
+                        ]
+                    }
+                }
             )
         )
         findings = pgx.analyse(
@@ -436,10 +492,13 @@ class TestMeasuredTag:
 
     def test_absent_site_is_not_treated_as_reference(self):
         assert measured_tag([], MT_RNR1_TAG) is None
-        assert measured_tag(
-            [{"chrom": "1", "pos": 100, "ref": "A", "alt": "G", "gt": "0/0"}],
-            MT_RNR1_TAG,
-        ) is None
+        assert (
+            measured_tag(
+                [{"chrom": "1", "pos": 100, "ref": "A", "alt": "G", "gt": "0/0"}],
+                MT_RNR1_TAG,
+            )
+            is None
+        )
 
     def test_imp_flagged_row_is_not_measured(self):
         assert (
@@ -514,9 +573,7 @@ class TestMeasuredTag:
 
 class TestTaggedMtRnr1:
     def test_positive_wording(self):
-        finding = tagged_mt_rnr1(
-            TagObservation(site=MT_RNR1_TAG, alt_copies=1)
-        )
+        finding = tagged_mt_rnr1(TagObservation(site=MT_RNR1_TAG, alt_copies=1))
         assert finding.gene == "MT-RNR1"
         assert finding.tagged is True
         assert finding.tag_negative is False
@@ -528,9 +585,7 @@ class TestTaggedMtRnr1:
         assert "not at risk" not in blob
 
     def test_negative_wording_is_snp_not_detected_not_not_at_risk(self):
-        finding = tagged_mt_rnr1(
-            TagObservation(site=MT_RNR1_TAG, alt_copies=0)
-        )
+        finding = tagged_mt_rnr1(TagObservation(site=MT_RNR1_TAG, alt_copies=0))
         assert finding.phenotype == MT_RNR1_NEGATIVE_PHENOTYPE
         assert "this SNP not detected" in finding.phenotype
         assert "other variants not tested" in finding.phenotype
@@ -541,9 +596,7 @@ class TestTaggedMtRnr1:
 
 class TestTaggedHlaB5701:
     def test_positive_states_european_accuracy(self):
-        finding = tagged_hla_b_5701(
-            TagObservation(site=HLA_B_5701_TAG, alt_copies=1)
-        )
+        finding = tagged_hla_b_5701(TagObservation(site=HLA_B_5701_TAG, alt_copies=1))
         assert finding.gene == "HLA-B*57:01"
         assert finding.tagged is True
         assert finding.tag_negative is False
@@ -555,9 +608,7 @@ class TestTaggedHlaB5701:
         assert "hla-b clear" not in blob
 
     def test_negative_is_not_hla_b_clear(self):
-        finding = tagged_hla_b_5701(
-            TagObservation(site=HLA_B_5701_TAG, alt_copies=0)
-        )
+        finding = tagged_hla_b_5701(TagObservation(site=HLA_B_5701_TAG, alt_copies=0))
         assert finding.phenotype == HLA_B_5701_NEGATIVE_PHENOTYPE
         assert "not HLA-B clear" in finding.phenotype
         assert "99%" in finding.phenotype
@@ -615,7 +666,10 @@ class TestApplyTaggedCalls:
                         {
                             "gene": "MT-RNR1",
                             "sourceDiplotypes": [
-                                {"label": "Unknown/Unknown", "phenotypes": ["No Result"]}
+                                {
+                                    "label": "Unknown/Unknown",
+                                    "phenotypes": ["No Result"],
+                                }
                             ],
                             "relatedDrugs": ["gentamicin"],
                         },
@@ -653,9 +707,13 @@ class TestApplyTaggedCalls:
         assert by_gene["CYP2D6"].uncallable_reason
 
     def test_analyse_uses_vcf_and_refuses_unassayed_tag(self, tmp_path, monkeypatch):
-        monkeypatch.setattr(pgx, "run_pharmcat", lambda *a, **k: (_ for _ in ()).throw(
-            AssertionError("PharmCAT must not run")
-        ))
+        monkeypatch.setattr(
+            pgx,
+            "run_pharmcat",
+            lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("PharmCAT must not run")
+            ),
+        )
         report = _empty_report(tmp_path)
         # VCF has neither tag site.
         vcf = write_vcf(
@@ -671,9 +729,13 @@ class TestApplyTaggedCalls:
         assert by_gene["CYP2D6"].diplotype is None
 
     def test_analyse_emits_tagged_calls_from_measured_vcf(self, tmp_path, monkeypatch):
-        monkeypatch.setattr(pgx, "run_pharmcat", lambda *a, **k: (_ for _ in ()).throw(
-            AssertionError("PharmCAT must not run")
-        ))
+        monkeypatch.setattr(
+            pgx,
+            "run_pharmcat",
+            lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("PharmCAT must not run")
+            ),
+        )
         report = write_report(
             tmp_path,
             {
@@ -682,7 +744,10 @@ class TestApplyTaggedCalls:
                         {
                             "gene": "MT-RNR1",
                             "sourceDiplotypes": [
-                                {"label": "Unknown/Unknown", "phenotypes": ["No Result"]}
+                                {
+                                    "label": "Unknown/Unknown",
+                                    "phenotypes": ["No Result"],
+                                }
                             ],
                         }
                     ]
@@ -694,7 +759,14 @@ class TestApplyTaggedCalls:
         vcf = write_text_vcf(
             tmp_path / "geno.vcf.gz",
             [
-                {"chrom": "MT", "pos": 1555, "id": "rs267606617", "ref": "A", "alt": ".", "gt": "0"},
+                {
+                    "chrom": "MT",
+                    "pos": 1555,
+                    "id": "rs267606617",
+                    "ref": "A",
+                    "alt": ".",
+                    "gt": "0",
+                },
                 {
                     "chrom": "6",
                     "pos": 31_464_003,
@@ -800,7 +872,9 @@ class TestGenotypeKeyed:
         assert pgx.is_genotype_keyed_typical(finding_cc) is True
 
     def test_non_genotype_keyed_returns_none(self):
-        cyp = PgxFinding(gene="CYP2C19", diplotype="*1/*1", phenotype="Normal Metabolizer")
+        cyp = PgxFinding(
+            gene="CYP2C19", diplotype="*1/*1", phenotype="Normal Metabolizer"
+        )
         assert pgx.genotype_keyed_phrase(cyp) is None
         assert pgx.is_genotype_keyed_typical(cyp) is False
 
@@ -822,14 +896,14 @@ class TestSourceKindReasons:
 
     def test_parse_report_wgs_kind_does_not_say_array(self, tmp_path):
         report = write_report(tmp_path, {"unexpected": "structure"})
-        findings = {
-            f.gene: f
-            for f in parse_report(report, source_kind=SourceKind.WGS)
-        }
+        findings = {f.gene: f for f in parse_report(report, source_kind=SourceKind.WGS)}
         assert "array" not in findings["CYP2D6"].uncallable_reason.lower()
         assert "array" not in findings["HLA-B"].uncallable_reason.lower()
         array_findings = {f.gene: f for f in parse_report(report)}
-        assert array_findings["CYP2D6"].uncallable_reason == pgx.STRUCTURALLY_UNCALLABLE["CYP2D6"]
+        assert (
+            array_findings["CYP2D6"].uncallable_reason
+            == pgx.STRUCTURALLY_UNCALLABLE["CYP2D6"]
+        )
 
 
 class TestFdaLabelFlags:
@@ -914,4 +988,3 @@ class TestFdaLabelFlags:
             assert token not in lowered, token
         assert pgx.FDA_LABELS_PATH.is_file()
         assert pgx.FDA_LABELS_PATH.parent == Path(pgx.__file__).parent
-

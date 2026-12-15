@@ -108,10 +108,10 @@ import sys
 import time
 import urllib.request
 from collections import defaultdict, deque
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Iterable, Sequence
 
 import pysam
 
@@ -450,7 +450,14 @@ def decide_row(
     best_an = max((r.an for r in records_in_window if r.an is not None), default=None)
     if best_an is not None and best_an >= min_surveyed_an:
         return Row(
-            key.chrom, key.pos, key.ref, key.alt, af=0.0, an=best_an, nhomalt=0, groups={}
+            key.chrom,
+            key.pos,
+            key.ref,
+            key.alt,
+            af=0.0,
+            an=best_an,
+            nhomalt=0,
+            groups={},
         )
 
     return None
@@ -465,7 +472,7 @@ def _records_within_window(
     return records_sorted[lo:hi]
 
 
-def _resolve_contig(vf: "pysam.VariantFile", chrom: str) -> str | None:
+def _resolve_contig(vf: pysam.VariantFile, chrom: str) -> str | None:
     """Reconcile 'chr1' vs '1' naming between this script and the source VCF."""
     bare = chrom.removeprefix("chr")
     for candidate in (f"chr{bare}", bare):
@@ -474,7 +481,9 @@ def _resolve_contig(vf: "pysam.VariantFile", chrom: str) -> str | None:
     return None
 
 
-def _groups_from_rec(rec, field_names: dict[str, str], index: int) -> dict[str, GroupFrequency]:
+def _groups_from_rec(
+    rec, field_names: dict[str, str], index: int
+) -> dict[str, GroupFrequency]:
     """Per-group AF (Number=A, this alt) and AN (Number=1) above MIN_GROUP_AN."""
     groups: dict[str, GroupFrequency] = {}
     for group in CONTINENTAL_GROUPS:
@@ -491,7 +500,9 @@ def _groups_from_rec(rec, field_names: dict[str, str], index: int) -> dict[str, 
     return groups
 
 
-def _gnomad_records_from_rec(rec, field_names: dict[str, str]) -> Iterable[GnomadRecord]:
+def _gnomad_records_from_rec(
+    rec, field_names: dict[str, str]
+) -> Iterable[GnomadRecord]:
     if rec.ref is None or not rec.alts:
         return
     an = _scalar(info_get(rec, field_names["an"]))
@@ -513,16 +524,18 @@ def _gnomad_records_from_rec(rec, field_names: dict[str, str]) -> Iterable[Gnoma
         )
 
 
-def _check_group_header(vf, source: str, chrom: str, field_names: dict[str, str]) -> None:
+def _check_group_header(
+    vf, source: str, chrom: str, field_names: dict[str, str]
+) -> None:
     """Log how many per-group INFO fields this source actually declares.
 
     The joint file's AF_joint_<group> naming is unverified. If none of the
     templates resolve, continental columns will be empty for this source —
     a loud warning, not a silently blank column.
     """
-    expected = [
-        field_names["af_group"].format(group=g) for g in CONTINENTAL_GROUPS
-    ] + [field_names["an_group"].format(group=g) for g in CONTINENTAL_GROUPS]
+    expected = [field_names["af_group"].format(group=g) for g in CONTINENTAL_GROUPS] + [
+        field_names["an_group"].format(group=g) for g in CONTINENTAL_GROUPS
+    ]
     present = [name for name in expected if name in vf.header.info]
     logger.info(
         "chr%s %s: %d/%d continental group INFO fields present",
@@ -601,7 +614,9 @@ def _groups_from_info_dict(
     """Per-group AF (Number=A) and AN (Number=1, first comma-field) above MIN_GROUP_AN."""
     groups: dict[str, GroupFrequency] = {}
     for group in CONTINENTAL_GROUPS:
-        af_raw = _stream_field(info.get(field_names["af_group"].format(group=group)), index)
+        af_raw = _stream_field(
+            info.get(field_names["af_group"].format(group=group)), index
+        )
         an_raw = info.get(field_names["an_group"].format(group=group))
         if af_raw is None or an_raw in (None, "."):
             continue
@@ -626,7 +641,6 @@ def _parse_stream_line(line: str, field_names: dict[str, str]) -> list[GnomadRec
     fields = line.rstrip("\n").split("\t")
     if len(fields) < 8:
         return []
-    chrom = canonical_chrom(fields[0])
     pos = int(fields[1])
     ref = fields[3]
     alts = fields[4].split(",")
@@ -671,7 +685,11 @@ def stream_resolve(
     as its window has fully passed. No index, no seeking, one pass -- the
     cost is exactly the file's size no matter how many keys this resolves.
     """
-    keys_sorted = sorted((k for k in keys if k.chrom == keys[0].chrom), key=lambda k: k.pos) if keys else []
+    keys_sorted = (
+        sorted((k for k in keys if k.chrom == keys[0].chrom), key=lambda k: k.pos)
+        if keys
+        else []
+    )
     results: dict[Key, Row] = {}
     buffer: deque[GnomadRecord] = deque()
     next_key_idx = 0
@@ -708,11 +726,18 @@ def stream_resolve(
 
 
 def _stream_resolve_chromosome(
-    url: str, keys: Sequence[Key], field_names: dict[str, str], *, window: int, min_surveyed_an: int
+    url: str,
+    keys: Sequence[Key],
+    field_names: dict[str, str],
+    *,
+    window: int,
+    min_surveyed_an: int,
 ) -> dict[Key, Row]:
     with urllib.request.urlopen(url) as response:
         lines = (raw.decode("utf-8", errors="replace") for raw in response)
-        return stream_resolve(keys, lines, field_names, window=window, min_surveyed_an=min_surveyed_an)
+        return stream_resolve(
+            keys, lines, field_names, window=window, min_surveyed_an=min_surveyed_an
+        )
 
 
 # --- Orchestration -------------------------------------------------------------
@@ -745,16 +770,24 @@ def _resolve_chromosome(
         if stream:
             url = _source_url(url_template, host, source, chrom)
             found = _stream_resolve_chromosome(
-                url, unresolved, field_names, window=window, min_surveyed_an=min_surveyed_an
+                url,
+                unresolved,
+                field_names,
+                window=window,
+                min_surveyed_an=min_surveyed_an,
             )
         else:
-            records, bytes_read = _fetch_chromosome_records(url_template, host, source, chrom, regions)
+            records, bytes_read = _fetch_chromosome_records(
+                url_template, host, source, chrom, regions
+            )
             stats.bytes_read += bytes_read
             records_sorted = sorted(records, key=lambda r: r.pos)
             positions = [r.pos for r in records_sorted]
             found = {}
             for key in unresolved:
-                windowed = _records_within_window(records_sorted, positions, key.pos, window)
+                windowed = _records_within_window(
+                    records_sorted, positions, key.pos, window
+                )
                 row = decide_row(key, windowed, min_surveyed_an=min_surveyed_an)
                 if row is not None:
                     found[key] = row
@@ -845,7 +878,8 @@ def _finalize_table(
     """
     out_path.parent.mkdir(parents=True, exist_ok=True)
     part_files = sorted(
-        parts_dir.glob("chr*.part"), key=lambda p: _chrom_sort_key(p.stem.removeprefix("chr"))
+        parts_dir.glob("chr*.part"),
+        key=lambda p: _chrom_sort_key(p.stem.removeprefix("chr")),
     )
 
     clinvar_mtime = date.fromtimestamp(clinvar_path.stat().st_mtime).isoformat()
@@ -875,7 +909,12 @@ def _finalize_table(
     try:
         pysam.tabix_compress(str(plain), str(compressed_tmp), force=True)
         pysam.tabix_index(
-            str(compressed_tmp), seq_col=0, start_col=1, end_col=1, meta_char="#", force=True
+            str(compressed_tmp),
+            seq_col=0,
+            start_col=1,
+            end_col=1,
+            meta_char="#",
+            force=True,
         )
     finally:
         plain.unlink(missing_ok=True)
@@ -995,7 +1034,9 @@ def build(
     return stats
 
 
-def probe(url_template: str | None, host: str, source: str, chrom: str = PROBE_CHROM) -> int:
+def probe(
+    url_template: str | None, host: str, source: str, chrom: str = PROBE_CHROM
+) -> int:
     """Fetch one small region and report elapsed time and bytes, then stop.
 
     This is the reachability check the module docstring's "measure chr21
@@ -1027,7 +1068,11 @@ def probe(url_template: str | None, host: str, source: str, chrom: str = PROBE_C
 
     elapsed = time.monotonic() - start
     logger.info(
-        "Probe OK: %d records, ~%d bytes, %.2fs against %s", count, total_bytes, elapsed, url
+        "Probe OK: %d records, ~%d bytes, %.2fs against %s",
+        count,
+        total_bytes,
+        elapsed,
+        url,
     )
     return 0
 
@@ -1036,8 +1081,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--clinvar", type=Path, default=None, help="Default: settings.clinvar_vcf")
-    parser.add_argument("--out", type=Path, default=None, help="Default: settings.gnomad_af_table")
+    parser.add_argument(
+        "--clinvar", type=Path, default=None, help="Default: settings.clinvar_vcf"
+    )
+    parser.add_argument(
+        "--out", type=Path, default=None, help="Default: settings.gnomad_af_table"
+    )
     parser.add_argument(
         "--source",
         dest="sources",
@@ -1079,7 +1128,9 @@ def main() -> int:
         "ceiling if it does not.",
     )
     parser.add_argument(
-        "--force", action="store_true", help="Refetch chromosomes whose part file already exists."
+        "--force",
+        action="store_true",
+        help="Refetch chromosomes whose part file already exists.",
     )
     parser.add_argument(
         "--probe",
@@ -1090,7 +1141,9 @@ def main() -> int:
 
     sources = tuple(args.sources) if args.sources else ("exomes",)
     chromosomes = (
-        tuple(c.strip() for c in args.chromosomes.split(",")) if args.chromosomes else None
+        tuple(c.strip() for c in args.chromosomes.split(","))
+        if args.chromosomes
+        else None
     )
 
     if args.probe:

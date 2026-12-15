@@ -20,7 +20,8 @@ from pathlib import Path
 
 import pytest
 
-from gene_analyser import atomicio, cli, report as report_stage
+from gene_analyser import atomicio, cli
+from gene_analyser import report as report_stage
 from gene_analyser.models import PgxFinding, Provenance
 
 
@@ -152,7 +153,10 @@ class TestInterruptedWrites:
 
     def test_write_models_round_trips(self, tmp_path):
         p = tmp_path / "pgx.json"
-        findings = [PgxFinding(gene="CYP2D6"), PgxFinding(gene="CYP2C19", diplotype="*1/*2")]
+        findings = [
+            PgxFinding(gene="CYP2D6"),
+            PgxFinding(gene="CYP2C19", diplotype="*1/*2"),
+        ]
 
         atomicio.write_models(p, findings)
 
@@ -178,7 +182,9 @@ class TestInterruptedWrites:
 
 class TestStalePgx:
     def _write_pgx(self, out: Path) -> None:
-        atomicio.write_models(out / "pgx.json", [PgxFinding(gene="CYP2D6", diplotype="*1/*1")])
+        atomicio.write_models(
+            out / "pgx.json", [PgxFinding(gene="CYP2D6", diplotype="*1/*1")]
+        )
 
     def test_pgx_older_than_the_genotyped_vcf_is_dropped(self, sample_dir):
         write_provenance(sample_dir)
@@ -207,7 +213,8 @@ class TestStalePgx:
             cli.load_result("s", cli.settings)
 
         assert any(
-            "stale" in r.message.lower() and "pgx.json" in r.message for r in caplog.records
+            "stale" in r.message.lower() and "pgx.json" in r.message
+            for r in caplog.records
         )
 
     def test_fresh_pgx_is_kept(self, sample_dir):
@@ -272,7 +279,9 @@ class TestStalePgx:
         result = cli.load_result("s", cli.settings)
         assert len(result.pgx) == 1
 
-    def test_the_report_says_the_stage_did_not_run(self, sample_dir, tmp_path, monkeypatch):
+    def test_the_report_says_the_stage_did_not_run(
+        self, sample_dir, tmp_path, monkeypatch
+    ):
         write_provenance(sample_dir)
         self._write_pgx(sample_dir)
         vcf = touch_vcf(sample_dir, "genotyped.grch38.vcf.gz")

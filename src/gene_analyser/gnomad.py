@@ -98,7 +98,9 @@ class GnomadAF:
         self._tabix = pysam.TabixFile(str(path))
         self._label = _read_label(self._tabix.header)
 
-    def lookup(self, chrom: str, pos: int, ref: str, alt: str) -> PopulationFrequency | None:
+    def lookup(
+        self, chrom: str, pos: int, ref: str, alt: str
+    ) -> PopulationFrequency | None:
         """Return the row matching this exact variant, or None if there isn't one.
 
         `None` means "gnomAD has nothing to say here" — a genuinely different
@@ -197,7 +199,11 @@ class GnomadMT:
     def __init__(self, path: Path) -> None:
         self._vcf = pysam.VariantFile(str(path))
         self._contig = next(
-            (name for name in _MT_CONTIG_CANDIDATES if name in self._vcf.header.contigs),
+            (
+                name
+                for name in _MT_CONTIG_CANDIDATES
+                if name in self._vcf.header.contigs
+            ),
             None,
         )
 

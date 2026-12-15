@@ -13,46 +13,42 @@ from pathlib import Path
 
 import pytest
 
-from gene_analyser import pgx
-from gene_analyser import recommend
+from gene_analyser import pgx, recommend
 from gene_analyser.config import Settings
-from .rich_fixture import (
-    html_section_ids,
-    html_section_slices,
-    identifiers,
-    markdown_section_slices,
-    report_settings,
-    rich_result,
-    shared_caveat_counts,
-)
 from gene_analyser.models import (
     AnalysisResult,
     AncestryResult,
     CarrierCoverage,
+    Category,
     ClinicalFinding,
     GenotypeOrigin,
     HaplogroupResult,
-    PgxFinding,
-    PRSFinding,
-    Profile,
-    Provenance,
-    SexAtBirth,
-    SourceKind,
-    Category,
     PanelFinding,
     PanelStatus,
+    PgxFinding,
+    Profile,
+    Provenance,
+    PRSFinding,
+    SexAtBirth,
+    SourceKind,
 )
 from gene_analyser.report import (
     build_context,
     md_escape,
-    plain_condition,
-    plain_significance,
     render,
     render_markdown,
     write_all,
     write_markdown,
 )
 
+from .rich_fixture import (
+    html_section_ids,
+    html_section_slices,
+    markdown_section_slices,
+    report_settings,
+    rich_result,
+    shared_caveat_counts,
+)
 
 # --- Markdown layout assertions (issue #227) --------------------------------
 #
@@ -75,8 +71,11 @@ def _h2_section(md: str, title: str) -> str:
     heading = f"## {title}"
     lines = md.splitlines(keepends=True)
     start = next(
-        (i for i, line in enumerate(lines)
-         if _H2_LINE.match(line) and line.rstrip("\n") == heading),
+        (
+            i
+            for i, line in enumerate(lines)
+            if _H2_LINE.match(line) and line.rstrip("\n") == heading
+        ),
         None,
     )
     assert start is not None, f"missing H2 {title!r}"
@@ -149,8 +148,7 @@ def assert_blank_runs_capped(markdown: str, max_blank: int = 2) -> None:
         else:
             run += 1
             assert run <= max_blank, (
-                f"{run} consecutive blank lines end at line {i} "
-                f"(cap {max_blank})"
+                f"{run} consecutive blank lines end at line {i} (cap {max_blank})"
             )
 
 
@@ -228,25 +226,44 @@ def result() -> AnalysisResult:
             )
         ],
         pgx=[
-            PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate metabolizer",
-                       drugs=["clopidogrel"]),
-            PgxFinding(gene="CYP2D6", uncallable_reason="Copy number is invisible to an array.",
-                       drugs=["codeine"]),
+            PgxFinding(
+                gene="CYP2C19",
+                diplotype="*1/*2",
+                phenotype="Intermediate metabolizer",
+                drugs=["clopidogrel"],
+            ),
+            PgxFinding(
+                gene="CYP2D6",
+                uncallable_reason="Copy number is invisible to an array.",
+                drugs=["codeine"],
+            ),
         ],
     )
 
 
 class TestLimitedClinicalMarkdown:
-    def test_block_renders_only_when_limited_clinical_is_nonempty(self, result, settings):
+    def test_block_renders_only_when_limited_clinical_is_nonempty(
+        self, result, settings
+    ):
         heading = "Limited evidence (single submitter) - shown because you asked"
         assert heading not in render_markdown(result, settings)
-        result.clinical.append(ClinicalFinding(
-            rsid="rs4444444", chrom="1", pos=4444, ref="A", alt="G",
-            genotype="0/1", zygosity="heterozygous", gene="LIMGENE",
-            clinical_significance="Pathogenic",
-            review_status="criteria_provided,_single_submitter", review_stars=1,
-            evidence_tier="limited", origin=GenotypeOrigin.MEASURED,
-        ))
+        result.clinical.append(
+            ClinicalFinding(
+                rsid="rs4444444",
+                chrom="1",
+                pos=4444,
+                ref="A",
+                alt="G",
+                genotype="0/1",
+                zygosity="heterozygous",
+                gene="LIMGENE",
+                clinical_significance="Pathogenic",
+                review_status="criteria_provided,_single_submitter",
+                review_stars=1,
+                evidence_tier="limited",
+                origin=GenotypeOrigin.MEASURED,
+            )
+        )
         markdown = render_markdown(result, settings)
         assert heading in markdown
         assert "<details>" in markdown and "rs4444444" in markdown
@@ -254,9 +271,17 @@ class TestLimitedClinicalMarkdown:
 
 class TestCarrierCoverageMarkdown:
     def test_table_renders_and_empty_is_absent(self, result, settings):
-        row = CarrierCoverage(gene="CFTR", condition="Cystic fibrosis", inheritance="AR",
-                              callable=True, note="coverage", sites_total=1,
-                              assayed=1, imputed=0, not_covered=0)
+        row = CarrierCoverage(
+            gene="CFTR",
+            condition="Cystic fibrosis",
+            inheritance="AR",
+            callable=True,
+            note="coverage",
+            sites_total=1,
+            assayed=1,
+            imputed=0,
+            not_covered=0,
+        )
         result.carrier_coverage = [row]
         markdown = render_markdown(result, settings)
         h2s = _markdown_h2s(markdown)
@@ -266,9 +291,14 @@ class TestCarrierCoverageMarkdown:
         assert "1 assayed" in markdown
         assert "Sites this run could read" not in markdown
         assert "Assayed / imputed / not covered" in markdown
-        assert "Finding nothing at the **assayed** sites says only that those sites were checked" in markdown
+        assert (
+            "Finding nothing at the **assayed** sites says only that those sites were checked"
+            in markdown
+        )
         assert "Imputed counts are inferred, not tested." in markdown
-        empty = render_markdown(result.model_copy(update={"carrier_coverage": []}), settings)
+        empty = render_markdown(
+            result.model_copy(update={"carrier_coverage": []}), settings
+        )
         assert "Carrier screening" not in _markdown_h2s(empty)
 
 
@@ -382,7 +412,7 @@ class TestMarkdownLayout:
 
         lines = markdown.splitlines()
         heading = next(
-            i for i, l in enumerate(lines) if l.startswith("### SYNTH1")
+            i for i, line in enumerate(lines) if line.startswith("### SYNTH1")
         )
         expected = [
             "### SYNTH1 — Synthetic Trait Marker (noteworthy)",
@@ -410,7 +440,9 @@ class TestMarkdownLayout:
         markdown = render_markdown(result, settings)
         assert_markdown_layout(markdown)
         lines = markdown.splitlines()
-        heading = next(i for i, l in enumerate(lines) if l.startswith("### SYNTH1"))
+        heading = next(
+            i for i, line in enumerate(lines) if line.startswith("### SYNTH1")
+        )
         assert lines[heading + 1] == ""
         assert lines[heading + 2].startswith("- What the gene does:")
 
@@ -450,8 +482,12 @@ class TestMarkdownLayout:
     def test_profile_and_guidelines_layout(self, result, settings):
         result.profile = Profile(age=52, sex_at_birth=SexAtBirth.FEMALE)
         markdown = render_markdown(result, settings)
-        assert "<summary>Screening that applies to your age and sex</summary>" in markdown
-        assert "Screening that applies to your age and sex" not in _markdown_h2s(markdown)
+        assert (
+            "<summary>Screening that applies to your age and sex</summary>" in markdown
+        )
+        assert "Screening that applies to your age and sex" not in _markdown_h2s(
+            markdown
+        )
         assert_markdown_layout(markdown)
 
 
@@ -626,7 +662,10 @@ class TestRenderMetadataMarkdown:
     def test_nudge_shows_only_when_no_profile(self, result, settings):
         md = render_markdown(result, settings)
         assert "No profile supplied. Add" in md
-        assert "(age, sex at birth, medicines) for medication matching and age-based screening." in md
+        assert (
+            "(age, sex at birth, medicines) for medication matching and age-based screening."
+            in md
+        )
         nudge = next(line for line in md.splitlines() if "No profile supplied" in line)
         assert re.search(r"(?<!\\)<sample>", nudge) is None
         assert r"\<sample\>" in nudge
@@ -653,8 +692,12 @@ class TestGuidelineProvenanceMarkdown:
     def test_guideline_section_and_provenance_markers_appear(self, result, settings):
         result.profile = Profile(age=52, sex_at_birth=SexAtBirth.FEMALE)
         markdown = render_markdown(result, settings)
-        assert "<summary>Screening that applies to your age and sex</summary>" in markdown
-        assert "Screening that applies to your age and sex" not in _markdown_h2s(markdown)
+        assert (
+            "<summary>Screening that applies to your age and sex</summary>" in markdown
+        )
+        assert "Screening that applies to your age and sex" not in _markdown_h2s(
+            markdown
+        )
         assert "— *not a genetic finding*" in markdown
         assert "**Nothing in this section came from your DNA.**" in markdown
         assert "- **Basis:** age and sex, not DNA" in markdown
@@ -676,10 +719,12 @@ class TestGuidelineProvenanceMarkdown:
         assert "*Provenance:" not in markdown
         assert "*Citation:" in markdown
 
-    def test_guideline_citation_with_metacharacters_is_escaped(self, result, settings, monkeypatch):
+    def test_guideline_citation_with_metacharacters_is_escaped(
+        self, result, settings, monkeypatch
+    ):
         import gene_analyser.recommend as recommend_module
+        from gene_analyser.recommend import Category as RecCategory
         from gene_analyser.recommend import (
-            Category as RecCategory,
             EvidenceGrade,
             Recommendation,
             RecommendationProvenance,
@@ -795,8 +840,11 @@ class TestPolygenicPresentationMarkdown:
         assert "| Score |" not in metabolism_md
         assert "| 1.230 |" not in md
         data_rows = [
-            line for line in metabolism_md.splitlines()
-            if line.startswith("| ") and not line.startswith("| Trait") and not line.startswith("|---")
+            line
+            for line in metabolism_md.splitlines()
+            if line.startswith("| ")
+            and not line.startswith("| Trait")
+            and not line.startswith("|---")
         ]
         assert len(data_rows) == 1
         assert "Type 2 diabetes" in data_rows[0]
@@ -809,14 +857,25 @@ class TestPolygenicPresentationMarkdown:
         assert "#### Polygenic risk" in md
         poly_block = _until_next_h2(md.split("#### Polygenic risk")[1])
         assert md.count("This is a genetic rank, not a test for a disease.") == 1
-        assert md.count("Mention it at a GP visit only if you already talk about this condition.") == 1
+        assert (
+            md.count(
+                "Mention it at a GP visit only if you already talk about this condition."
+            )
+            == 1
+        )
         assert "| Trait | Rank | Models | Chapter |" in poly_block
         poly_table_rows = [
-            line for line in poly_block.splitlines()
-            if line.startswith("| ") and not line.startswith("| Trait") and not line.startswith("|---")
+            line
+            for line in poly_block.splitlines()
+            if line.startswith("| ")
+            and not line.startswith("| Trait")
+            and not line.startswith("|---")
         ]
         assert len(poly_table_rows) == 2
-        assert any("Coronary artery disease" in r and "Heart, blood and circulation" in r for r in poly_table_rows)
+        assert any(
+            "Coronary artery disease" in r and "Heart, blood and circulation" in r
+            for r in poly_table_rows
+        )
         assert any("Glaucoma" in r and "Eyes and senses" in r for r in poly_table_rows)
         assert not any("Type 2 diabetes" in r for r in poly_table_rows)
 
@@ -841,11 +900,17 @@ class TestHaplogroupsMarkdown:
         assert "Fitness, appearance and other traits" not in h2s
         ancestry = _h2_section(md, "Ancestry and haplogroups")
         assert "### Haplogroups — for interest only" in ancestry
-        assert "Maternal line (mtDNA): **H2a2a1**, from 4 mitochondrial site(s)." in ancestry
+        assert (
+            "Maternal line (mtDNA): **H2a2a1**, from 4 mitochondrial site(s)."
+            in ancestry
+        )
         assert "Haplogrep quality" not in md
         assert "0.9124" not in md
         assert "Paternal line (Y): **R1b1a1b** — from 12 Y site(s)." in ancestry
-        assert "Called with Haplogrep 3.3.2 (phylotree-rcrs@17.2) and yhaplo 2.1.18." in ancestry
+        assert (
+            "Called with Haplogrep 3.3.2 (phylotree-rcrs@17.2) and yhaplo 2.1.18."
+            in ancestry
+        )
 
     def test_haplogroups_escaping_in_markdown(self, result, settings):
         result.haplogroups = HaplogroupResult(
@@ -870,16 +935,31 @@ class TestHaplogroupsMarkdown:
 
 class TestPanelImputationMarkdown:
     def _finding(self, dr2=0.95):
-        return PanelFinding(id="md-imputed", name="Markdown imputed", gene="GENE", category=Category.NUTRITION, tier="supported", genotype="0/1", interpretation="one copy", status=PanelStatus.IMPUTED, citation="Paper", dr2=dr2)
+        return PanelFinding(
+            id="md-imputed",
+            name="Markdown imputed",
+            gene="GENE",
+            category=Category.NUTRITION,
+            tier="supported",
+            genotype="0/1",
+            interpretation="one copy",
+            status=PanelStatus.IMPUTED,
+            citation="Paper",
+            dr2=dr2,
+        )
 
     def test_imputed_block_and_dr2(self, result, settings):
-        md = render_markdown(result.model_copy(update={"panel": [self._finding()]}), settings)
+        md = render_markdown(
+            result.model_copy(update={"panel": [self._finding()]}), settings
+        )
         assert "### Catalogue — imputed" in md
         assert "0.95" in md
 
     def test_imputed_block_absent_and_none_dr2_is_dash(self, result, settings):
         assert "### Catalogue — imputed" not in render_markdown(result, settings)
-        md = render_markdown(result.model_copy(update={"panel": [self._finding(None)]}), settings)
+        md = render_markdown(
+            result.model_copy(update={"panel": [self._finding(None)]}), settings
+        )
         assert "### Catalogue — imputed" in md and "| — | one copy" in md
 
 
@@ -999,7 +1079,10 @@ class TestArchivedPanelCollapseMarkdown:
         ]
         md = render_markdown(result, settings)
         assert "ExceptionSNP" in md
-        assert "| F5 | ExceptionSNP | `0/1` | Heterozygous carrier of Factor V Leiden. | supported |" in md
+        assert (
+            "| F5 | ExceptionSNP | `0/1` | Heterozygous carrier of Factor V Leiden. | supported |"
+            in md
+        )
 
     def test_typical_measured_is_count_only(self, result, settings):
         result.panel = [
@@ -1023,7 +1106,9 @@ class TestArchivedPanelCollapseMarkdown:
 class TestMedicinesOneChapterMarkdown:
     """Chunk 10 / #236. Medicines chapter once; gap heading gone from the static report."""
 
-    def test_medicines_chapter_appears_once_and_gap_heading_absent(self, result, settings):
+    def test_medicines_chapter_appears_once_and_gap_heading_absent(
+        self, result, settings
+    ):
         md = render_markdown(result, settings)
         assert md.count("## Medicines") == 1
         assert "This chip could not read" not in md
@@ -1093,7 +1178,10 @@ class TestClinVarPlainNamesMarkdown:
         result.panel = []
         md = render_markdown(result, settings)
         assert "| Hereditary hemochromatosis |" in md
-        assert "TRANSFERRIN SERUM LEVEL QUANTITATIVE TRAIT LOCUS 2, Hereditary hemochromatosis" not in md
+        assert (
+            "TRANSFERRIN SERUM LEVEL QUANTITATIVE TRAIT LOCUS 2, Hereditary hemochromatosis"
+            not in md
+        )
         assert "| Pathogenic/Pathogenic, low penetrance |" in md
         assert "|risk_factor" not in md
 
@@ -1205,7 +1293,9 @@ class TestNamedGenotypeCardsAndListsMarkdown:
         # Empty typical rest does not show count line
         assert "typical genotype" not in md
 
-    def test_markdown_typical_rest_count_with_collapsed_entries(self, result, settings, three_findings):
+    def test_markdown_typical_rest_count_with_collapsed_entries(
+        self, result, settings, three_findings
+    ):
         f4 = PanelFinding(
             id="rs-plain-typical",
             name="Plain Typical Variant",
@@ -1243,8 +1333,16 @@ class TestNamedGenotypeCardsAndListsMarkdown:
         )
         result.panel = [f1]
         md = render_markdown(result, settings)
-        assert "That is not an all-clear — this catalogue does not test every variant." in md
-        assert md.count("That is not an all-clear — this catalogue does not test every variant.") == 1
+        assert (
+            "That is not an all-clear — this catalogue does not test every variant."
+            in md
+        )
+        assert (
+            md.count(
+                "That is not an all-clear — this catalogue does not test every variant."
+            )
+            == 1
+        )
 
 
 def _reportable_prs(trait: str, pgs_id: str) -> PRSFinding:
@@ -1516,7 +1614,9 @@ class TestSectionParity:
                 in_html = (ref in h_slice) or bool(label and label in h_slice)
                 in_md = (ref in m_slice) or bool(label and label in m_slice)
                 assert in_html, f"item {item} not found in HTML section {sec['key']}"
-                assert in_md, f"item {item} not found in Markdown section {sec['label']}"
+                assert in_md, (
+                    f"item {item} not found in Markdown section {sec['label']}"
+                )
 
     def test_shared_rows_render_in_both_formats(self):
         r = rich_result()
@@ -1621,7 +1721,9 @@ class TestChunk14CardCopyDensityMarkdown:
         assert "DR2" not in cover_table
         assert "GRCh" not in cover_table
 
-    def test_appendix_contains_dr2_and_grch_with_and_without_imputation(self, five_card_result):
+    def test_appendix_contains_dr2_and_grch_with_and_without_imputation(
+        self, five_card_result
+    ):
         s = report_settings()
         # With imputation
         md_with = render_markdown(five_card_result, s)
@@ -1758,7 +1860,10 @@ def _flag_lines(text: str) -> list[str]:
         lines = []
         for item in items:
             stripped = re.sub(r"<[^>]+>", "", item).strip()
-            if "boxed warning" in stripped.lower() or "dosage section" in stripped.lower():
+            if (
+                "boxed warning" in stripped.lower()
+                or "dosage section" in stripped.lower()
+            ):
                 lines.append(stripped)
         return lines
     lines = []
@@ -1849,6 +1954,3 @@ class TestFdaLabelFlagsReport:
         md_genes = _flag_genes(md_lines)
         assert html_genes == md_genes
         assert html_genes == ["CYP2C19", "HLA-B*57:01", "VKORC1"]
-
-
-

@@ -171,10 +171,18 @@ def _parse_clingen_csv(path: Path) -> dict[str, Inheritance]:
             path,
         )
 
+    single_modes: dict[str, Literal["AD", "AR", "XL", "MT"]] = {
+        "AD": "AD",
+        "AR": "AR",
+        "XL": "XL",
+        "MT": "MT",
+    }
     result: dict[str, Inheritance] = {}
     for symbol, codes in gene_mois.items():
+        mode: Literal["AD", "AR", "XL", "MT", "mixed", "unknown"]
         if len(codes) == 1 and "SD" not in codes:
-            mode = next(iter(codes))
+            raw_mode = next(iter(codes))
+            mode = single_modes.get(raw_mode, "unknown")
         elif "SD" in codes or len(codes) >= 2:
             mode = "mixed"
         else:

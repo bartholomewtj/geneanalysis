@@ -47,9 +47,7 @@ class GapVariant:
     rsid: str
     gene: str
     allele: str  # display label, e.g. "*3B"
-    chroms: tuple[
-        str, ...
-    ]  # both contig conventions; the conformed VCF
+    chroms: tuple[str, ...]  # both contig conventions; the conformed VCF
     # inherits the panel's naming, not the sample's
     pos: int  # GRCh38 / hg38, 1-based
     ref: str  # genome orientation, not transcript orientation

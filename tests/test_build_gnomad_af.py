@@ -15,14 +15,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
-from gene_analyser.gnomad import GnomadAF, GroupFrequency  # noqa: E402
-
 from build_gnomad_af import (  # noqa: E402
     FIELD_NAMES,
-    GnomadRecord,
-    Key,
     MIN_GROUP_AN,
     MIN_SURVEYED_AN,
+    GnomadRecord,
+    Key,
     Row,
     _choose_af,
     _fetch_chromosome_records,
@@ -36,6 +34,8 @@ from build_gnomad_af import (  # noqa: E402
     merge_regions,
 )
 
+from gene_analyser.gnomad import GnomadAF, GroupFrequency  # noqa: E402
+
 from .conftest import (  # noqa: E402
     CLINVAR_INFO_LINES,
     GNOMAD_GROUP_INFO_LINES,
@@ -46,10 +46,18 @@ from .conftest import (  # noqa: E402
 
 
 def _clinvar_vcf(path: Path, records: list[dict], *, contigs=("1", "MT")) -> Path:
-    return write_vcf(path, records, sample=None, contigs=contigs, info_lines=CLINVAR_INFO_LINES)
+    return write_vcf(
+        path, records, sample=None, contigs=contigs, info_lines=CLINVAR_INFO_LINES
+    )
 
 
-def _gnomad_vcf(path: Path, records: list[dict], *, info_lines=GNOMAD_INFO_LINES, contigs=("1", "21")) -> Path:
+def _gnomad_vcf(
+    path: Path,
+    records: list[dict],
+    *,
+    info_lines=GNOMAD_INFO_LINES,
+    contigs=("1", "21"),
+) -> Path:
     return write_vcf(path, records, sample=None, contigs=contigs, info_lines=info_lines)
 
 
@@ -61,27 +69,59 @@ class TestCollectPathogenicKeys:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
-                    "chrom": "1", "pos": 2000, "ref": "C", "alt": "T", "id": "2",
-                    "info": {"CLNSIG": "Likely_pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "id": "2",
+                    "info": {
+                        "CLNSIG": "Likely_pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
-                    "chrom": "1", "pos": 3000, "ref": "G", "alt": "A", "id": "3",
+                    "chrom": "1",
+                    "pos": 3000,
+                    "ref": "G",
+                    "alt": "A",
+                    "id": "3",
                     "info": {
                         "CLNSIG": "Pathogenic/Likely_pathogenic",
                         "CLNREVSTAT": "reviewed_by_expert_panel",
                     },
                 },
                 {
-                    "chrom": "1", "pos": 4000, "ref": "T", "alt": "C", "id": "4",
-                    "info": {"CLNSIG": "Benign", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 4000,
+                    "ref": "T",
+                    "alt": "C",
+                    "id": "4",
+                    "info": {
+                        "CLNSIG": "Benign",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
-                    "chrom": "1", "pos": 5000, "ref": "A", "alt": "T", "id": "5",
-                    "info": {"CLNSIG": "Uncertain_significance", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 5000,
+                    "ref": "A",
+                    "alt": "T",
+                    "id": "5",
+                    "info": {
+                        "CLNSIG": "Uncertain_significance",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
             ],
         )
@@ -95,12 +135,26 @@ class TestCollectPathogenicKeys:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "no_assertion_criteria_provided"},
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "no_assertion_criteria_provided",
+                    },
                 },
                 {
-                    "chrom": "1", "pos": 2000, "ref": "C", "alt": "T", "id": "2",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "id": "2",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
             ],
         )
@@ -116,12 +170,26 @@ class TestMtExcluded:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
-                    "chrom": "MT", "pos": 500, "ref": "C", "alt": "T", "id": "2",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "MT",
+                    "pos": 500,
+                    "ref": "C",
+                    "alt": "T",
+                    "id": "2",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
             ],
         )
@@ -157,7 +225,15 @@ class TestDecideRow:
 
     def test_exact_match_on_pass_record_wins(self):
         records = [
-            GnomadRecord(pos=1000, ref="A", alt="G", filter_pass=True, af=0.02, an=1_400_000, nhomalt=5)
+            GnomadRecord(
+                pos=1000,
+                ref="A",
+                alt="G",
+                filter_pass=True,
+                af=0.02,
+                an=1_400_000,
+                nhomalt=5,
+            )
         ]
         row = decide_row(self.KEY, records)
         assert row is not None
@@ -170,7 +246,15 @@ class TestDecideRow:
         # written -- but it still counts as coverage evidence for the window
         # scan, so the surveyed-absent branch fires on its AN instead.
         records = [
-            GnomadRecord(pos=1000, ref="A", alt="G", filter_pass=False, af=0.05, an=50_000, nhomalt=2)
+            GnomadRecord(
+                pos=1000,
+                ref="A",
+                alt="G",
+                filter_pass=False,
+                af=0.05,
+                an=50_000,
+                nhomalt=2,
+            )
         ]
         row = decide_row(self.KEY, records)
         assert row is not None
@@ -179,7 +263,15 @@ class TestDecideRow:
 
     def test_no_exact_match_high_an_window_record_yields_zero_row(self):
         records = [
-            GnomadRecord(pos=1030, ref="A", alt="C", filter_pass=True, af=0.001, an=50_000, nhomalt=0)
+            GnomadRecord(
+                pos=1030,
+                ref="A",
+                alt="C",
+                filter_pass=True,
+                af=0.001,
+                an=50_000,
+                nhomalt=0,
+            )
         ]
         row = decide_row(self.KEY, records, min_surveyed_an=MIN_SURVEYED_AN)
         assert row is not None
@@ -189,7 +281,15 @@ class TestDecideRow:
 
     def test_no_exact_match_low_an_window_record_yields_no_row(self):
         records = [
-            GnomadRecord(pos=1030, ref="A", alt="C", filter_pass=True, af=0.001, an=500, nhomalt=0)
+            GnomadRecord(
+                pos=1030,
+                ref="A",
+                alt="C",
+                filter_pass=True,
+                af=0.001,
+                an=500,
+                nhomalt=0,
+            )
         ]
         row = decide_row(self.KEY, records, min_surveyed_an=MIN_SURVEYED_AN)
         assert row is None
@@ -204,8 +304,14 @@ class TestDecideRow:
         }
         records = [
             GnomadRecord(
-                pos=1000, ref="A", alt="G", filter_pass=True,
-                af=0.031, an=1_400_000, nhomalt=12, groups=groups,
+                pos=1000,
+                ref="A",
+                alt="G",
+                filter_pass=True,
+                af=0.031,
+                an=1_400_000,
+                nhomalt=12,
+                groups=groups,
             )
         ]
         row = decide_row(self.KEY, records)
@@ -215,8 +321,13 @@ class TestDecideRow:
     def test_surveyed_absent_zero_row_records_no_groups(self):
         records = [
             GnomadRecord(
-                pos=1030, ref="A", alt="C", filter_pass=True,
-                af=0.001, an=50_000, nhomalt=0,
+                pos=1030,
+                ref="A",
+                alt="C",
+                filter_pass=True,
+                af=0.001,
+                an=50_000,
+                nhomalt=0,
                 groups={"nfe": GroupFrequency(af=0.001, an=50_000)},
             )
         ]
@@ -253,11 +364,16 @@ class TestFieldNamingBySource:
             tmp_path / "gnomad.joint.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G",
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
                     "filter": "PASS",
                     "info": {
-                        "AF_joint": (0.02,), "AN_joint": 1_400_000,
-                        "AF_grpmax_joint": (0.03,), "nhomalt_joint": (5,),
+                        "AF_joint": (0.02,),
+                        "AN_joint": 1_400_000,
+                        "AF_grpmax_joint": (0.03,),
+                        "nhomalt_joint": (5,),
                     },
                 },
             ],
@@ -267,7 +383,9 @@ class TestFieldNamingBySource:
 
     def test_joint_source_reads_joint_fields(self, tmp_path: Path):
         vcf = self._joint_vcf(tmp_path)
-        records, _ = _fetch_chromosome_records(str(vcf), "gcs", "joint", "1", _whole_chrom_region())
+        records, _ = _fetch_chromosome_records(
+            str(vcf), "gcs", "joint", "1", _whole_chrom_region()
+        )
         assert len(records) == 1
         # pysam's INFO Float is 32-bit, so a literal 0.03 round-trips lossily.
         assert records[0].af == pytest.approx(0.03)
@@ -275,7 +393,9 @@ class TestFieldNamingBySource:
 
     def test_exomes_source_against_joint_file_finds_nothing(self, tmp_path: Path):
         vcf = self._joint_vcf(tmp_path)
-        records, _ = _fetch_chromosome_records(str(vcf), "gcs", "exomes", "1", _whole_chrom_region())
+        records, _ = _fetch_chromosome_records(
+            str(vcf), "gcs", "exomes", "1", _whole_chrom_region()
+        )
         assert len(records) == 1
         assert records[0].af is None
         assert records[0].an is None
@@ -295,17 +415,38 @@ class TestEndToEnd:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
-                    "chrom": "1", "pos": 2000, "ref": "C", "alt": "T", "id": "2",
-                    "info": {"CLNSIG": "Likely_pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "id": "2",
+                    "info": {
+                        "CLNSIG": "Likely_pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
                 {
                     # No gnomAD coverage anywhere nearby -- must get no row.
-                    "chrom": "1", "pos": 9_000_000, "ref": "G", "alt": "A", "id": "3",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 9_000_000,
+                    "ref": "G",
+                    "alt": "A",
+                    "id": "3",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
             ],
             contigs=("1",),
@@ -314,16 +455,32 @@ class TestEndToEnd:
             tmp_path / "gnomad.exomes.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G",
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
                     "filter": "PASS",
-                    "info": {"AF": (0.02,), "AN": 1_400_000, "AF_grpmax": (0.03,), "nhomalt": (5,)},
+                    "info": {
+                        "AF": (0.02,),
+                        "AN": 1_400_000,
+                        "AF_grpmax": (0.03,),
+                        "nhomalt": (5,),
+                    },
                 },
                 {
                     # Nothing exact at 2000, but a nearby high-AN record proves
                     # the region was surveyed -> a zero row.
-                    "chrom": "1", "pos": 2030, "ref": "C", "alt": "A",
+                    "chrom": "1",
+                    "pos": 2030,
+                    "ref": "C",
+                    "alt": "A",
                     "filter": "PASS",
-                    "info": {"AF": (0.001,), "AN": 40_000, "AF_grpmax": (0.001,), "nhomalt": (0,)},
+                    "info": {
+                        "AF": (0.001,),
+                        "AN": 40_000,
+                        "AF_grpmax": (0.001,),
+                        "nhomalt": (0,),
+                    },
                 },
             ],
             contigs=("1",),
@@ -368,8 +525,15 @@ class TestResume:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
-                    "info": {"CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel"},
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "reviewed_by_expert_panel",
+                    },
                 },
             ],
             contigs=("1",),
@@ -378,7 +542,10 @@ class TestResume:
             tmp_path / "gnomad.exomes.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G",
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
                     "filter": "PASS",
                     "info": {"AF": (0.02,), "AN": 1_400_000, "nhomalt": (5,)},
                 },
@@ -396,7 +563,12 @@ class TestResume:
 
     def test_existing_part_is_not_refetched(self, tmp_path: Path):
         clinvar, gnomad, out_path, parts_dir = self._setup(tmp_path)
-        build(clinvar_path=clinvar, out_path=out_path, sources=("exomes",), url_template=str(gnomad))
+        build(
+            clinvar_path=clinvar,
+            out_path=out_path,
+            sources=("exomes",),
+            url_template=str(gnomad),
+        )
 
         rows = _read_part(parts_dir / "chr1.part")
         assert len(rows) == 1
@@ -425,7 +597,10 @@ class TestContinentalGroups:
             tmp_path / "gnomad.exomes.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G",
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
                     "filter": "PASS",
                     "info": info,
                 },
@@ -438,9 +613,13 @@ class TestContinentalGroups:
         vcf = self._vcf_with_groups(
             tmp_path,
             {
-                "AF": (0.02,), "AN": 1_400_000, "nhomalt": (5,),
-                "AF_afr": (0.001,), "AN_afr": MIN_GROUP_AN - 1,
-                "AF_nfe": (0.031,), "AN_nfe": MIN_GROUP_AN,
+                "AF": (0.02,),
+                "AN": 1_400_000,
+                "nhomalt": (5,),
+                "AF_afr": (0.001,),
+                "AN_afr": MIN_GROUP_AN - 1,
+                "AF_nfe": (0.031,),
+                "AN_nfe": MIN_GROUP_AN,
             },
         )
         records, _ = _fetch_chromosome_records(
@@ -455,9 +634,12 @@ class TestContinentalGroups:
         vcf = self._vcf_with_groups(
             tmp_path,
             {
-                "AF": (0.02,), "AN": 1_400_000, "nhomalt": (5,),
+                "AF": (0.02,),
+                "AN": 1_400_000,
+                "nhomalt": (5,),
                 "AN_afr": 38_400,
-                "AF_nfe": (0.031,), "AN_nfe": 1_200_000,
+                "AF_nfe": (0.031,),
+                "AN_nfe": 1_200_000,
             },
         )
         records, _ = _fetch_chromosome_records(
@@ -515,7 +697,11 @@ class TestContinentalGroups:
             tmp_path / "clinvar.vcf.gz",
             [
                 {
-                    "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "id": "1",
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "1",
                     "info": {
                         "CLNSIG": "Pathogenic",
                         "CLNREVSTAT": "reviewed_by_expert_panel",

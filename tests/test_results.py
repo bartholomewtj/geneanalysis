@@ -14,18 +14,19 @@ import sys
 from pathlib import Path
 
 from gene_analyser.models import (
+    FILTER_RULE_ID,
     AncestryResult,
     Category,
     ChromosomeImputationQC,
     ClinicalFinding,
-    FILTER_RULE_ID,
     GenotypeOrigin,
+    HaplogroupResult,
     ImputationQC,
     PanelFinding,
     PanelStatus,
     PgxFinding,
-    PRSFinding,
     Provenance,
+    PRSFinding,
     SourceKind,
 )
 from gene_analyser.results import (
@@ -34,7 +35,6 @@ from gene_analyser.results import (
     load_result,
     pgx_source,
     source_fingerprint,
-    stale_imputed_reason,
 )
 
 
@@ -53,9 +53,7 @@ def test_old_provenance_json_defaults_source_kind_to_array(tmp_path: Path):
     provenance = Provenance(sample_id="s", source="23andMe")
     data = json.loads(provenance.model_dump_json())
     data.pop("source_kind", None)
-    (tmp_path / "provenance.json").write_text(
-        json.dumps(data), encoding="utf-8"
-    )
+    (tmp_path / "provenance.json").write_text(json.dumps(data), encoding="utf-8")
 
     result = load_result(tmp_path)
 
@@ -283,7 +281,9 @@ def test_loader_does_not_import_clinvar_or_pysam():
 
 class TestProfileLoading:
     def test_absent_default_profile_is_none(self, tmp_path: Path):
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         assert load_profile(tmp_path) is None
         result = load_result(tmp_path)
         assert result.profile is None
@@ -360,10 +360,7 @@ class TestProfileLoading:
 
 def test_results_module_source_has_no_clinvar_or_pysam_import():
     source = (
-        Path(__file__).resolve().parents[1]
-        / "src"
-        / "gene_analyser"
-        / "results.py"
+        Path(__file__).resolve().parents[1] / "src" / "gene_analyser" / "results.py"
     )
     text = source.read_text(encoding="utf-8")
     assert "import clinvar" not in text
@@ -374,7 +371,9 @@ def test_results_module_source_has_no_clinvar_or_pysam_import():
 
 class TestStaleImputedClinical:
     def _setup_findings(self, tmp_path: Path):
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         _write_list(
             tmp_path / "clinical.json",
             [
@@ -519,12 +518,16 @@ class TestStaleImputedClinical:
 
 class TestImputationStatusMapping:
     def test_skipped_when_no_imputation_artifacts_exist(self, tmp_path: Path):
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         result = load_result(tmp_path)
         assert result.imputation_status == "skipped"
 
     def test_reused_when_all_chromosomes_are_from_cache(self, tmp_path: Path):
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         genotyped = tmp_path / "genotyped.grch38.vcf.gz"
         genotyped.write_bytes(b"data")
         imputed = tmp_path / "imputed.grch38.vcf.gz"
@@ -559,7 +562,9 @@ class TestImputationStatusMapping:
         assert result.imputation_status == "reused"
 
     def test_none_when_any_chromosome_is_freshly_imputed(self, tmp_path: Path):
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         genotyped = tmp_path / "genotyped.grch38.vcf.gz"
         genotyped.write_bytes(b"data")
         imputed = tmp_path / "imputed.grch38.vcf.gz"
@@ -624,8 +629,10 @@ class TestMtSampleQc:
     class of MT calls at once (issue #244). clinical.json is never rewritten.
     """
 
-    def _setup(self, tmp_path: Path, haplogroups: "HaplogroupResult") -> None:
-        _write(tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe"))
+    def _setup(self, tmp_path: Path, haplogroups: HaplogroupResult) -> None:
+        _write(
+            tmp_path / "provenance.json", Provenance(sample_id="s", source="23andMe")
+        )
         _write(tmp_path / "haplogroups.json", haplogroups)
         _write_list(
             tmp_path / "clinical.json",
@@ -649,9 +656,7 @@ class TestMtSampleQc:
         )
 
     @staticmethod
-    def _noisy(**overrides) -> "HaplogroupResult":
-        from gene_analyser.models import HaplogroupResult
-
+    def _noisy(**overrides) -> HaplogroupResult:
         fields = dict(
             mt_haplogroup="H1",
             mt_found_polys=20,
@@ -675,8 +680,10 @@ class TestMtSampleQc:
         self._setup(
             tmp_path,
             self._noisy(
-                mt_found_polys=20, mt_private_mutations=1,
-                mt_private_nonsynonymous=0, mt_qc_status="ok",
+                mt_found_polys=20,
+                mt_private_mutations=1,
+                mt_private_nonsynonymous=0,
+                mt_qc_status="ok",
             ),
         )
         result = load_result(tmp_path)
@@ -736,7 +743,9 @@ class TestMtSampleQc:
         ]
         existing = [
             ClinicalFinding.model_validate(item)
-            for item in json.loads((tmp_path / "clinical.json").read_text(encoding="utf-8"))
+            for item in json.loads(
+                (tmp_path / "clinical.json").read_text(encoding="utf-8")
+            )
         ]
         _write_list(tmp_path / "clinical.json", [*existing, *extra])
         result = load_result(tmp_path)
@@ -763,7 +772,9 @@ class TestMtSampleQc:
         self._setup(tmp_path, self._noisy())
         existing = [
             ClinicalFinding.model_validate(item)
-            for item in json.loads((tmp_path / "clinical.json").read_text(encoding="utf-8"))
+            for item in json.loads(
+                (tmp_path / "clinical.json").read_text(encoding="utf-8")
+            )
         ]
         existing[0] = existing[0].model_copy(
             update={"artifact_reason": frequency_reason}
@@ -784,13 +795,17 @@ class TestMtSampleQc:
         self._setup(
             tmp_path,
             self._noisy(
-                mt_found_polys=20, mt_private_mutations=1,
-                mt_private_nonsynonymous=0, mt_qc_status="ok",
+                mt_found_polys=20,
+                mt_private_mutations=1,
+                mt_private_nonsynonymous=0,
+                mt_qc_status="ok",
             ),
         )
         existing = [
             ClinicalFinding.model_validate(item)
-            for item in json.loads((tmp_path / "clinical.json").read_text(encoding="utf-8"))
+            for item in json.loads(
+                (tmp_path / "clinical.json").read_text(encoding="utf-8")
+            )
         ]
         existing[0] = existing[0].model_copy(
             update={"artifact_reason": frequency_reason}
@@ -805,4 +820,3 @@ class TestMtSampleQc:
         before = path.read_bytes()
         load_result(tmp_path)
         assert path.read_bytes() == before
-

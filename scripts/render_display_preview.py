@@ -27,9 +27,9 @@ from gene_analyser.models import (
     PanelFinding,
     PanelStatus,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
     SexAtBirth,
 )
 from gene_analyser.report import build_context, template_environment
@@ -37,14 +37,46 @@ from gene_analyser.report import build_context, template_environment
 OUT = Path(__file__).resolve().parent.parent / "docs" / "demo" / "display-preview.html"
 
 UNCALLABLE = [
-    ("CYP2D6", "CYP2D6 activity depends on copy number an array cannot see.", ["codeine", "tramadol", "atomoxetine"]),
-    ("CYP2C9", "Defining positions were not all covered by the array.", ["warfarin", "celecoxib"]),
-    ("SLCO1B1", "Defining positions were not all covered by the array.", ["atorvastatin", "simvastatin"]),
-    ("DPYD", "Defining positions were not all covered by the array.", ["fluorouracil", "capecitabine"]),
-    ("TPMT", "Defining positions were not all covered by the array.", ["azathioprine", "mercaptopurine"]),
-    ("HLA-B", "HLA typing is not possible from this array.", ["abacavir", "carbamazepine", "allopurinol"]),
-    ("G6PD", "Defining positions were not all covered by the array.", ["dapsone", "primaquine"]),
-    ("UGT1A1", "Defining positions were not all covered by the array.", ["irinotecan", "atazanavir"]),
+    (
+        "CYP2D6",
+        "CYP2D6 activity depends on copy number an array cannot see.",
+        ["codeine", "tramadol", "atomoxetine"],
+    ),
+    (
+        "CYP2C9",
+        "Defining positions were not all covered by the array.",
+        ["warfarin", "celecoxib"],
+    ),
+    (
+        "SLCO1B1",
+        "Defining positions were not all covered by the array.",
+        ["atorvastatin", "simvastatin"],
+    ),
+    (
+        "DPYD",
+        "Defining positions were not all covered by the array.",
+        ["fluorouracil", "capecitabine"],
+    ),
+    (
+        "TPMT",
+        "Defining positions were not all covered by the array.",
+        ["azathioprine", "mercaptopurine"],
+    ),
+    (
+        "HLA-B",
+        "HLA typing is not possible from this array.",
+        ["abacavir", "carbamazepine", "allopurinol"],
+    ),
+    (
+        "G6PD",
+        "Defining positions were not all covered by the array.",
+        ["dapsone", "primaquine"],
+    ),
+    (
+        "UGT1A1",
+        "Defining positions were not all covered by the array.",
+        ["irinotecan", "atazanavir"],
+    ),
 ]
 
 
@@ -180,17 +212,38 @@ def result() -> AnalysisResult:
                 rsid="rs4988235",
             ),
             PanelFinding(
-                id="rs1815739", name="ACTN3 R577X", gene="ACTN3", category=Category.FITNESS_TRAITS,
-                tier="preliminary", genotype="1/1", interpretation="Two copies of the X allele, so no alpha-actinin-3 is made in fast-twitch muscle fibres.", status=PanelStatus.MEASURED,
-                citation="Yang 2003, Am J Hum Genet", rsid="rs1815739", function="ACTN3 helps anchor actin filaments in fast skeletal muscle fibres.",
-                headline="The “sprinter gene”, which explains very little.", story="Yang’s study compared elite white Australian athletes with white controls. RR was 50% of sprint and power athletes versus 30% of controls, while XX was 6% versus 18%; the study reported group differences, not a prediction for one person.", topics=["fitness"], noteworthy_genotypes=["1/1"],
+                id="rs1815739",
+                name="ACTN3 R577X",
+                gene="ACTN3",
+                category=Category.FITNESS_TRAITS,
+                tier="preliminary",
+                genotype="1/1",
+                interpretation="Two copies of the X allele, so no alpha-actinin-3 is made in fast-twitch muscle fibres.",
+                status=PanelStatus.MEASURED,
+                citation="Yang 2003, Am J Hum Genet",
+                rsid="rs1815739",
+                function="ACTN3 helps anchor actin filaments in fast skeletal muscle fibres.",
+                headline="The “sprinter gene”, which explains very little.",
+                story="Yang’s study compared elite white Australian athletes with white controls. RR was 50% of sprint and power athletes versus 30% of controls, while XX was 6% versus 18%; the study reported group differences, not a prediction for one person.",
+                topics=["fitness"],
+                noteworthy_genotypes=["1/1"],
                 for_you="In one Australian study, this call showed up less often among sprint and power athletes than among controls. About one in five Europeans have it. It does not say how you will perform.",
             ),
             PanelFinding(
-                id="rs762551", name="CYP1A2 caffeine metabolism tag", gene="CYP1A2", category=Category.NUTRITION,
-                tier="preliminary", genotype="0/1", interpretation="One copy of the slower-metabolism allele.", status=PanelStatus.MEASURED,
-                citation="Sachse 1999, Br J Clin Pharmacol", rsid="rs762551", function="CYP1A2 is a liver enzyme that metabolises caffeine and other compounds.",
-                headline="A caffeine-metabolism difference that appeared only in smokers.", story="Sachse’s study examined 185 healthy Caucasian non-smokers and 51 smokers in Berlin. The urinary ratio did not differ significantly between genotypes in non-smokers, while the 5-hour plasma ratio differed in smokers (P = 0.008), with means of 1.37 for A/A, 0.88 for C/A and 0.82 for C/C; this was a pharmacokinetic group comparison, not a clinical call.", topics=["caffeine_alcohol"],
+                id="rs762551",
+                name="CYP1A2 caffeine metabolism tag",
+                gene="CYP1A2",
+                category=Category.NUTRITION,
+                tier="preliminary",
+                genotype="0/1",
+                interpretation="One copy of the slower-metabolism allele.",
+                status=PanelStatus.MEASURED,
+                citation="Sachse 1999, Br J Clin Pharmacol",
+                rsid="rs762551",
+                function="CYP1A2 is a liver enzyme that metabolises caffeine and other compounds.",
+                headline="A caffeine-metabolism difference that appeared only in smokers.",
+                story="Sachse’s study examined 185 healthy Caucasian non-smokers and 51 smokers in Berlin. The urinary ratio did not differ significantly between genotypes in non-smokers, while the 5-hour plasma ratio differed in smokers (P = 0.008), with means of 1.37 for A/A, 0.88 for C/A and 0.82 for C/C; this was a pharmacokinetic group comparison, not a clinical call.",
+                topics=["caffeine_alcohol"],
                 for_you="If you smoke, caffeine processing sat between the two homozygote groups in one small Berlin study. In non-smokers that study found no difference. Not a caffeine rule.",
             ),
             PanelFinding(
@@ -264,8 +317,10 @@ def result() -> AnalysisResult:
 
 def main() -> None:
     settings = Settings()
-    html = template_environment().get_template("landing.html.j2").render(
-        **build_context(result(), settings)
+    html = (
+        template_environment()
+        .get_template("landing.html.j2")
+        .render(**build_context(result(), settings))
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html.replace("\r\n", "\n"), encoding="utf-8", newline="\n")

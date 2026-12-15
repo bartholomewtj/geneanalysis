@@ -12,13 +12,13 @@ from pathlib import Path
 import pytest
 
 from gene_analyser.clinvar import (
+    LIMITED_REVIEW_STARS,
+    MIN_PLAUSIBLE_HOMOZYGOTE_AF,
     annotate,
     assayed_positions,
     canonical_chrom,
     is_pathogenic,
     review_status_to_stars,
-    LIMITED_REVIEW_STARS,
-    MIN_PLAUSIBLE_HOMOZYGOTE_AF,
     vcf_file_date,
 )
 from gene_analyser.config import Settings
@@ -45,19 +45,49 @@ class TestLimitedEvidenceTier:
         clinvar = write_vcf(
             tmp_path / "limited-clinvar.vcf.gz",
             [
-                {"chrom": "22", "pos": 1000, "ref": "A", "alt": "G", "id": "rs1000", "info": {
-                    "CLNSIG": "Pathogenic", "CLNREVSTAT": "criteria_provided,_multiple_submitters,_no_conflicts",
-                    "CLNDN": "standard condition", "GENEINFO": "STDGENE:1",
-                }},
-                {"chrom": "22", "pos": 2000, "ref": "C", "alt": "T", "id": "rs2000", "info": {
-                    "CLNSIG": "Pathogenic", "CLNREVSTAT": "criteria_provided,_single_submitter",
-                    "CLNDN": "limited condition", "GENEINFO": "LIMGENE:1",
-                }},
-                {"chrom": "22", "pos": 3000, "ref": "G", "alt": "A", "id": "rs3000", "info": {
-                    "CLNSIG": "Pathogenic", "CLNREVSTAT": "no_assertion_criteria_provided",
-                    "CLNDN": "zero star condition", "GENEINFO": "ZERO:1",
-                }},
-            ], sample=None, contigs=("22",), info_lines=CLINVAR_INFO_LINES,
+                {
+                    "chrom": "22",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "id": "rs1000",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "criteria_provided,_multiple_submitters,_no_conflicts",
+                        "CLNDN": "standard condition",
+                        "GENEINFO": "STDGENE:1",
+                    },
+                },
+                {
+                    "chrom": "22",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "id": "rs2000",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "criteria_provided,_single_submitter",
+                        "CLNDN": "limited condition",
+                        "GENEINFO": "LIMGENE:1",
+                    },
+                },
+                {
+                    "chrom": "22",
+                    "pos": 3000,
+                    "ref": "G",
+                    "alt": "A",
+                    "id": "rs3000",
+                    "info": {
+                        "CLNSIG": "Pathogenic",
+                        "CLNREVSTAT": "no_assertion_criteria_provided",
+                        "CLNDN": "zero star condition",
+                        "GENEINFO": "ZERO:1",
+                    },
+                },
+            ],
+            sample=None,
+            contigs=("22",),
+            info_lines=CLINVAR_INFO_LINES,
         )
         sample = write_vcf(
             tmp_path / "sample.vcf.gz",
@@ -65,7 +95,8 @@ class TestLimitedEvidenceTier:
                 {"chrom": "22", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)},
                 {"chrom": "22", "pos": 2000, "ref": "C", "alt": "T", "gt": (0, 1)},
                 {"chrom": "22", "pos": 3000, "ref": "G", "alt": "A", "gt": (0, 1)},
-            ], contigs=("22",),
+            ],
+            contigs=("22",),
         )
         return sample, clinvar
 
@@ -76,8 +107,12 @@ class TestLimitedEvidenceTier:
         assert [f.pos for f in findings] == [1000]
         assert findings[0].evidence_tier == "standard"
 
-    def test_flag_on_includes_single_submitter_as_limited(self, settings, limited_fixture):
-        findings = annotate(limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True)
+    def test_flag_on_includes_single_submitter_as_limited(
+        self, settings, limited_fixture
+    ):
+        findings = annotate(
+            limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True
+        )
         assert [f.pos for f in findings] == [1000, 2000]
         assert findings[0].evidence_tier == "standard"
         assert findings[1].evidence_tier == "limited"
@@ -85,34 +120,105 @@ class TestLimitedEvidenceTier:
 
     def test_zero_star_never_appears_either_way(self, settings, limited_fixture):
         for limited in (False, True):
-            assert 3000 not in {f.pos for f in annotate(limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=limited)}
+            assert 3000 not in {
+                f.pos
+                for f in annotate(
+                    limited_fixture[0],
+                    settings,
+                    clinvar_vcf=limited_fixture[1],
+                    limited=limited,
+                )
+            }
 
     def test_limited_pass_does_not_lower_the_floor(self, settings, limited_fixture):
-        annotate(limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True)
+        annotate(
+            limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True
+        )
         assert settings.clinvar_min_review_stars == 2
         assert LIMITED_REVIEW_STARS == 1
 
     def test_lowered_threshold_keeps_one_star_standard(self, settings, limited_fixture):
-        findings = annotate(limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], min_stars=1, limited=True)
+        findings = annotate(
+            limited_fixture[0],
+            settings,
+            clinvar_vcf=limited_fixture[1],
+            min_stars=1,
+            limited=True,
+        )
         assert next(f for f in findings if f.pos == 2000).evidence_tier == "standard"
 
-    def test_limited_applies_to_imputed_origin(self, tmp_path, settings, limited_fixture):
-        sample = write_vcf(tmp_path / "imputed.vcf.gz", [{"chrom": "22", "pos": 2000, "ref": "C", "alt": "T", "gt": (0, 1), "info": {"IMP": True, "DR2": (0.95,)}}], contigs=("22",), info_lines=IMPUTED_INFO_LINES)
-        finding = annotate(sample, settings, clinvar_vcf=limited_fixture[1], origin=GenotypeOrigin.IMPUTED, limited=True)[0]
+    def test_limited_applies_to_imputed_origin(
+        self, tmp_path, settings, limited_fixture
+    ):
+        sample = write_vcf(
+            tmp_path / "imputed.vcf.gz",
+            [
+                {
+                    "chrom": "22",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "gt": (0, 1),
+                    "info": {"IMP": True, "DR2": (0.95,)},
+                }
+            ],
+            contigs=("22",),
+            info_lines=IMPUTED_INFO_LINES,
+        )
+        finding = annotate(
+            sample,
+            settings,
+            clinvar_vcf=limited_fixture[1],
+            origin=GenotypeOrigin.IMPUTED,
+            limited=True,
+        )[0]
         assert finding.evidence_tier == "limited"
         assert finding.origin is GenotypeOrigin.IMPUTED
 
-    def test_imputed_dr2_floor_still_drops_a_limited_call(self, tmp_path, settings, limited_fixture):
-        sample = write_vcf(tmp_path / "poor.vcf.gz", [{"chrom": "22", "pos": 2000, "ref": "C", "alt": "T", "gt": (0, 1), "info": {"IMP": True, "DR2": (0.5,)}}], contigs=("22",), info_lines=IMPUTED_INFO_LINES)
-        assert annotate(sample, settings, clinvar_vcf=limited_fixture[1], origin=GenotypeOrigin.IMPUTED, limited=True) == []
+    def test_imputed_dr2_floor_still_drops_a_limited_call(
+        self, tmp_path, settings, limited_fixture
+    ):
+        sample = write_vcf(
+            tmp_path / "poor.vcf.gz",
+            [
+                {
+                    "chrom": "22",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "gt": (0, 1),
+                    "info": {"IMP": True, "DR2": (0.5,)},
+                }
+            ],
+            contigs=("22",),
+            info_lines=IMPUTED_INFO_LINES,
+        )
+        assert (
+            annotate(
+                sample,
+                settings,
+                clinvar_vcf=limited_fixture[1],
+                origin=GenotypeOrigin.IMPUTED,
+                limited=True,
+            )
+            == []
+        )
 
     def test_limited_rows_sort_after_standard(self, settings, limited_fixture):
-        findings = annotate(limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True)
+        findings = annotate(
+            limited_fixture[0], settings, clinvar_vcf=limited_fixture[1], limited=True
+        )
         assert findings[0].evidence_tier == "standard"
 
     def test_default_tier_is_standard(self, settings, clinvar_vcf, tmp_path):
-        sample = write_vcf(tmp_path / "ordinary.vcf.gz", [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)}])
-        assert annotate(sample, settings, clinvar_vcf=clinvar_vcf)[0].evidence_tier == "standard"
+        sample = write_vcf(
+            tmp_path / "ordinary.vcf.gz",
+            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)}],
+        )
+        assert (
+            annotate(sample, settings, clinvar_vcf=clinvar_vcf)[0].evidence_tier
+            == "standard"
+        )
 
 
 class TestReviewStatusToStars:
@@ -169,7 +275,9 @@ class TestIsPathogenic:
 
     def test_suffixes_do_not_rescue_non_pathogenic_primaries(self):
         """A modifier tag on a benign or conflicting call is still not a finding."""
-        assert not is_pathogenic("Conflicting_classifications_of_pathogenicity|risk_factor")
+        assert not is_pathogenic(
+            "Conflicting_classifications_of_pathogenicity|risk_factor"
+        )
         assert not is_pathogenic("Benign/Likely_benign|drug_response")
         assert not is_pathogenic("Uncertain_significance|risk_factor")
         assert not is_pathogenic("risk_factor")
@@ -318,7 +426,9 @@ class TestFiltering:
         )
         assert annotate(sample, settings, clinvar_vcf=clinvar_vcf) == []
 
-    def test_low_star_variant_excluded_by_default(self, tmp_path, settings, clinvar_vcf):
+    def test_low_star_variant_excluded_by_default(
+        self, tmp_path, settings, clinvar_vcf
+    ):
         sample = write_vcf(
             tmp_path / "s.vcf.gz",
             [{"chrom": "1", "pos": 3000, "ref": "G", "alt": "A", "gt": (0, 1)}],
@@ -425,9 +535,7 @@ class TestOriginAndConfidence:
         )[0]
         assert finding.confidence is Confidence.LOW
 
-    def test_sub_floor_imp_finding_is_dropped(
-        self, tmp_path, settings, clinvar_vcf
-    ):
+    def test_sub_floor_imp_finding_is_dropped(self, tmp_path, settings, clinvar_vcf):
         sample = write_vcf(
             tmp_path / "s.vcf.gz",
             [
@@ -458,7 +566,12 @@ class TestOriginAndConfidence:
             ],
             info_lines=IMPUTED_INFO_LINES,
         )
-        assert annotate(sample, settings, clinvar_vcf=clinvar_vcf, origin=GenotypeOrigin.IMPUTED) == []
+        assert (
+            annotate(
+                sample, settings, clinvar_vcf=clinvar_vcf, origin=GenotypeOrigin.IMPUTED
+            )
+            == []
+        )
 
     def test_directly_typed_site_in_imputed_vcf_keeps_measured_origin(
         self, tmp_path, settings, clinvar_vcf
@@ -600,7 +713,9 @@ class TestSingleCopyCalls:
         assert findings[0].artifact_reason is None
         assert findings[0].confidence is Confidence.HIGH
 
-    def test_mt_homoplasmic_call_is_not_hardy_weinberg_rejected(self, tmp_path, settings):
+    def test_mt_homoplasmic_call_is_not_hardy_weinberg_rejected(
+        self, tmp_path, settings
+    ):
         """MT has no Hardy-Weinberg expectation, and no recorded AF here either."""
         clinvar = write_vcf(
             tmp_path / "clinvar.vcf.gz",
@@ -633,7 +748,9 @@ class TestSingleCopyCalls:
         assert findings[0].zygosity == "homoplasmic"
         assert findings[0].artifact_reason is None
 
-    def test_autosomal_implausible_homozygote_is_still_rejected(self, tmp_path, settings):
+    def test_autosomal_implausible_homozygote_is_still_rejected(
+        self, tmp_path, settings
+    ):
         """Regression guard: an annotated-rare autosomal homozygote is still
         rejected. The frequency is now explicit (AF_EXAC=1e-5) rather than
         absent, because since #59 absence no longer implies rarity — only an
@@ -703,7 +820,9 @@ class TestSingleCopyCalls:
         assert findings[0].artifact_reason
         assert "Hardy-Weinberg" not in findings[0].artifact_reason
 
-    def test_female_x_homozygote_keeps_hardy_weinberg_arithmetic(self, tmp_path, settings):
+    def test_female_x_homozygote_keeps_hardy_weinberg_arithmetic(
+        self, tmp_path, settings
+    ):
         """Proves sex, not just the chromosome, drives the branch."""
         clinvar = write_vcf(
             tmp_path / "clinvar.vcf.gz",
@@ -732,7 +851,9 @@ class TestSingleCopyCalls:
             [{"chrom": "X", "pos": 1000, "ref": "A", "alt": "G", "gt": (1, 1)}],
             contigs=("X",),
         )
-        findings = annotate(sample, settings, clinvar_vcf=clinvar, inferred_sex="Female")
+        findings = annotate(
+            sample, settings, clinvar_vcf=clinvar, inferred_sex="Female"
+        )
         assert len(findings) == 1
         assert findings[0].zygosity == "homozygous_alt"
         assert findings[0].artifact_reason
@@ -846,8 +967,16 @@ class TestMitochondrialFrequency:
         so this branch is pinned with a fixture."""
         mt = write_gnomad_mt_vcf(
             tmp_path / "gnomad.mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 1e-6,
-              "ac_hom": 1, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 1e-6,
+                    "ac_hom": 1,
+                    "an": 56_434,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -864,8 +993,16 @@ class TestMitochondrialFrequency:
     def test_af_hom_above_the_floor_is_not_flagged(self, tmp_path, settings):
         mt = write_gnomad_mt_vcf(
             tmp_path / "gnomad.mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 2e-3,
-              "ac_hom": 113, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 2e-3,
+                    "ac_hom": 113,
+                    "an": 56_434,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -892,8 +1029,16 @@ class TestMitochondrialFrequency:
     ):
         mt = write_gnomad_mt_vcf(
             tmp_path / "gnomad.mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.0,
-              "ac_hom": 0, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.0,
+                    "ac_hom": 0,
+                    "an": 56_434,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -912,8 +1057,16 @@ class TestMitochondrialFrequency:
         """The branch that would otherwise fire on 0.0 < 1e-5."""
         mt = write_gnomad_mt_vcf(
             tmp_path / "gnomad.mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.0,
-              "ac_hom": 0, "an": 100}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.0,
+                    "ac_hom": 0,
+                    "an": 100,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -930,8 +1083,16 @@ class TestMitochondrialFrequency:
         """gnomAD excludes artefact-prone regions; absence is not evidence."""
         mt = write_gnomad_mt_vcf(
             tmp_path / "gnomad.mt.vcf.gz",
-            [{"pos": 2000, "ref": "A", "alt": "G", "af_hom": 0.0,
-              "ac_hom": 0, "an": 56_434}],
+            [
+                {
+                    "pos": 2000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.0,
+                    "ac_hom": 0,
+                    "an": 56_434,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -1162,8 +1323,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1183,8 +1353,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 500}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 500,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1204,8 +1383,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 1e-5,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 1e-5,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1224,8 +1412,17 @@ class TestGnomadFrequency:
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
             # A row exists in the table, but not at the position looked up.
-            [{"chrom": "1", "pos": 2000, "ref": "C", "alt": "T", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 500}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 2000,
+                    "ref": "C",
+                    "alt": "T",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 500,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1262,8 +1459,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1281,8 +1487,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.03,
-              "an": 1_400_000, "nhomalt": 500}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.03,
+                    "an": 1_400_000,
+                    "nhomalt": 500,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1296,11 +1511,18 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-                "an": 1_400_000, "nhomalt": 500,
-                "groups": {"afr": (0.0012, 38_400), "nfe": (0.031, 1_200_000)},
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 500,
+                    "groups": {"afr": (0.0012, 38_400), "nfe": (0.031, 1_200_000)},
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1327,23 +1549,35 @@ class TestGnomadFrequency:
         below = MIN_PLAUSIBLE_HOMOZYGOTE_AF / 100  # 1e-5
         with_groups = write_af_table(
             tmp_path / "with.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": above,
-                "an": 1_400_000, "nhomalt": 0,
-                "groups": {"afr": (below, 38_400)},
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": above,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                    "groups": {"afr": (below, 38_400)},
+                }
+            ],
         )
         without_groups = write_af_table(
             tmp_path / "without.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": above,
-                "an": 1_400_000, "nhomalt": 0,
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": above,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
             version=1,
         )
-        a = annotate(
-            sample, settings, clinvar_vcf=clinvar, gnomad_table=with_groups
-        )[0]
+        a = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=with_groups)[0]
         b = annotate(
             sample, settings, clinvar_vcf=clinvar, gnomad_table=without_groups
         )[0]
@@ -1366,8 +1600,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad)
         assert len(findings) == 1
@@ -1408,8 +1651,17 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "X", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 500}],
+            [
+                {
+                    "chrom": "X",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 500,
+                }
+            ],
         )
         findings = annotate(
             sample,
@@ -1455,11 +1707,24 @@ class TestGnomadFrequency:
         )
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "MT", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "MT",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(
-            sample, settings, clinvar_vcf=clinvar, gnomad_table=gnomad, inferred_sex=None
+            sample,
+            settings,
+            clinvar_vcf=clinvar,
+            gnomad_table=gnomad,
+            inferred_sex=None,
         )
         assert len(findings) == 1
         assert findings[0].zygosity == "homoplasmic"
@@ -1478,8 +1743,17 @@ class TestGnomadFrequency:
         clinvar_zero = self._clinvar(tmp_path)
         gnomad_zero = write_af_table(
             tmp_path / "gnomad-zero.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         zero_findings = annotate(
             sample, settings, clinvar_vcf=clinvar_zero, gnomad_table=gnomad_zero
@@ -1488,8 +1762,17 @@ class TestGnomadFrequency:
         clinvar_none = self._clinvar(tmp_path)
         gnomad_none = write_af_table(
             tmp_path / "gnomad-none.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": None}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": None,
+                }
+            ],
         )
         none_findings = annotate(
             sample, settings, clinvar_vcf=clinvar_none, gnomad_table=gnomad_none
@@ -1547,8 +1830,17 @@ class TestMeasuredHomozygoteRate:
         gnomAD saw 40 homozygotes among 700,000 people."""
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 5e-4,
-              "an": 1_400_000, "nhomalt": 40}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 5e-4,
+                    "an": 1_400_000,
+                    "nhomalt": 40,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -1566,8 +1858,17 @@ class TestMeasuredHomozygoteRate:
     ):
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 5e-4,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 5e-4,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -1585,8 +1886,17 @@ class TestMeasuredHomozygoteRate:
         prediction made from it."""
         gnomad = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 5e-4,
-              "an": 1_400_000, "nhomalt": 40}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 5e-4,
+                    "an": 1_400_000,
+                    "nhomalt": 40,
+                }
+            ],
         )
         findings = annotate(
             self._sample(tmp_path),
@@ -1656,7 +1966,7 @@ class TestAnnotateInheritance:
         )
         clingen_csv = tmp_path / "clingen.csv"
         clingen_csv.write_text(
-            'GENE SYMBOL,MOI,CLASSIFICATION\nCUSTOMGENE,AR,Definitive\n',
+            "GENE SYMBOL,MOI,CLASSIFICATION\nCUSTOMGENE,AR,Definitive\n",
             encoding="utf-8",
         )
         findings = annotate(
@@ -1667,9 +1977,14 @@ class TestAnnotateInheritance:
         )
         assert len(findings) == 1
         assert findings[0].inheritance == "AR"
-        assert findings[0].inheritance_source == "ClinGen gene-disease validity (Definitive)"
+        assert (
+            findings[0].inheritance_source
+            == "ClinGen gene-disease validity (Definitive)"
+        )
 
-    def test_annotate_without_clingen_table_defaults_to_unknown(self, tmp_path, settings):
+    def test_annotate_without_clingen_table_defaults_to_unknown(
+        self, tmp_path, settings
+    ):
         sample = write_vcf(
             tmp_path / "sample.vcf.gz",
             [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)}],
@@ -1708,4 +2023,3 @@ class TestAnnotateInheritance:
         assert len(findings) == 1
         assert findings[0].inheritance == "unknown"
         assert findings[0].inheritance_source == ""
-

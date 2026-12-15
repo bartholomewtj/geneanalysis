@@ -97,7 +97,6 @@ CLINICAL_GENE_CATEGORY: dict[str, Category] = {
     "APOA5": Category.METABOLISM,
     "APOC2": Category.METABOLISM,
     "PNPLA3": Category.METABOLISM,
-    "UGT1A1": Category.METABOLISM,
     # Brain
     "APP": Category.BRAIN_NERVOUS,
     "PSEN1": Category.BRAIN_NERVOUS,
@@ -155,56 +154,104 @@ CLINICAL_GENE_CATEGORY: dict[str, Category] = {
 # First matching keyword wins. Order is most-specific first.
 _PRS_RULES: tuple[tuple[re.Pattern[str], Category], ...] = (
     # 1. Medications
-    (re.compile(r"\bdrugs?\b|\bwarfarin\b|\bclopidogrel\b|\bstatins?\b|\bcyp\d|\bpharmaco", re.I), Category.MEDICATIONS),
+    (
+        re.compile(
+            r"\bdrugs?\b|\bwarfarin\b|\bclopidogrel\b|\bstatins?\b|\bcyp\d|\bpharmaco",
+            re.I,
+        ),
+        Category.MEDICATIONS,
+    ),
     # 2. Carrier / reproductive / Mendelian
-    (re.compile(r"\bcarriers?\b|\bcystic fibrosis\b|\bsickle\b|\bthalass|\balpha-1\b|\bhemochromatosis\b", re.I), Category.CARRIER_FAMILY),
+    (
+        re.compile(
+            r"\bcarriers?\b|\bcystic fibrosis\b|\bsickle\b|\bthalass|\balpha-1\b|\bhemochromatosis\b",
+            re.I,
+        ),
+        Category.CARRIER_FAMILY,
+    ),
     # 3. Cancer (was the CARRIER_FAMILY-pointing cancer rule)
-    (re.compile(
-        r"\bbreast\b|\bovarian\b|\bprostate\b|\bcolorectal\b|\bcancers?\b|\bmelanoma\b|\blynch\b"
-        r"|\blymphoma\b|\bleukaemia\b|\bleukemia\b|\bglioma\b|\bcarcinoma\b|\bsarcoma\b"
-        r"|\bmyeloma\b|\bneoplasm|\btumours?\b|\btumors?\b",
-        re.I,
-    ), Category.CANCER),
+    (
+        re.compile(
+            r"\bbreast\b|\bovarian\b|\bprostate\b|\bcolorectal\b|\bcancers?\b|\bmelanoma\b|\blynch\b"
+            r"|\blymphoma\b|\bleukaemia\b|\bleukemia\b|\bglioma\b|\bcarcinoma\b|\bsarcoma\b"
+            r"|\bmyeloma\b|\bneoplasm|\btumours?\b|\btumors?\b",
+            re.I,
+        ),
+        Category.CANCER,
+    ),
     # 4. Heart, blood, clotting
-    (re.compile(
-        r"\bcoronary\b|\bcad\b|\batrial\b|\bstrokes?\b|\bthromb|\blipids?\b|\bcholesterol\b"
-        r"|\bldl\b|\bhdl\b|\btriglycerides?\b|\bblood pressure\b|\bhypertension\b|\bhearts?\b"
-        r"|\bmyocardial|\baortas?\b|\bbrugada\b|\bqt\b|\barrhythm|\bfibrillation\b"
-        r"|\bcoagulation\b|\bembolisms?\b|\bvenous\b",
-        re.I,
-    ), Category.HEART_BLOOD),
+    (
+        re.compile(
+            r"\bcoronary\b|\bcad\b|\batrial\b|\bstrokes?\b|\bthromb|\blipids?\b|\bcholesterol\b"
+            r"|\bldl\b|\bhdl\b|\btriglycerides?\b|\bblood pressure\b|\bhypertension\b|\bhearts?\b"
+            r"|\bmyocardial|\baortas?\b|\bbrugada\b|\bqt\b|\barrhythm|\bfibrillation\b"
+            r"|\bcoagulation\b|\bembolisms?\b|\bvenous\b",
+            re.I,
+        ),
+        Category.HEART_BLOOD,
+    ),
     # 5. Kidney and urinary (new)
-    (re.compile(r"\bnephropathy\b|\bkidneys?\b|\brenal\b|\bglomerul|\begfr\b|\burates?\b|\buric\b", re.I), Category.KIDNEY),
+    (
+        re.compile(
+            r"\bnephropathy\b|\bkidneys?\b|\brenal\b|\bglomerul|\begfr\b|\burates?\b|\buric\b",
+            re.I,
+        ),
+        Category.KIDNEY,
+    ),
     # 6. Metabolism (uric/urate removed; gout stays; liver family added)
-    (re.compile(
-        r"\bdiabetes\b|\bt2d\b|\bt1d\b|\bobesity\b|\bbmi\b|\bbody mass\b|\bgout\b|\bglucose\b"
-        r"|\binsulin\b|\bfatty liver\b|\bnafld\b|\bhepatic\b|\blivers?\b|\bcirrhosis\b"
-        r"|\bporphyrin|\bbilirubin\b",
-        re.I,
-    ), Category.METABOLISM),
+    (
+        re.compile(
+            r"\bdiabetes\b|\bt2d\b|\bt1d\b|\bobesity\b|\bbmi\b|\bbody mass\b|\bgout\b|\bglucose\b"
+            r"|\binsulin\b|\bfatty liver\b|\bnafld\b|\bhepatic\b|\blivers?\b|\bcirrhosis\b"
+            r"|\bporphyrin|\bbilirubin\b",
+            re.I,
+        ),
+        Category.METABOLISM,
+    ),
     # 7. Brain and nervous (sleep family added)
-    (re.compile(
-        r"\balzheimer|\bparkinson|\bdementia\b|\bdepress|\bschizophren|\bbipolar\b|\bautism\b"
-        r"|\bmigraine\b|\bepilepsy\b|\bms\b|\bmultiple sclerosis\b|\bals\b|\bcognitive\b"
-        r"|\bnarcolepsy\b|\bsleep\b|\binsomnia\b",
-        re.I,
-    ), Category.BRAIN_NERVOUS),
+    (
+        re.compile(
+            r"\balzheimer|\bparkinson|\bdementia\b|\bdepress|\bschizophren|\bbipolar\b|\bautism\b"
+            r"|\bmigraine\b|\bepilepsy\b|\bms\b|\bmultiple sclerosis\b|\bals\b|\bcognitive\b"
+            r"|\bnarcolepsy\b|\bsleep\b|\binsomnia\b",
+            re.I,
+        ),
+        Category.BRAIN_NERVOUS,
+    ),
     # 8. Eyes and senses
-    (re.compile(
-        r"\bmacular\b|\bglaucoma\b|\bmyopia\b|\bcataracts?\b|\bhearing\b|\btinnitus\b"
-        r"|\beyes?\b|\bretina\b|\bretinal\b|\bretinopathy\b",
-        re.I,
-    ), Category.EYES_SENSES),
+    (
+        re.compile(
+            r"\bmacular\b|\bglaucoma\b|\bmyopia\b|\bcataracts?\b|\bhearing\b|\btinnitus\b"
+            r"|\beyes?\b|\bretina\b|\bretinal\b|\bretinopathy\b",
+            re.I,
+        ),
+        Category.EYES_SENSES,
+    ),
     # 9. Immunity and infection (IgE / eczema added)
-    (re.compile(
-        r"\bceliac\b|\bcrohn|\bcolitis\b|\bibd\b|\blupus\b|\brheumat|\bpsoria|\basthma\b"
-        r"|\ballerg|\bhiv\b|\bhepatitis\b|\binfection|\bautoimmun|\bige\b|\beczema\b",
-        re.I,
-    ), Category.IMMUNITY_INFECTION),
+    (
+        re.compile(
+            r"\bceliac\b|\bcrohn|\bcolitis\b|\bibd\b|\blupus\b|\brheumat|\bpsoria|\basthma\b"
+            r"|\ballerg|\bhiv\b|\bhepatitis\b|\binfection|\bautoimmun|\bige\b|\beczema\b",
+            re.I,
+        ),
+        Category.IMMUNITY_INFECTION,
+    ),
     # 10. Nutrition
-    (re.compile(r"\bvitamins?\b|\bcaffeine\b|\balcohols?\b|\blactose\b|\biron\b|\bfolate\b|\bb12\b|\bcalcium\b|\bcoffee\b", re.I), Category.NUTRITION),
+    (
+        re.compile(
+            r"\bvitamins?\b|\bcaffeine\b|\balcohols?\b|\blactose\b|\biron\b|\bfolate\b|\bb12\b|\bcalcium\b|\bcoffee\b",
+            re.I,
+        ),
+        Category.NUTRITION,
+    ),
     # 11. Fitness and appearance (fallback no longer lands here)
-    (re.compile(r"\bheight\b|\bgrip\b|\bathletic|\bbald|\bhairs?\b|\bskin\b|\bpigment|\bfreckles?\b|\bearwax\b|\bsneeze\b", re.I), Category.FITNESS_TRAITS),
+    (
+        re.compile(
+            r"\bheight\b|\bgrip\b|\bathletic|\bbald|\bhairs?\b|\bskin\b|\bpigment|\bfreckles?\b|\bearwax\b|\bsneeze\b",
+            re.I,
+        ),
+        Category.FITNESS_TRAITS,
+    ),
 )
 
 _RESEARCH_RULES: tuple[re.Pattern[str], ...] = (

@@ -119,7 +119,9 @@ def create_app(
     @app.middleware("http")
     async def token_gate_middleware(request: Request, call_next: Any) -> Any:
         if lan_token is not None:
-            token = request.query_params.get("token") or request.headers.get("x-viewer-token")
+            token = request.query_params.get("token") or request.headers.get(
+                "x-viewer-token"
+            )
             if not token or not secrets.compare_digest(token, lan_token):
                 return HTMLResponse(
                     _render_error_page("Forbidden: valid token required", 403),
@@ -127,7 +129,9 @@ def create_app(
                 )
             if request.app.state.token_consumed:
                 return HTMLResponse(
-                    _render_error_page("Forbidden: one-shot token has already been consumed", 403),
+                    _render_error_page(
+                        "Forbidden: one-shot token has already been consumed", 403
+                    ),
                     status_code=403,
                 )
             request.app.state.token_consumed = True
@@ -141,7 +145,9 @@ def create_app(
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> HTMLResponse:
+    async def http_exception_handler(
+        request: Request, exc: StarletteHTTPException
+    ) -> HTMLResponse:
         return HTMLResponse(
             _render_error_page(str(exc.detail), exc.status_code),
             status_code=exc.status_code,

@@ -8,11 +8,13 @@ import pytest
 
 from gene_analyser.catalogue import CatalogueEntry, Grch38
 from gene_analyser.models import Category, PanelStatus, SourceKind
-from gene_analyser.panel import _Site, _align, _index_sites, _score_snp, score
+from gene_analyser.panel import _align, _index_sites, _score_snp, _Site, score
 from tests.conftest import IMPUTED_INFO_LINES, write_text_vcf, write_vcf
 
 
-def _imputed_vcf(path: Path, *, pos: int = 1000, dr2: float = 0.95, gt=(0, 1), imp=True) -> Path:
+def _imputed_vcf(
+    path: Path, *, pos: int = 1000, dr2: float = 0.95, gt=(0, 1), imp=True
+) -> Path:
     info = {"DR2": (dr2,)}
     if imp:
         info["IMP"] = True
@@ -48,7 +50,16 @@ def _entry(**kwargs) -> CatalogueEntry:
 def test_alt_dot_is_assayed_homref(tmp_path: Path):
     vcf = write_text_vcf(
         tmp_path / "s.vcf.gz",
-        [{"chrom": "1", "pos": 1000, "ref": "A", "alt": ".", "gt": "0/0", "id": "rsTEST"}],
+        [
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": ".",
+                "gt": "0/0",
+                "id": "rsTEST",
+            }
+        ],
     )
     index = _index_sites(vcf)
     finding = _score_snp(_entry(), index, inferred_sex=None, gnomad=None)
@@ -58,8 +69,25 @@ def test_alt_dot_is_assayed_homref(tmp_path: Path):
 
 
 def test_story_fields_reach_the_finding(tmp_path: Path):
-    entry = _entry(function="Gene function", story="Paper finding", topics=["fitness"], noteworthy_genotypes=["0/1"])
-    vcf = write_vcf(tmp_path / "s.vcf.gz", [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1), "id": "rsTEST"}])
+    entry = _entry(
+        function="Gene function",
+        story="Paper finding",
+        topics=["fitness"],
+        noteworthy_genotypes=["0/1"],
+    )
+    vcf = write_vcf(
+        tmp_path / "s.vcf.gz",
+        [
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "id": "rsTEST",
+            }
+        ],
+    )
     finding = _score_snp(entry, _index_sites(vcf), inferred_sex=None, gnomad=None)
     assert finding.function == "Gene function"
     assert finding.story == "Paper finding"
@@ -69,7 +97,10 @@ def test_story_fields_reach_the_finding(tmp_path: Path):
 
 def test_story_fields_survive_not_on_chip(tmp_path: Path):
     entry = _entry(function="Gene function", story="Paper finding")
-    vcf = write_vcf(tmp_path / "s.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 1)}])
+    vcf = write_vcf(
+        tmp_path / "s.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 1)}],
+    )
     finding = _score_snp(entry, _index_sites(vcf), inferred_sex=None, gnomad=None)
     assert finding.status is PanelStatus.NOT_ON_CHIP
     assert finding.function == "Gene function"
@@ -89,7 +120,16 @@ def test_missing_site_is_not_on_chip(tmp_path: Path):
 def test_het_resolves_to_catalogue_text(tmp_path: Path):
     vcf = write_vcf(
         tmp_path / "s.vcf.gz",
-        [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1), "id": "rsTEST"}],
+        [
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "id": "rsTEST",
+            }
+        ],
     )
     index = _index_sites(vcf)
     finding = _score_snp(_entry(), index, inferred_sex=None, gnomad=None)
@@ -210,7 +250,11 @@ def test_implausible_supported_hom_is_artifact(tmp_path: Path):
 
 def test_imputed_only_site_is_imputed_with_dr2(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz")
     finding = score(measured, imputed_vcf=imputed, settings=None)[0]
     assert finding.status is PanelStatus.IMPUTED
@@ -221,7 +265,11 @@ def test_imputed_only_site_is_imputed_with_dr2(tmp_path: Path, monkeypatch):
 
 def test_imputed_below_the_floor_stays_not_on_chip(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz", dr2=0.5)
     finding = score(measured, imputed_vcf=imputed)[0]
     assert finding.status is PanelStatus.NOT_ON_CHIP
@@ -231,7 +279,11 @@ def test_imputed_below_the_floor_stays_not_on_chip(tmp_path: Path, monkeypatch):
 
 def test_measured_wins_over_imputed(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz", gt=(1, 1), dr2=0.99)
     finding = score(measured, imputed_vcf=imputed)[0]
     assert finding.status is PanelStatus.MEASURED
@@ -239,9 +291,15 @@ def test_measured_wins_over_imputed(tmp_path: Path, monkeypatch):
     assert finding.dr2 is None
 
 
-def test_directly_typed_site_in_the_imputed_vcf_is_measured(tmp_path: Path, monkeypatch):
+def test_directly_typed_site_in_the_imputed_vcf_is_measured(
+    tmp_path: Path, monkeypatch
+):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz", imp=False)
     finding = score(measured, imputed_vcf=imputed)[0]
     assert finding.status is PanelStatus.MEASURED
@@ -249,11 +307,26 @@ def test_directly_typed_site_in_the_imputed_vcf_is_measured(tmp_path: Path, monk
 
 def test_composite_with_one_imputed_member_is_unresolved(tmp_path: Path, monkeypatch):
     from gene_analyser import panel as panel_mod
-    present = _entry(id="rsA", name="A", grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"})
-    inferred = _entry(id="rsB", name="B", grch38={"chrom": "1", "pos": 1100, "ref": "A", "alt": "G"})
-    composite = _entry(id="combo", name="Combo", kind="composite", members=["rsA", "rsB"], genotypes={"0/1+0/1": "combined", "unresolved": "missing {missing}"})
+
+    present = _entry(
+        id="rsA", name="A", grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"}
+    )
+    inferred = _entry(
+        id="rsB", name="B", grch38={"chrom": "1", "pos": 1100, "ref": "A", "alt": "G"}
+    )
+    composite = _entry(
+        id="combo",
+        name="Combo",
+        kind="composite",
+        members=["rsA", "rsB"],
+        genotypes={"0/1+0/1": "combined", "unresolved": "missing {missing}"},
+    )
     monkeypatch.setattr(panel_mod, "validate", lambda: [present, inferred, composite])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz", pos=1100)
     findings = {f.id: f for f in score(measured, imputed_vcf=imputed)}
     assert findings["combo"].status is PanelStatus.UNRESOLVED
@@ -264,16 +337,45 @@ def test_composite_with_one_imputed_member_is_unresolved(tmp_path: Path, monkeyp
 
 
 def test_imputed_only_site_tier_is_capped_below_supported(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr("gene_analyser.panel.validate", lambda: [
-        _entry(id="rs1", tier="supported", grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"}),
-        _entry(id="rs2", tier="curiosity", grch38={"chrom": "1", "pos": 2000, "ref": "A", "alt": "G"}),
-    ])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    monkeypatch.setattr(
+        "gene_analyser.panel.validate",
+        lambda: [
+            _entry(
+                id="rs1",
+                tier="supported",
+                grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"},
+            ),
+            _entry(
+                id="rs2",
+                tier="curiosity",
+                grch38={"chrom": "1", "pos": 2000, "ref": "A", "alt": "G"},
+            ),
+        ],
+    )
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = write_vcf(
         tmp_path / "imputed.vcf.gz",
         [
-            {"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1), "info": {"DR2": (0.95,), "IMP": True}},
-            {"chrom": "1", "pos": 2000, "ref": "A", "alt": "G", "gt": (0, 1), "info": {"DR2": (0.95,), "IMP": True}},
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "info": {"DR2": (0.95,), "IMP": True},
+            },
+            {
+                "chrom": "1",
+                "pos": 2000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "info": {"DR2": (0.95,), "IMP": True},
+            },
         ],
         contigs=("1",),
         info_lines=IMPUTED_INFO_LINES,
@@ -286,17 +388,59 @@ def test_imputed_only_site_tier_is_capped_below_supported(tmp_path: Path, monkey
 
 
 def test_imputed_pgx_and_carrier_snps_are_refused(tmp_path: Path, monkeypatch):
-    pgx_entry = _entry(id="rsPGX", name="PGx SNP", category=Category.MEDICATIONS, grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"})
-    carrier_entry = _entry(id="rsCarrier", name="Carrier SNP", category=Category.CARRIER_FAMILY, grch38={"chrom": "1", "pos": 2000, "ref": "A", "alt": "G"})
-    pgx_below = _entry(id="rsPGXBelow", name="PGx Below", category=Category.MEDICATIONS, grch38={"chrom": "1", "pos": 3000, "ref": "A", "alt": "G"})
-    monkeypatch.setattr("gene_analyser.panel.validate", lambda: [pgx_entry, carrier_entry, pgx_below])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    pgx_entry = _entry(
+        id="rsPGX",
+        name="PGx SNP",
+        category=Category.MEDICATIONS,
+        grch38={"chrom": "1", "pos": 1000, "ref": "A", "alt": "G"},
+    )
+    carrier_entry = _entry(
+        id="rsCarrier",
+        name="Carrier SNP",
+        category=Category.CARRIER_FAMILY,
+        grch38={"chrom": "1", "pos": 2000, "ref": "A", "alt": "G"},
+    )
+    pgx_below = _entry(
+        id="rsPGXBelow",
+        name="PGx Below",
+        category=Category.MEDICATIONS,
+        grch38={"chrom": "1", "pos": 3000, "ref": "A", "alt": "G"},
+    )
+    monkeypatch.setattr(
+        "gene_analyser.panel.validate", lambda: [pgx_entry, carrier_entry, pgx_below]
+    )
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = write_vcf(
         tmp_path / "imputed.vcf.gz",
         [
-            {"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1), "info": {"DR2": (0.95,), "IMP": True}},
-            {"chrom": "1", "pos": 2000, "ref": "A", "alt": "G", "gt": (0, 1), "info": {"DR2": (0.95,), "IMP": True}},
-            {"chrom": "1", "pos": 3000, "ref": "A", "alt": "G", "gt": (0, 1), "info": {"DR2": (0.50,), "IMP": True}},
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "info": {"DR2": (0.95,), "IMP": True},
+            },
+            {
+                "chrom": "1",
+                "pos": 2000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "info": {"DR2": (0.95,), "IMP": True},
+            },
+            {
+                "chrom": "1",
+                "pos": 3000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "info": {"DR2": (0.50,), "IMP": True},
+            },
         ],
         contigs=("1",),
         info_lines=IMPUTED_INFO_LINES,
@@ -315,18 +459,48 @@ def test_imputed_pgx_and_carrier_snps_are_refused(tmp_path: Path, monkeypatch):
 
 def test_apoe_composite_with_imputed_member_is_unresolved(tmp_path: Path, monkeypatch):
     from gene_analyser import panel as panel_mod
-    rs429358 = _entry(id="rs429358", name="APOE rs429358", category=Category.BRAIN_NERVOUS, grch38={"chrom": "19", "pos": 44908684, "ref": "T", "alt": "C"})
-    rs7412 = _entry(id="rs7412", name="APOE rs7412", category=Category.BRAIN_NERVOUS, grch38={"chrom": "19", "pos": 44908822, "ref": "C", "alt": "T"})
+
+    rs429358 = _entry(
+        id="rs429358",
+        name="APOE rs429358",
+        category=Category.BRAIN_NERVOUS,
+        grch38={"chrom": "19", "pos": 44908684, "ref": "T", "alt": "C"},
+    )
+    rs7412 = _entry(
+        id="rs7412",
+        name="APOE rs7412",
+        category=Category.BRAIN_NERVOUS,
+        grch38={"chrom": "19", "pos": 44908822, "ref": "C", "alt": "T"},
+    )
     apoe = _entry(
-        id="apoe", name="APOE haplotype", kind="composite", category=Category.BRAIN_NERVOUS,
+        id="apoe",
+        name="APOE haplotype",
+        kind="composite",
+        category=Category.BRAIN_NERVOUS,
         members=["rs429358", "rs7412"],
-        genotypes={"TT+CC": "e3/e3", "unresolved": "APOE could not be determined: {missing} {not_covered}."},
+        genotypes={
+            "TT+CC": "e3/e3",
+            "unresolved": "APOE could not be determined: {missing} {not_covered}.",
+        },
     )
     monkeypatch.setattr(panel_mod, "validate", lambda: [rs429358, rs7412, apoe])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "19", "pos": 44908822, "ref": "C", "alt": "T", "gt": (0, 0)}], contigs=("19",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "19", "pos": 44908822, "ref": "C", "alt": "T", "gt": (0, 0)}],
+        contigs=("19",),
+    )
     imputed = write_vcf(
         tmp_path / "imputed.vcf.gz",
-        [{"chrom": "19", "pos": 44908684, "ref": "T", "alt": "C", "gt": (0, 0), "info": {"DR2": (0.95,), "IMP": True}}],
+        [
+            {
+                "chrom": "19",
+                "pos": 44908684,
+                "ref": "T",
+                "alt": "C",
+                "gt": (0, 0),
+                "info": {"DR2": (0.95,), "IMP": True},
+            }
+        ],
         contigs=("19",),
         info_lines=IMPUTED_INFO_LINES,
     )
@@ -340,16 +514,26 @@ def test_apoe_composite_with_imputed_member_is_unresolved(tmp_path: Path, monkey
 
 def test_no_imputed_vcf_is_unchanged(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     a = score(measured)
     b = score(measured, imputed_vcf=None)
-    assert [f.model_dump(mode="json") for f in a] == [f.model_dump(mode="json") for f in b]
+    assert [f.model_dump(mode="json") for f in a] == [
+        f.model_dump(mode="json") for f in b
+    ]
     assert all(f.dr2 is None for f in a)
 
 
 def test_ancestry_exempt_subfloor_site_is_not_scored(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("gene_analyser.panel.validate", lambda: [_entry()])
-    measured = write_vcf(tmp_path / "measured.vcf.gz", [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}], contigs=("1",))
+    measured = write_vcf(
+        tmp_path / "measured.vcf.gz",
+        [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": (0, 0)}],
+        contigs=("1",),
+    )
     imputed = _imputed_vcf(tmp_path / "imputed.vcf.gz", dr2=0.3)
     assert score(measured, imputed_vcf=imputed)[0].status is PanelStatus.NOT_ON_CHIP
 
@@ -360,7 +544,10 @@ def test_missing_site_wgs_does_not_say_chip(tmp_path: Path):
         [{"chrom": "1", "pos": 9999, "ref": "A", "alt": "G", "gt": "0/1"}],
     )
     finding = _score_snp(
-        _entry(), _index_sites(vcf), inferred_sex=None, gnomad=None,
+        _entry(),
+        _index_sites(vcf),
+        inferred_sex=None,
+        gnomad=None,
         source_kind=SourceKind.WGS,
     )
     assert finding.status is PanelStatus.NOT_ON_CHIP
@@ -370,17 +557,31 @@ def test_missing_site_wgs_does_not_say_chip(tmp_path: Path):
 
 
 def test_measured_copy_fills_input_noun(tmp_path: Path):
-    entry = _entry(genotypes={
-        "0/0": "no copies",
-        "0/1": "{input_noun_cap} is not that blood test.",
-        "1/1": "two copies",
-    })
+    entry = _entry(
+        genotypes={
+            "0/0": "no copies",
+            "0/1": "{input_noun_cap} is not that blood test.",
+            "1/1": "two copies",
+        }
+    )
     vcf = write_vcf(
         tmp_path / "s.vcf.gz",
-        [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "gt": (0, 1), "id": "rsTEST"}],
+        [
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "A",
+                "alt": "G",
+                "gt": (0, 1),
+                "id": "rsTEST",
+            }
+        ],
     )
     finding = _score_snp(
-        entry, _index_sites(vcf), inferred_sex=None, gnomad=None,
+        entry,
+        _index_sites(vcf),
+        inferred_sex=None,
+        gnomad=None,
         source_kind=SourceKind.WGS,
     )
     assert finding.interpretation == "This genome is not that blood test."

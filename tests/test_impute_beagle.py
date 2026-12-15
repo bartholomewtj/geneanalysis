@@ -16,9 +16,8 @@ import logging
 import subprocess
 from pathlib import Path
 
-import pytest
-
 import pysam
+import pytest
 
 from gene_analyser import impute as impute_stage
 from gene_analyser import results as results_stage
@@ -26,8 +25,8 @@ from gene_analyser.config import Settings
 from gene_analyser.conform import ConformStats
 from gene_analyser.impute import ImputationError, _run_beagle, filter_by_dr2
 from gene_analyser.models import (
-    ChromosomeImputationQC,
     FILTER_RULE_ID,
+    ChromosomeImputationQC,
     ImputationQC,
 )
 from tests.conftest import write_vcf
@@ -50,9 +49,20 @@ def write_beagle_output(path: Path, rows: list[str]) -> Path:
         '##INFO=<ID=DR2,Number=A,Type=Float,Description="Dosage R-Squared">',
         '##INFO=<ID=IMP,Number=0,Type=Flag,Description="Imputed marker">',
         '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
-        "#" + "\t".join(
-            ["CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO",
-             "FORMAT", "SAMPLE"]
+        "#"
+        + "\t".join(
+            [
+                "CHROM",
+                "POS",
+                "ID",
+                "REF",
+                "ALT",
+                "QUAL",
+                "FILTER",
+                "INFO",
+                "FORMAT",
+                "SAMPLE",
+            ]
         ),
     ]
     plain = path.with_suffix("")
@@ -194,9 +204,7 @@ class TestStructuralVariantsAreDropped:
     already succeeded — 1,368 of 1,002,753 records on a real chr21.
     """
 
-    def test_a_confident_structural_variant_does_not_crash_the_filter(
-        self, tmp_path
-    ):
+    def test_a_confident_structural_variant_does_not_crash_the_filter(self, tmp_path):
         """The crash needed DR2 above the floor: below it the record was
 
         dropped before anything tried to write it, which is why a low-confidence
@@ -240,7 +248,9 @@ class TestStructuralVariantsAreDropped:
         """
         src = write_beagle_output(
             tmp_path / "imputed.vcf.gz",
-            [f"chr{CHROM}\t400\t.\tG\tG[chr2:123[\t.\tPASS\tDR2=0.99;AF=0.5;IMP\tGT\t0|1"],
+            [
+                f"chr{CHROM}\t400\t.\tG\tG[chr2:123[\t.\tPASS\tDR2=0.99;AF=0.5;IMP\tGT\t0|1"
+            ],
         )
         stats = filter_by_dr2(src, tmp_path / "out.vcf.gz", 0.8)
         assert stats.kept == 0
@@ -302,9 +312,7 @@ class TestMeasuredSitesSurviveTheDR2Floor:
             positions = [rec.pos for rec in vf]
         assert positions == [100]
 
-    def test_an_imp_site_with_no_dr2_is_dropped_and_counted_separately(
-        self, tmp_path
-    ):
+    def test_an_imp_site_with_no_dr2_is_dropped_and_counted_separately(self, tmp_path):
         src = write_beagle_output(
             tmp_path / "imputed.vcf.gz",
             [f"chr{CHROM}\t500\t.\tC\tT\t.\tPASS\tAF=0.5;IMP\tGT\t0|1"],
@@ -442,9 +450,7 @@ class TestFilteredFileLandsAtomically:
         assert out.with_name(out.name + ".tbi").exists()
         assert not out.with_name("chr21.filtered.partial.vcf.gz").exists()
 
-    def test_failed_index_leaves_nothing_at_the_final_path(
-        self, tmp_path, monkeypatch
-    ):
+    def test_failed_index_leaves_nothing_at_the_final_path(self, tmp_path, monkeypatch):
         src = write_beagle_output(tmp_path / "imputed.vcf.gz", [snv(100, 0.99)])
         out = tmp_path / "chr21.filtered.vcf.gz"
 
@@ -507,9 +513,7 @@ class TestResumeKeepsRecordedCounters:
     def genotyped(self, tmp_path: Path) -> Path:
         return write_vcf(tmp_path / "genotyped.grch38.vcf.gz", [])
 
-    def test_a_fresh_run_records_every_counter(
-        self, imputable, genotyped, settings
-    ):
+    def test_a_fresh_run_records_every_counter(self, imputable, genotyped, settings):
         _, qc = impute_stage.impute(genotyped, "s", settings, chromosomes=("21",))
         c = qc.chromosomes[0]
 
@@ -710,9 +714,20 @@ class TestCacheIsKeyedOnTheGenotypedVCF:
                 '##INFO=<ID=DR2,Number=A,Type=Float,Description="Dosage R-Squared">',
                 '##INFO=<ID=IMP,Number=0,Type=Flag,Description="Imputed marker">',
                 '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">',
-                "#" + "\t".join(
-                    ["CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO",
-                     "FORMAT", "SAMPLE"]
+                "#"
+                + "\t".join(
+                    [
+                        "CHROM",
+                        "POS",
+                        "ID",
+                        "REF",
+                        "ALT",
+                        "QUAL",
+                        "FILTER",
+                        "INFO",
+                        "FORMAT",
+                        "SAMPLE",
+                    ]
                 ),
                 f"chr{chrom}\t100\trs1\tC\tT\t.\tPASS\tDR2=0.30;AF=0.5\tGT\t0|1",
                 f"chr{chrom}\t200\t.\tC\tT\t.\tPASS\tDR2=0.99;AF=0.5;IMP\tGT\t0|1",
@@ -830,8 +845,9 @@ class TestCacheIsKeyedOnTheGenotypedVCF:
         dest_genotyped = out / "genotyped.grch38.vcf.gz"
         dest_genotyped.parent.mkdir(parents=True, exist_ok=True)
         dest_genotyped.write_bytes(genotyped.read_bytes())
-        imputed_vcf, qc = impute_stage.impute(dest_genotyped, "s", settings, chromosomes=("21",))
-        fp = impute_stage.source_fingerprint(dest_genotyped)
+        imputed_vcf, qc = impute_stage.impute(
+            dest_genotyped, "s", settings, chromosomes=("21",)
+        )
 
         # Stamped QC: usable for both ancestry and clinical
         assert results_stage.stale_imputed_reason(out, clinical=False) is None
@@ -862,9 +878,7 @@ class TestCacheIsKeyedOnTheGenotypedVCF:
         assert qc.source_consistent is False
         assert {c.chrom for c in qc.chromosomes} >= {"21", "22"}
 
-    def test_a_consistent_run_stays_consistent(
-        self, imputable, genotyped, settings
-    ):
+    def test_a_consistent_run_stays_consistent(self, imputable, genotyped, settings):
         impute_stage.impute(genotyped, "s", settings, chromosomes=("21",))
         _, qc = impute_stage.impute(genotyped, "s", settings, chromosomes=("22",))
 

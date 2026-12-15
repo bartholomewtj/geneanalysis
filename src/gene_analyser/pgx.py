@@ -40,10 +40,11 @@ import gzip
 import json
 import logging
 import subprocess
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -207,9 +208,7 @@ HLA_B_5701_TAG = TagSite(
 )
 TAG_SITES: tuple[TagSite, ...] = (MT_RNR1_TAG, HLA_B_5701_TAG)
 
-MT_RNR1_NEGATIVE_PHENOTYPE = (
-    "this SNP not detected; other variants not tested"
-)
+MT_RNR1_NEGATIVE_PHENOTYPE = "this SNP not detected; other variants not tested"
 HLA_B_5701_NEGATIVE_PHENOTYPE = (
     "this tag SNP not detected; not HLA-B clear. European *57:01 tag accuracy "
     "~99%; HLA-B*58:01 and *15:02 remain untyped."
@@ -381,8 +380,10 @@ def tagged_mt_rnr1(
     observation: TagObservation, existing: PgxFinding | None = None
 ) -> PgxFinding:
     """Build the assayed-m.1555A>G tagged call. Negative is never 'not at risk'."""
-    drugs = list(existing.drugs) if existing and existing.drugs else list(
-        _DEFAULT_MT_RNR1_DRUGS
+    drugs = (
+        list(existing.drugs)
+        if existing and existing.drugs
+        else list(_DEFAULT_MT_RNR1_DRUGS)
     )
     if observation.alt_copies > 0:
         diplotype = "m.1555A>G (tagged)"
@@ -445,16 +446,16 @@ def apply_tagged_calls(
     by_gene = {f.gene: f for f in findings}
     for observation in observations:
         if observation.site.rsid == MT_RNR1_TAG.rsid:
-            by_gene["MT-RNR1"] = tagged_mt_rnr1(
-                observation, by_gene.get("MT-RNR1")
-            )
+            by_gene["MT-RNR1"] = tagged_mt_rnr1(observation, by_gene.get("MT-RNR1"))
         elif observation.site.rsid == HLA_B_5701_TAG.rsid:
             existing = by_gene.get("HLA-B")
             by_gene["HLA-B*57:01"] = tagged_hla_b_5701(observation, existing)
             remaining_drugs: list[str] = []
             if existing and existing.drugs:
                 remaining_drugs = [
-                    d for d in existing.drugs if d.casefold() not in _HLA_B_5701_DRUG_NAMES
+                    d
+                    for d in existing.drugs
+                    if d.casefold() not in _HLA_B_5701_DRUG_NAMES
                 ]
             words = source_words(source_kind)
             reason = hla_b_remaining(words, positive=observation.alt_copies > 0)
@@ -567,7 +568,7 @@ def find_missing_pgx_vcf(pharmcat_dir: Path) -> Path | None:
     return None
 
 
-def _position_key(chromosome: object, position: object) -> Key | None:
+def _position_key(chromosome: Any, position: Any) -> Key | None:
     if not chromosome or position is None:
         return None
     try:
@@ -633,7 +634,9 @@ def read_match_coverage(
             for position in match_data.get("missingPositions") or []:
                 if not isinstance(position, dict):
                     continue
-                key = _position_key(position.get("chromosome"), position.get("position"))
+                key = _position_key(
+                    position.get("chromosome"), position.get("position")
+                )
                 if key is None:
                     continue
                 missing.add(key)
@@ -670,7 +673,9 @@ def read_missing_pgx_positions(path: Path) -> dict[str, dict[Key, str]]:
                 fields = line.rstrip("\n").split("\t")
                 if len(fields) < 8:
                     continue
-                chrom, pos_str, variant_id, _ref, _alt, _qual, _filter, info = fields[:8]
+                chrom, pos_str, variant_id, _ref, _alt, _qual, _filter, info = fields[
+                    :8
+                ]
                 info_fields = info.split(";")
                 if any(f == "POI" for f in info_fields):
                     continue
@@ -1162,12 +1167,12 @@ def _extract_call(gene_record: dict) -> tuple[str | None, str | None]:
 
 
 def _allele_pair(entry: dict) -> str | None:
-    names = [
+    raw_names = [
         (entry.get(key) or {}).get("name")
         for key in ("allele1", "allele2")
         if isinstance(entry.get(key), dict)
     ]
-    names = [n for n in names if n]
+    names: list[str] = [n for n in raw_names if n is not None and n]
     return "/".join(names) if names else None
 
 
@@ -1177,9 +1182,7 @@ def _join(value) -> str | None:
     if isinstance(value, str):
         return value
     if isinstance(value, list):
-        parts = [
-            v.get("name") if isinstance(v, dict) else str(v) for v in value
-        ]
+        parts = [v.get("name") if isinstance(v, dict) else str(v) for v in value]
         joined = ", ".join(p for p in parts if p)
         return joined or None
     return str(value)
@@ -1350,9 +1353,7 @@ def analyse(
         if not report_json.exists():
             raise PgxError(f"PharmCAT report not found at {report_json}.")
         logger.info("Parsing supplied PharmCAT report %s", report_json)
-        findings = parse_report(
-            report_json, origin=origin, source_kind=source_kind
-        )
+        findings = parse_report(report_json, origin=origin, source_kind=source_kind)
         findings = _audit_and_log(findings, report_json.parent)
         findings = apply_tagged_calls_from_vcf(
             findings, vcf_path, source_kind=source_kind
@@ -1369,9 +1370,7 @@ def analyse(
         find_report_json(out_dir), origin=origin, source_kind=source_kind
     )
     findings = _audit_and_log(findings, out_dir)
-    findings = apply_tagged_calls_from_vcf(
-        findings, vcf_path, source_kind=source_kind
-    )
+    findings = apply_tagged_calls_from_vcf(findings, vcf_path, source_kind=source_kind)
     logger.info(
         "PharmCAT: %d genes reported, %d suppressed as uncallable from this input",
         len(findings),
@@ -1484,8 +1483,7 @@ class FdaLabelTable(BaseModel):
             expected = normalise_gene(entry.gene)
             if expected != entry.gene:
                 raise ValueError(
-                    f"{entry.gene!r} is not stored normalised (expected "
-                    f"{expected!r})"
+                    f"{entry.gene!r} is not stored normalised (expected {expected!r})"
                 )
             keys.append((entry.gene, entry.drug, entry.section))
         if len(set(keys)) != len(keys):
@@ -1523,8 +1521,8 @@ def fda_label_flags(findings: Iterable[PgxFinding]) -> list[GeneLabelFlags]:
     show (#185). Findings with an `uncallable_reason` are skipped: a
     regulator flag beside "treat as untested" reads as a finding.
     """
-    from .actionability import normalise_gene
     from . import medications
+    from .actionability import normalise_gene
 
     table = _fda_labels_cached()
     by_gene: dict[str, list[FdaLabelEntry]] = {}
@@ -1574,4 +1572,3 @@ def fda_label_flags(findings: Iterable[PgxFinding]) -> list[GeneLabelFlags]:
 
     flags.sort(key=lambda item: item.gene)
     return flags
-

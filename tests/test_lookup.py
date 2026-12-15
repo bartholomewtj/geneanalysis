@@ -18,11 +18,16 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from gene_analyser import cli, lookup as lookup_mod
+from gene_analyser import cli
 from gene_analyser.config import Settings
-from gene_analyser.lookup import NOT_ASSAYED_NOT_IMPUTED, POSITION_UNKNOWN, format_all, lookup
-from gene_analyser.models import PanelFinding, PanelStatus, PgxFinding, Provenance
+from gene_analyser.lookup import (
+    NOT_ASSAYED_NOT_IMPUTED,
+    POSITION_UNKNOWN,
+    format_all,
+    lookup,
+)
 from gene_analyser.models import Category as CatalogueCategory
+from gene_analyser.models import PanelFinding, PanelStatus, PgxFinding, Provenance
 
 from .conftest import write_vcf
 
@@ -46,8 +51,22 @@ def sample_dir(settings: Settings) -> Path:
     write_vcf(
         out / "genotyped.grch38.vcf.gz",
         [
-            {"chrom": "1", "pos": 1000, "ref": "G", "alt": "A", "id": "rs100000001", "gt": (0, 1)},
-            {"chrom": "1", "pos": 2000, "ref": "C", "alt": "T", "id": "rs100000002", "gt": (1, 1)},
+            {
+                "chrom": "1",
+                "pos": 1000,
+                "ref": "G",
+                "alt": "A",
+                "id": "rs100000001",
+                "gt": (0, 1),
+            },
+            {
+                "chrom": "1",
+                "pos": 2000,
+                "ref": "C",
+                "alt": "T",
+                "id": "rs100000002",
+                "gt": (1, 1),
+            },
         ],
         contigs=("1", "19"),
     )
@@ -150,7 +169,16 @@ class TestProvenance:
     def test_no_call_on_the_array_is_not_reference(self, sample_dir, settings):
         write_vcf(
             sample_dir / "genotyped.grch38.vcf.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "G", "alt": "A", "id": "rs100000001", "gt": (None, None)}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "G",
+                    "alt": "A",
+                    "id": "rs100000001",
+                    "gt": (None, None),
+                }
+            ],
         )
         (item,) = lookup(["rs100000001"], sample_dir, settings)
         assert item.genotype is None
@@ -219,11 +247,19 @@ class TestAnnotations:
                             "gene": "CYP2C19",
                             "chromosome": "chr10",
                             "variants": [
-                                {"position": 94761900, "rsid": "rs12248560", "vcfCall": "C/T"}
+                                {
+                                    "position": 94761900,
+                                    "rsid": "rs12248560",
+                                    "vcfCall": "C/T",
+                                }
                             ],
                             "matchData": {
                                 "missingPositions": [
-                                    {"chromosome": "chr10", "position": 94842866, "rsid": "rs4244285"}
+                                    {
+                                        "chromosome": "chr10",
+                                        "position": 94842866,
+                                        "rsid": "rs4244285",
+                                    }
                                 ]
                             },
                         }
@@ -235,7 +271,9 @@ class TestAnnotations:
             json.dumps(
                 [
                     PgxFinding(
-                        gene="CYP2C19", diplotype="*1/*17", phenotype="Rapid Metabolizer"
+                        gene="CYP2C19",
+                        diplotype="*1/*17",
+                        phenotype="Rapid Metabolizer",
                     ).model_dump(mode="json")
                 ]
             )
@@ -301,8 +339,22 @@ class TestMtSampleQc:
         write_vcf(
             sample_dir / "genotyped.grch38.vcf.gz",
             [
-                {"chrom": "1", "pos": 1000, "ref": "G", "alt": "A", "id": "rs100000001", "gt": (0, 1)},
-                {"chrom": "MT", "pos": 8993, "ref": "T", "alt": "C", "id": "rsMT8993", "gt": (1,)},
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "G",
+                    "alt": "A",
+                    "id": "rs100000001",
+                    "gt": (0, 1),
+                },
+                {
+                    "chrom": "MT",
+                    "pos": 8993,
+                    "ref": "T",
+                    "alt": "C",
+                    "id": "rsMT8993",
+                    "gt": (1,),
+                },
             ],
             contigs=("1", "19", "MT"),
         )
@@ -311,8 +363,10 @@ class TestMtSampleQc:
         self._mt_on_array(sample_dir)
         self._write_haplogroups(
             sample_dir,
-            mt_found_polys=20, mt_private_mutations=12,
-            mt_private_nonsynonymous=5, mt_qc_status="noisy",
+            mt_found_polys=20,
+            mt_private_mutations=12,
+            mt_private_nonsynonymous=5,
+            mt_qc_status="noisy",
         )
         (item,) = lookup(["rsMT8993"], sample_dir, settings)
         matches = [n for n in item.notes if self.NOISY_TEXT in n]
@@ -326,8 +380,10 @@ class TestMtSampleQc:
         self._mt_on_array(sample_dir)
         self._write_haplogroups(
             sample_dir,
-            mt_found_polys=20, mt_private_mutations=1,
-            mt_private_nonsynonymous=0, mt_qc_status="ok",
+            mt_found_polys=20,
+            mt_private_mutations=1,
+            mt_private_nonsynonymous=0,
+            mt_qc_status="ok",
         )
         (item,) = lookup(["rsMT8993"], sample_dir, settings)
         assert item.notes == []
@@ -336,8 +392,10 @@ class TestMtSampleQc:
         self._mt_on_array(sample_dir)
         self._write_haplogroups(
             sample_dir,
-            mt_found_polys=20, mt_private_mutations=12,
-            mt_private_nonsynonymous=5, mt_qc_status="noisy",
+            mt_found_polys=20,
+            mt_private_mutations=12,
+            mt_private_nonsynonymous=5,
+            mt_qc_status="noisy",
         )
         (item,) = lookup(["rs100000001"], sample_dir, settings)
         assert item.chrom == "1"
@@ -345,10 +403,14 @@ class TestMtSampleQc:
 
 
 class TestCli:
-    def test_lookup_command_prints_one_block_per_rsid(self, sample_dir, settings, monkeypatch):
+    def test_lookup_command_prints_one_block_per_rsid(
+        self, sample_dir, settings, monkeypatch
+    ):
         monkeypatch.setattr(cli.settings, "data_dir", settings.data_dir)
         monkeypatch.setattr(cli.settings, "results_dir", settings.results_dir)
-        result = CliRunner().invoke(cli.app, ["lookup", "rs100000001", "rs999999999", "-s", "s"])
+        result = CliRunner().invoke(
+            cli.app, ["lookup", "rs100000001", "rs999999999", "-s", "s"]
+        )
         assert result.exit_code == 0, result.output
         assert "rs100000001" in result.output
         assert "[assayed]" in result.output

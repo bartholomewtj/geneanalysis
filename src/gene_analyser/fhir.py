@@ -19,21 +19,26 @@ over unchanged:
   are listed by name and reason in a `test-methodology` coded note on the
   report instead.
 - **A gene with no diplotype is not a result either**, for the same reason.
+- **An unaudited call is not a result.** A star-allele call whose defining
+  positions were never checked against the input (`defining_positions_missing`
+  is None: no PharmCAT match data, or an older `pgx.json`) may have assumed
+  the reference allele at positions the chip never read, so it is withheld
+  like a refused gene. Only a call audited as complete (0 missing) exports.
 - **A tag SNP is a Genotype only.** The chip-tag proxies (HLA-B*57:01,
   MT-RNR1) carry their wording as a conclusion string and never produce a
   TherapeuticImplication: a negative tag is "this SNP not detected", not a
   normal phenotype, and coding it as one would read as clearance.
 - **Imputed and measured never blend.** Every Observation states its origin
   in `method.text` and, when imputed, in a note.
-- **The disclaimer travels with the data**, in `DiagnosticReport.conclusion`
-  and a `test-disclaimer` coded note, because a FHIR resource is routinely
-  read without the page it came from.
+- **The disclaimer travels with the data**, in `DiagnosticReport.conclusion`,
+  a `test-disclaimer` coded note and a note on every Observation, because a
+  FHIR resource is routinely read without the page it came from.
 
 Status is `preliminary`, not `final`: nothing here was confirmed by an
 accredited laboratory, and a receiving system should not file it as a final
 lab result. The patient is a placeholder reference: no name, identifier or
-sample id is exported, and the receiving system binds the report to its own
-Patient on import.
+sample id is exported. The bundle is for reading and testing interoperability,
+not for filing: like the PGx card, it must not be filed in a clinical record.
 """
 
 from __future__ import annotations
@@ -138,9 +143,21 @@ PHENOTYPE_LOINC: dict[str, tuple[str, str]] = {
 PLACEHOLDER_SUBJECT: dict[str, Any] = {
     "type": "Patient",
     "display": (
-        "Placeholder patient: no identity is exported. Bind to the receiving "
-        "system's Patient on import."
+        "Placeholder patient: no identity is exported. Not a laboratory result: "
+        "do not file this bundle in a clinical record."
     ),
+}
+
+OBSERVATION_CAUTION = (
+    "Not a medical test: from a consumer genotyping array analysed outside an "
+    "accredited laboratory. Do not file as a laboratory result, and confirm "
+    "with an accredited laboratory before acting on it."
+)
+
+_ORIGIN_LABEL = {
+    GenotypeOrigin.MEASURED: "Origin: measured",
+    GenotypeOrigin.IMPUTED: "Origin: imputed",
+    GenotypeOrigin.MIXED: "Origin: mixed (partly imputed)",
 }
 
 _SYNTHETIC_BANNER = "Synthetic demo data: not a real genome"
@@ -151,15 +168,29 @@ def hgnc_symbol(gene: str) -> str:
     return gene.split("*", 1)[0].strip()
 
 
+UNAUDITED_REASON = (
+    "Star-allele coverage was not audited for this run, so the call may assume "
+    "the reference allele at positions this input never measured."
+)
+
+
 def exportable(finding: PgxFinding) -> bool:
-    """True when the gene carries a call the export may state as a result."""
-    return not finding.uncallable_reason and bool(finding.diplotype)
+    """True when the gene carries a call the export may state as a result.
+
+    A star-allele call must also have been audited as complete. A tag SNP is a
+    single measured position and has no star-allele coverage to audit.
+    """
+    if finding.uncallable_reason or not finding.diplotype:
+        return False
+    return finding.tagged or finding.defining_positions_missing == 0
 
 
 def not_reported_reason(finding: PgxFinding) -> str:
     if finding.uncallable_reason:
         return finding.uncallable_reason
-    return "No diplotype was called."
+    if not finding.diplotype:
+        return "No diplotype was called."
+    return UNAUDITED_REASON
 
 
 def _seed(result: AnalysisResult) -> str:
@@ -244,20 +275,31 @@ def _origin_method(finding: PgxFinding, result: AnalysisResult) -> str:
     if result.provenance.pharmcat_version:
         caller = f"PharmCAT {result.provenance.pharmcat_version}"
     if finding.tagged:
-        how = f"a single tag SNP measured directly on {words.source_phrase}"
-    elif finding.origin is GenotypeOrigin.IMPUTED:
+        return (
+            "Measured: a single tag SNP measured directly on "
+            f"{words.source_phrase} and looked up by geneanalysis; not a "
+            f"{caller} star-allele call."
+        )
+    if finding.origin is GenotypeOrigin.IMPUTED:
         return (
             f"Imputed: called by {caller} from genotypes statistically inferred "
             "from a reference panel, not observed."
         )
-    elif finding.origin is GenotypeOrigin.MIXED:
+    if finding.origin is GenotypeOrigin.MIXED:
         return (
             f"Mixed: called by {caller} from positions partly measured on "
             f"{words.source_phrase} and partly imputed from a reference panel."
         )
-    else:
-        how = f"positions measured directly on {words.source_phrase}"
-    return f"Measured: called by {caller} from {how}."
+    return (
+        f"Measured: called by {caller} from positions measured directly on "
+        f"{words.source_phrase}."
+    )
+
+
+def _caution_note(finding: PgxFinding) -> dict[str, Any]:
+    """The note every Observation carries, so it is never read without it."""
+    label = "Origin: measured" if finding.tagged else _ORIGIN_LABEL[finding.origin]
+    return {"text": f"{label}. {OBSERVATION_CAUTION}"}
 
 
 def _origin_notes(finding: PgxFinding) -> list[dict[str, Any]]:
@@ -290,9 +332,15 @@ def _genotype(
 ) -> dict[str, Any]:
     diplotype = finding.diplotype or ""
     symbol = hgnc_symbol(finding.gene)
-    display = (
-        diplotype if diplotype.startswith(finding.gene) else f"{symbol} {diplotype}"
-    )
+    if finding.tagged:
+        # A tag row is one SNP standing in for one allele, not a type of the
+        # whole gene: the value says so, so a system indexing by gene does not
+        # file it as that gene's genotype.
+        display = f"{finding.gene} tag SNP {diplotype} (not a {symbol} type)"
+    else:
+        display = (
+            diplotype if diplotype.startswith(finding.gene) else f"{symbol} {diplotype}"
+        )
     components = [_gene_studied(finding.gene)]
     if finding.tagged and finding.phenotype:
         components.append(_conclusion_string(finding.phenotype))
@@ -314,9 +362,11 @@ def _genotype(
         "method": {"text": _origin_method(finding, result)},
         "component": components,
     }
-    notes = _origin_notes(finding) + _tag_notes(finding)
-    if notes:
-        resource["note"] = notes
+    resource["note"] = [
+        _caution_note(finding),
+        *_origin_notes(finding),
+        *_tag_notes(finding),
+    ]
     return resource
 
 
@@ -375,9 +425,7 @@ def _therapeutic_implication(
         "derivedFrom": [{"reference": genotype_urn}],
         "component": components,
     }
-    notes = _origin_notes(finding)
-    if notes:
-        resource["note"] = notes
+    resource["note"] = [_caution_note(finding), *_origin_notes(finding)]
     return resource
 
 

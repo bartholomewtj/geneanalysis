@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from gene_analyser import fhir
+from gene_analyser import fhir, pgx
 from gene_analyser.config import Settings
 from gene_analyser.models import (
     AnalysisResult,
@@ -58,6 +58,8 @@ def _findings() -> list[PgxFinding]:
             drugs=["clopidogrel", "citalopram"],
             cpic_level_a_drugs=["clopidogrel"],
             recommendations=["Use an alternative antiplatelet agent."],
+            defining_positions_total=12,
+            defining_positions_missing=0,
         ),
         PgxFinding(
             gene="SLCO1B1",
@@ -65,12 +67,22 @@ def _findings() -> list[PgxFinding]:
             phenotype="Decreased Function",
             drugs=["simvastatin"],
             origin=GenotypeOrigin.IMPUTED,
+            defining_positions_total=4,
+            defining_positions_missing=0,
         ),
         PgxFinding(
             gene="VKORC1",
             diplotype="rs9923231 C/T",
             phenotype="Intermediate Warfarin Sensitivity",
             drugs=["warfarin"],
+            defining_positions_total=1,
+            defining_positions_missing=0,
+        ),
+        PgxFinding(
+            gene="CYP2C9",
+            diplotype="*1/*1",  # Never audited: a reference call may be assumed.
+            phenotype="Normal Metabolizer",
+            drugs=["phenytoin"],
         ),
         PgxFinding(
             gene="CYP2D6",
@@ -86,8 +98,8 @@ def _findings() -> list[PgxFinding]:
         ),
         PgxFinding(
             gene="HLA-B*57:01",
-            diplotype="rs2395029 T (tagged)",
-            phenotype="This SNP not detected; other variants not tested",
+            diplotype="rs2395029 T/T",
+            phenotype=pgx.HLA_B_5701_NEGATIVE_PHENOTYPE,
             drugs=["abacavir"],
             tagged=True,
             tag_negative=True,
@@ -284,7 +296,28 @@ class TestRefusals:
             for c in tagged[0]["component"]
             if c["code"]["coding"][0]["code"] == "conclusion-string"
         ]
-        assert conclusions == ["This SNP not detected; other variants not tested"]
+        assert conclusions == [pgx.HLA_B_5701_NEGATIVE_PHENOTYPE]
+        value = tagged[0]["valueCodeableConcept"]["text"]
+        assert value == "HLA-B*57:01 tag SNP rs2395029 T/T (not a HLA-B type)"
+        method = tagged[0]["method"]["text"]
+        assert "not a PharmCAT 3.0.1 star-allele call" in method
+
+    def test_an_unaudited_call_is_never_a_result(self, bundle):
+        assert not [o for o in _resources(bundle)[1:] if "CYP2C9" in _genes(o)]
+        (note,) = [
+            n for n in _notes(_report(bundle), "test-methodology") if "CYP2C9" in n
+        ]
+        assert f"CYP2C9: {fhir.UNAUDITED_REASON}" in note
+
+    def test_a_call_with_missing_positions_is_never_a_result(self):
+        finding = PgxFinding(
+            gene="CYP2C19",
+            diplotype="*1/*1",
+            phenotype="Normal Metabolizer",
+            defining_positions_total=12,
+            defining_positions_missing=1,
+        )
+        assert not fhir.exportable(finding)
 
     def test_all_genes_refused_says_so_rather_than_an_empty_normal(self):
         refused = [f for f in _findings() if not fhir.exportable(f)]
@@ -313,7 +346,8 @@ class TestProvenance:
             assert obs["method"]["text"].startswith("Measured:")
             assert "PharmCAT 3.0.1" in obs["method"]["text"]
             assert "consumer genotyping array" in obs["method"]["text"]
-            assert "note" not in obs
+            (note,) = obs["note"]
+            assert note["text"].startswith("Origin: measured. Not a medical test")
 
     def test_mixed_origin_is_not_flattened_to_measured(self):
         finding = PgxFinding(
@@ -321,10 +355,15 @@ class TestProvenance:
             diplotype="*1/*3A",
             phenotype="Intermediate Metabolizer",
             origin=GenotypeOrigin.MIXED,
+            defining_positions_total=8,
+            defining_positions_missing=0,
         )
         bundle = fhir.build_bundle(_result(pgx=[finding]))
-        for obs in _resources(bundle)[1:]:
+        observations = _resources(bundle)[1:]
+        assert len(observations) == 2
+        for obs in observations:
             assert obs["method"]["text"].startswith("Mixed:")
+            assert obs["note"][0]["text"].startswith("Origin: mixed")
 
     def test_method_names_the_input_kind(self):
         result = _result()
@@ -346,6 +385,18 @@ class TestDisclaimer:
 
     def test_nothing_is_filed_as_a_final_result(self, bundle):
         assert {r["status"] for r in _resources(bundle)} == {"preliminary"}
+
+    def test_every_observation_carries_the_caution_on_its_own(self, bundle):
+        observations = _resources(bundle)[1:]
+        assert observations
+        for obs in observations:
+            assert fhir.OBSERVATION_CAUTION in obs["note"][0]["text"]
+
+    def test_the_bundle_says_not_to_file_it_in_a_clinical_record(self, bundle):
+        for resource in _resources(bundle):
+            display = resource["subject"]["display"]
+            assert "do not file this bundle in a clinical record" in display
+            assert "on import" not in display
 
 
 class TestPrivacy:

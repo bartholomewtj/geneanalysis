@@ -251,6 +251,17 @@ gp-card.html|profile.json|\
         blocked="$blocked\n  $file (rendered analysis report)"
         continue
     fi
+
+    # Rule G: an exported FHIR bundle (fhir.py), whatever it is named. Requires
+    # a Genomics Reporting profile URL together with the export's placeholder
+    # patient wording, so a doc that only cites the IG stays committable. The
+    # patterns are split ('a''b') so this hook does not match its own text.
+    if grep -q 'genomics-reporting/Structure''Definition/' "$tmp" 2>/dev/null &&
+       grep -q 'Placeholder patient: no ''identity is exported' "$tmp" 2>/dev/null
+    then
+        blocked="$blocked\n  $file (FHIR genomics bundle)"
+        continue
+    fi
 done
 
 if [ -n "$blocked" ]; then

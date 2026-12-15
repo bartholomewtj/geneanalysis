@@ -309,6 +309,34 @@ def test_hook_blocks_findings_json(tmp_path: Path, payload: dict):
     assert name in result.stderr
 
 
+def test_hook_blocks_a_renamed_fhir_bundle(tmp_path: Path):
+    from gene_analyser import fhir
+
+    bundle = {
+        "resourceType": "Bundle",
+        "entry": [
+            {
+                "resource": {
+                    "meta": {"profile": [fhir.PROFILE_GENOTYPE]},
+                    "subject": fhir.PLACEHOLDER_SUBJECT,
+                }
+            }
+        ],
+    }
+    name = _write(tmp_path, "notes.json", json.dumps(bundle))
+    result = run_hook(tmp_path, name)
+    assert result.returncode == 1
+    assert "FHIR genomics bundle" in result.stderr
+
+
+def test_hook_allows_a_doc_that_only_cites_the_ig(tmp_path: Path):
+    from gene_analyser import fhir
+
+    name = _write(tmp_path, "notes.md", f"Profiled against {fhir.PROFILE_GENOTYPE}.\n")
+    result = run_hook(tmp_path, name)
+    assert result.returncode == 0, result.stderr
+
+
 def test_hook_blocks_rendered_report_html(tmp_path: Path):
     content = (
         "<html><body><h1>Genetic analysis</h1>"

@@ -2,16 +2,16 @@
   "resourceType": "Bundle",
   "identifier": {
     "system": "urn:ietf:rfc:3986",
-    "value": "urn:uuid:944e56c0-9b3b-5524-b2a3-49ad705f0937"
+    "value": "urn:uuid:74d5c268-7c46-5710-92db-5b7867f8eb1d"
   },
   "type": "collection",
   "timestamp": "2026-08-21T00:00:00+00:00",
   "entry": [
     {
-      "fullUrl": "urn:uuid:e496481e-7312-5cb3-b637-e5f5966a3eca",
+      "fullUrl": "urn:uuid:f5b834d2-f19b-5e02-a164-50ac43d45995",
       "resource": {
         "resourceType": "DiagnosticReport",
-        "id": "e496481e-7312-5cb3-b637-e5f5966a3eca",
+        "id": "f5b834d2-f19b-5e02-a164-50ac43d45995",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genomic-report"
@@ -113,35 +113,35 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
         "result": [
           {
-            "reference": "urn:uuid:22a3f9b1-d3c2-5a92-93de-9417db002e5d"
+            "reference": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec"
           },
           {
-            "reference": "urn:uuid:0b8fadb1-d96b-5fef-a716-7f273f8a4349"
+            "reference": "urn:uuid:c3471029-5e78-52db-8db7-85068c2c67ba"
           },
           {
-            "reference": "urn:uuid:0ac49aa5-cf9c-5bf8-99fc-cb621016bdff"
+            "reference": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79"
           },
           {
-            "reference": "urn:uuid:2f746c0b-c390-5134-a16a-e4f4af61796e"
+            "reference": "urn:uuid:d283b859-d208-5f9b-852a-3849520eab74"
           },
           {
-            "reference": "urn:uuid:3b8d49d0-73cc-55ff-bd1d-8710deffe8fc"
+            "reference": "urn:uuid:61ae3d22-c4b1-523e-99f5-9662022d2061"
           }
         ],
         "conclusion": "Synthetic demo data: not a real genome. This is not a medical test. This came from a consumer genotyping array analysed outside an accredited laboratory. It is not a diagnostic result. Genotyping arrays measure a small fraction of the genome, and imputed genotypes are statistical guesses, not observations. Do not use any result here to start, stop or change a medicine without confirmation by an accredited laboratory and interpretation by a clinician. 2 genes called, 1 tag SNP reported, 8 genes not reported (see the test-methodology note)."
       }
     },
     {
-      "fullUrl": "urn:uuid:22a3f9b1-d3c2-5a92-93de-9417db002e5d",
+      "fullUrl": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec",
       "resource": {
         "resourceType": "Observation",
-        "id": "22a3f9b1-d3c2-5a92-93de-9417db002e5d",
+        "id": "2893a657-ba50-5373-8a13-7e91e6521bec",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
@@ -190,7 +190,7 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
@@ -222,14 +222,19 @@
               "text": "ABCG2"
             }
           }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:0b8fadb1-d96b-5fef-a716-7f273f8a4349",
+      "fullUrl": "urn:uuid:c3471029-5e78-52db-8db7-85068c2c67ba",
       "resource": {
         "resourceType": "Observation",
-        "id": "0b8fadb1-d96b-5fef-a716-7f273f8a4349",
+        "id": "c3471029-5e78-52db-8db7-85068c2c67ba",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
@@ -278,7 +283,7 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
@@ -287,7 +292,7 @@
         },
         "derivedFrom": [
           {
-            "reference": "urn:uuid:22a3f9b1-d3c2-5a92-93de-9417db002e5d"
+            "reference": "urn:uuid:2893a657-ba50-5373-8a13-7e91e6521bec"
           }
         ],
         "component": [
@@ -352,14 +357,19 @@
               "text": "rosuvastatin"
             }
           }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:0ac49aa5-cf9c-5bf8-99fc-cb621016bdff",
+      "fullUrl": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79",
       "resource": {
         "resourceType": "Observation",
-        "id": "0ac49aa5-cf9c-5bf8-99fc-cb621016bdff",
+        "id": "01c776e0-02cb-5a34-8d97-cf093d82ed79",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
@@ -408,7 +418,7 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
@@ -440,14 +450,19 @@
               "text": "CYP2C19"
             }
           }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:2f746c0b-c390-5134-a16a-e4f4af61796e",
+      "fullUrl": "urn:uuid:d283b859-d208-5f9b-852a-3849520eab74",
       "resource": {
         "resourceType": "Observation",
-        "id": "2f746c0b-c390-5134-a16a-e4f4af61796e",
+        "id": "d283b859-d208-5f9b-852a-3849520eab74",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/therapeutic-implication"
@@ -496,7 +511,7 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
@@ -505,7 +520,7 @@
         },
         "derivedFrom": [
           {
-            "reference": "urn:uuid:0ac49aa5-cf9c-5bf8-99fc-cb621016bdff"
+            "reference": "urn:uuid:01c776e0-02cb-5a34-8d97-cf093d82ed79"
           }
         ],
         "component": [
@@ -584,14 +599,19 @@
               "text": "escitalopram"
             }
           }
+        ],
+        "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:3b8d49d0-73cc-55ff-bd1d-8710deffe8fc",
+      "fullUrl": "urn:uuid:61ae3d22-c4b1-523e-99f5-9662022d2061",
       "resource": {
         "resourceType": "Observation",
-        "id": "3b8d49d0-73cc-55ff-bd1d-8710deffe8fc",
+        "id": "61ae3d22-c4b1-523e-99f5-9662022d2061",
         "meta": {
           "profile": [
             "http://hl7.org/fhir/uv/genomics-reporting/StructureDefinition/genotype"
@@ -606,7 +626,7 @@
         },
         "text": {
           "status": "generated",
-          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>HLA-B*57:01 genotype: rs2395029 T/T.</p><p>Measured: called by PharmCAT from a single tag SNP measured directly on a consumer genotyping array.</p></div>"
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>HLA-B*57:01 genotype: rs2395029 T/T.</p><p>Measured: a single tag SNP measured directly on a consumer genotyping array and looked up by geneanalysis; not a PharmCAT star-allele call.</p></div>"
         },
         "status": "preliminary",
         "category": [
@@ -640,15 +660,15 @@
         },
         "subject": {
           "type": "Patient",
-          "display": "Placeholder patient: no identity is exported. Bind to the receiving system's Patient on import."
+          "display": "Placeholder patient: no identity is exported. Not a laboratory result: do not file this bundle in a clinical record."
         },
         "effectiveDateTime": "2026-08-21T00:00:00+00:00",
         "issued": "2026-08-21T00:00:00+00:00",
         "valueCodeableConcept": {
-          "text": "HLA-B rs2395029 T/T"
+          "text": "HLA-B*57:01 tag SNP rs2395029 T/T (not a HLA-B type)"
         },
         "method": {
-          "text": "Measured: called by PharmCAT from a single tag SNP measured directly on a consumer genotyping array."
+          "text": "Measured: a single tag SNP measured directly on a consumer genotyping array and looked up by geneanalysis; not a PharmCAT star-allele call."
         },
         "component": [
           {
@@ -686,6 +706,9 @@
           }
         ],
         "note": [
+          {
+            "text": "Origin: measured. Not a medical test: from a consumer genotyping array analysed outside an accredited laboratory. Do not file as a laboratory result, and confirm with an accredited laboratory before acting on it."
+          },
           {
             "text": "Chip-tag proxy, not a star-allele call: one SNP stands in for the allele, and other variants in this gene were not tested. A negative tag is not clearance."
           }

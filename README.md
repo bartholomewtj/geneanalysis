@@ -229,3 +229,10 @@ uv run pytest                 # Linux / macOS
 
 Not implemented: lab-test integration, chat/coaching, supplement advice, or
 any hosted multi-user deployment. This is a local tool.
+
+## Development history
+
+Built in a private repository from August 2026 and published here as a clean,
+public-safe extract on 23 October 2026. That is why this history starts with
+one large commit. All changes since then are made here, through pull
+requests.

@@ -19,7 +19,7 @@ import gzip
 import logging
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 import pysam
 
@@ -671,6 +671,262 @@ def _zygosity(
     return "homozygous_alt"
 
 
+class _OptionalTables(NamedTuple):
+    """Resolved paths of annotate's optional inputs, and whether each exists."""
+
+    clingen_path: Path
+    clingen_available: bool
+    gnomad_path: Path
+    gnomad_available: bool
+    mt_path: Path
+    mt_available: bool
+
+
+def _optional_tables(
+    settings: Settings,
+    clingen_table: Path | None,
+    gnomad_table: Path | None,
+    gnomad_mt_vcf: Path | None,
+) -> _OptionalTables:
+    """Resolve the optional ClinGen, gnomAD and gnomAD-MT inputs and which exist."""
+    resolved_clingen_path = clingen_table or settings.clingen_table
+    clingen_available = resolved_clingen_path.exists()
+    if clingen_available:
+        inheritance.load(resolved_clingen_path)
+
+    resolved_gnomad_path = gnomad_table or settings.gnomad_af_table
+    gnomad_available = resolved_gnomad_path.exists()
+    if not gnomad_available:
+        logger.info(
+            "No gnomAD frequency table at %s; homozygote plausibility falls "
+            "back to ClinVar's three legacy fields, which are absent for 94%% "
+            "of pathogenic records. Build one with "
+            "`scripts/build_gnomad_af.py`.",
+            resolved_gnomad_path,
+        )
+
+    resolved_mt_path = gnomad_mt_vcf or settings.gnomad_mt_vcf
+    mt_available = resolved_mt_path.exists()
+    if not mt_available:
+        logger.info(
+            "No gnomAD mitochondrial sites VCF at %s; homoplasmic calls stay "
+            "exempt from the frequency check. Fetch one with "
+            "`scripts/fetch_reference_data.py --what gnomad-mt`.",
+            resolved_mt_path,
+        )
+    return _OptionalTables(
+        resolved_clingen_path,
+        clingen_available,
+        resolved_gnomad_path,
+        gnomad_available,
+        resolved_mt_path,
+        mt_available,
+    )
+
+
+def _sample_alt(rec, gt) -> str | None:
+    """The first alt allele the call carries, or None when its index is unusable."""
+    alt_index = next((a for a in gt if a is not None and a > 0), 1)
+    try:
+        return rec.alleles[alt_index]
+    except (IndexError, TypeError):
+        return None
+
+
+def _evidence_tier(
+    stars: int, threshold: int, limited: bool
+) -> Literal["standard", "limited"] | None:
+    """The evidence tier a record's review stars earn, or None when below every floor."""
+    evidence_tier: Literal["standard", "limited"] = "standard"
+    if stars < threshold:
+        if limited and stars == LIMITED_REVIEW_STARS:
+            evidence_tier = "limited"
+        else:
+            return None
+    return evidence_tier
+
+
+def _first_pathogenic_match(
+    clinvar, contig: str, rec, sample_alt: str, *, threshold: int, limited: bool
+) -> tuple[int, tuple | None]:
+    """Count allele-matched ClinVar records and return the first pathogenic one.
+
+    The match is (record, CLNSIG, review status, stars, evidence tier), or None
+    when no matched record is pathogenic at or above the star floor.
+    """
+    considered = 0
+    for cv in clinvar.fetch(contig, rec.pos - 1, rec.pos):
+        if cv.pos != rec.pos or cv.ref != rec.ref or not cv.alts:
+            continue
+        if sample_alt not in cv.alts:
+            continue
+        considered += 1
+
+        clnsig = info_str(cv, "CLNSIG")
+        if not is_pathogenic(clnsig):
+            continue
+        review_status = info_str(cv, "CLNREVSTAT")
+        stars = review_status_to_stars(review_status)
+        evidence_tier = _evidence_tier(stars, threshold, limited)
+        if evidence_tier is None:
+            continue
+        return considered, (cv, clnsig, review_status, stars, evidence_tier)
+    return considered, None
+
+
+def _inheritance_for(
+    gene_symbol: str | None, clingen_path: Path | None
+) -> tuple[str, str]:
+    """Mode of inheritance and its source for a gene, else ("unknown", "")."""
+    if gene_symbol:
+        inh = inheritance.lookup(
+            gene_symbol,
+            table=clingen_path,
+        )
+        inh_mode = inh.mode
+        inh_source = inh.source
+    else:
+        inh_mode = "unknown"
+        inh_source = ""
+    return inh_mode, inh_source
+
+
+def _clinical_finding(
+    rec,
+    cv,
+    gt,
+    *,
+    zygosity: str,
+    sample_alt: str,
+    clnsig: str | None,
+    review_status: str | None,
+    stars: int,
+    evidence_tier: Literal["standard", "limited"],
+    origin: GenotypeOrigin,
+    gnomad: GnomadAF | None,
+    gnomad_mt: GnomadMT | None,
+    clingen_path: Path | None,
+) -> ClinicalFinding:
+    """Build the finding for a carried call matched to a pathogenic ClinVar record."""
+    clinvar_af = _population_af(cv)
+    gnomad_hit = (
+        gnomad.lookup(rec.chrom, rec.pos, rec.ref, sample_alt) if gnomad else None
+    )
+    mt_hit = (
+        gnomad_mt.lookup(rec.pos, rec.ref, sample_alt)
+        if gnomad_mt is not None and canonical_chrom(rec.chrom) == "MT"
+        else None
+    )
+    population_af, af_source = _best_frequency(clinvar_af, gnomad_hit, mt=mt_hit)
+    artifact = implausible_homozygote(
+        zygosity, population_af, surveyed=gnomad_hit, mt=mt_hit
+    )
+    caveat = (
+        None
+        if artifact
+        else frequency_unknown_caveat(
+            zygosity, population_af, gnomad_consulted=gnomad is not None
+        )
+    )
+
+    dr2 = info_float(rec, "DR2")
+    # Beagle output interleaves observed and inferred sites. Only
+    # those flagged IMP were actually imputed, so a directly typed
+    # site keeps its measured status even in an imputed VCF.
+    site_origin = origin
+    if origin is GenotypeOrigin.IMPUTED and not info_get(rec, "IMP", False):
+        site_origin = GenotypeOrigin.MEASURED
+
+    gene_symbol = _parse_gene(info_str(cv, "GENEINFO"))
+    inh_mode, inh_source = _inheritance_for(gene_symbol, clingen_path)
+
+    return ClinicalFinding(
+        rsid=rec.id or (f"rs{info_str(cv, 'RS')}" if info_str(cv, "RS") else None),
+        chrom=rec.chrom,
+        pos=rec.pos,
+        ref=rec.ref,
+        alt=sample_alt,
+        genotype="/".join("." if a is None else str(a) for a in gt),
+        zygosity=zygosity,
+        gene=gene_symbol,
+        clinical_significance=clnsig or "unknown",
+        review_status=review_status,
+        review_stars=stars,
+        conditions=_parse_conditions(info_str(cv, "CLNDN")),
+        clinvar_variation_id=cv.id,
+        origin=site_origin,
+        dr2=dr2,
+        population_af=population_af,
+        population_af_source=af_source,
+        # Display evidence only (issue #289): the plausibility
+        # gate deliberately does not read this. A continental
+        # AF is generally below grpmax, so gating on it would
+        # suppress findings — the opposite of the conservative
+        # direction #4 chose.
+        population_af_by_group=(
+            {g: v.af for g, v in gnomad_hit.groups.items()} if gnomad_hit else {}
+        ),
+        artifact_reason=artifact,
+        frequency_caveat=caveat,
+        evidence_tier=evidence_tier,
+        inheritance=inh_mode,
+        inheritance_source=inh_source,
+    )
+
+
+def _log_annotate_summary(
+    findings: list[ClinicalFinding],
+    *,
+    carried: int,
+    considered: int,
+    threshold: int,
+    dropped_sub_floor: int,
+    limited_found: int,
+) -> None:
+    """Log the ClinVar match funnel and where each finding's inheritance came from."""
+    logger.info(
+        "ClinVar: %d carried sites, %d matched a ClinVar record, %d pathogenic at "
+        ">=%d stars (dropped %d sub-floor IMP; %d additional at %d star under the "
+        "limited-evidence pass)",
+        carried,
+        considered,
+        len(findings) - limited_found,
+        threshold,
+        dropped_sub_floor,
+        limited_found,
+        LIMITED_REVIEW_STARS,
+    )
+    known_inh = sum(1 for f in findings if f.inheritance != "unknown")
+    clingen_inh = sum(1 for f in findings if "ClinGen" in f.inheritance_source)
+    override_inh = sum(
+        1 for f in findings if "inheritance_overrides" in f.inheritance_source
+    )
+    logger.info(
+        "Inheritance: %d findings with mode (%d from ClinGen, %d from overrides), %d unknown",
+        known_inh,
+        clingen_inh,
+        override_inh,
+        len(findings) - known_inh,
+    )
+
+
+def _strongest_first(findings: list[ClinicalFinding]) -> list[ClinicalFinding]:
+    """Findings ordered standard tier first, then by review stars, then copy count."""
+    # Strongest evidence first so the report leads with what matters. Any
+    # single- or two-copy all-alt call outranks a heterozygous one; comparing
+    # against "not heterozygous" (rather than "== homozygous_alt") is what
+    # keeps a hemizygous or homoplasmic finding from sorting below one.
+    return sorted(
+        findings,
+        key=lambda f: (
+            f.evidence_tier != "limited",
+            f.review_stars,
+            f.zygosity != "heterozygous",
+        ),
+        reverse=True,
+    )
+
+
 def annotate(
     sample_vcf: Path,
     settings: Settings,
@@ -718,32 +974,7 @@ def annotate(
     threshold = (
         min_stars if min_stars is not None else settings.clinvar_min_review_stars
     )
-
-    resolved_clingen_path = clingen_table or settings.clingen_table
-    clingen_available = resolved_clingen_path.exists()
-    if clingen_available:
-        inheritance.load(resolved_clingen_path)
-
-    resolved_gnomad_path = gnomad_table or settings.gnomad_af_table
-    gnomad_available = resolved_gnomad_path.exists()
-    if not gnomad_available:
-        logger.info(
-            "No gnomAD frequency table at %s; homozygote plausibility falls "
-            "back to ClinVar's three legacy fields, which are absent for 94%% "
-            "of pathogenic records. Build one with "
-            "`scripts/build_gnomad_af.py`.",
-            resolved_gnomad_path,
-        )
-
-    resolved_mt_path = gnomad_mt_vcf or settings.gnomad_mt_vcf
-    mt_available = resolved_mt_path.exists()
-    if not mt_available:
-        logger.info(
-            "No gnomAD mitochondrial sites VCF at %s; homoplasmic calls stay "
-            "exempt from the frequency check. Fetch one with "
-            "`scripts/fetch_reference_data.py --what gnomad-mt`.",
-            resolved_mt_path,
-        )
+    tables = _optional_tables(settings, clingen_table, gnomad_table, gnomad_mt_vcf)
 
     findings: list[ClinicalFinding] = []
     considered = carried = dropped_sub_floor = limited_found = 0
@@ -752,9 +983,13 @@ def annotate(
         pysam.VariantFile(str(sample_vcf)) as sample,
         pysam.VariantFile(str(clinvar_path)) as clinvar,
         (
-            GnomadAF(resolved_gnomad_path) if gnomad_available else nullcontext(None)
+            GnomadAF(tables.gnomad_path)
+            if tables.gnomad_available
+            else nullcontext(None)
         ) as gnomad,
-        GnomadMT(resolved_mt_path) if mt_available else nullcontext(None) as gnomad_mt,
+        (
+            GnomadMT(tables.mt_path) if tables.mt_available else nullcontext(None)
+        ) as gnomad_mt,
     ):
         sample_name = sample.header.samples[0]
         clinvar_contigs = set(clinvar.header.contigs)
@@ -779,153 +1014,49 @@ def annotate(
             if contig is None:
                 continue
 
-            alt_index = next((a for a in gt if a is not None and a > 0), 1)
-            try:
-                sample_alt = rec.alleles[alt_index]
-            except (IndexError, TypeError):
+            sample_alt = _sample_alt(rec, gt)
+            if sample_alt is None:
                 continue
 
-            for cv in clinvar.fetch(contig, rec.pos - 1, rec.pos):
-                if cv.pos != rec.pos or cv.ref != rec.ref or not cv.alts:
-                    continue
-                if sample_alt not in cv.alts:
-                    continue
-                considered += 1
+            matched, match = _first_pathogenic_match(
+                clinvar, contig, rec, sample_alt, threshold=threshold, limited=limited
+            )
+            considered += matched
+            if match is None:
+                continue
+            cv, clnsig, review_status, stars, evidence_tier = match
+            if evidence_tier == "limited":
+                limited_found += 1
 
-                clnsig = info_str(cv, "CLNSIG")
-                if not is_pathogenic(clnsig):
-                    continue
-                review_status = info_str(cv, "CLNREVSTAT")
-                stars = review_status_to_stars(review_status)
-                evidence_tier: Literal["standard", "limited"] = "standard"
-                if stars < threshold:
-                    if limited and stars == LIMITED_REVIEW_STARS:
-                        evidence_tier = "limited"
-                        limited_found += 1
-                    else:
-                        continue
+            findings.append(
+                _clinical_finding(
+                    rec,
+                    cv,
+                    gt,
+                    zygosity=zygosity,
+                    sample_alt=sample_alt,
+                    clnsig=clnsig,
+                    review_status=review_status,
+                    stars=stars,
+                    evidence_tier=evidence_tier,
+                    origin=origin,
+                    gnomad=gnomad,
+                    gnomad_mt=gnomad_mt,
+                    clingen_path=(
+                        tables.clingen_path if tables.clingen_available else None
+                    ),
+                )
+            )
 
-                clinvar_af = _population_af(cv)
-                gnomad_hit = (
-                    gnomad.lookup(rec.chrom, rec.pos, rec.ref, sample_alt)
-                    if gnomad
-                    else None
-                )
-                mt_hit = (
-                    gnomad_mt.lookup(rec.pos, rec.ref, sample_alt)
-                    if gnomad_mt is not None and canonical_chrom(rec.chrom) == "MT"
-                    else None
-                )
-                population_af, af_source = _best_frequency(
-                    clinvar_af, gnomad_hit, mt=mt_hit
-                )
-                artifact = implausible_homozygote(
-                    zygosity, population_af, surveyed=gnomad_hit, mt=mt_hit
-                )
-                caveat = (
-                    None
-                    if artifact
-                    else frequency_unknown_caveat(
-                        zygosity, population_af, gnomad_consulted=gnomad is not None
-                    )
-                )
-
-                dr2 = info_float(rec, "DR2")
-                # Beagle output interleaves observed and inferred sites. Only
-                # those flagged IMP were actually imputed, so a directly typed
-                # site keeps its measured status even in an imputed VCF.
-                site_origin = origin
-                if origin is GenotypeOrigin.IMPUTED and not info_get(rec, "IMP", False):
-                    site_origin = GenotypeOrigin.MEASURED
-
-                gene_symbol = _parse_gene(info_str(cv, "GENEINFO"))
-                if gene_symbol:
-                    inh = inheritance.lookup(
-                        gene_symbol,
-                        table=resolved_clingen_path if clingen_available else None,
-                    )
-                    inh_mode = inh.mode
-                    inh_source = inh.source
-                else:
-                    inh_mode = "unknown"
-                    inh_source = ""
-
-                findings.append(
-                    ClinicalFinding(
-                        rsid=rec.id
-                        or (f"rs{info_str(cv, 'RS')}" if info_str(cv, "RS") else None),
-                        chrom=rec.chrom,
-                        pos=rec.pos,
-                        ref=rec.ref,
-                        alt=sample_alt,
-                        genotype="/".join("." if a is None else str(a) for a in gt),
-                        zygosity=zygosity,
-                        gene=gene_symbol,
-                        clinical_significance=clnsig or "unknown",
-                        review_status=review_status,
-                        review_stars=stars,
-                        conditions=_parse_conditions(info_str(cv, "CLNDN")),
-                        clinvar_variation_id=cv.id,
-                        origin=site_origin,
-                        dr2=dr2,
-                        population_af=population_af,
-                        population_af_source=af_source,
-                        # Display evidence only (issue #289): the plausibility
-                        # gate deliberately does not read this. A continental
-                        # AF is generally below grpmax, so gating on it would
-                        # suppress findings — the opposite of the conservative
-                        # direction #4 chose.
-                        population_af_by_group=(
-                            {g: v.af for g, v in gnomad_hit.groups.items()}
-                            if gnomad_hit
-                            else {}
-                        ),
-                        artifact_reason=artifact,
-                        frequency_caveat=caveat,
-                        evidence_tier=evidence_tier,
-                        inheritance=inh_mode,
-                        inheritance_source=inh_source,
-                    )
-                )
-                break
-
-    logger.info(
-        "ClinVar: %d carried sites, %d matched a ClinVar record, %d pathogenic at "
-        ">=%d stars (dropped %d sub-floor IMP; %d additional at %d star under the "
-        "limited-evidence pass)",
-        carried,
-        considered,
-        len(findings) - limited_found,
-        threshold,
-        dropped_sub_floor,
-        limited_found,
-        LIMITED_REVIEW_STARS,
-    )
-    known_inh = sum(1 for f in findings if f.inheritance != "unknown")
-    clingen_inh = sum(1 for f in findings if "ClinGen" in f.inheritance_source)
-    override_inh = sum(
-        1 for f in findings if "inheritance_overrides" in f.inheritance_source
-    )
-    logger.info(
-        "Inheritance: %d findings with mode (%d from ClinGen, %d from overrides), %d unknown",
-        known_inh,
-        clingen_inh,
-        override_inh,
-        len(findings) - known_inh,
-    )
-    # Strongest evidence first so the report leads with what matters. Any
-    # single- or two-copy all-alt call outranks a heterozygous one; comparing
-    # against "not heterozygous" (rather than "== homozygous_alt") is what
-    # keeps a hemizygous or homoplasmic finding from sorting below one.
-    return sorted(
+    _log_annotate_summary(
         findings,
-        key=lambda f: (
-            f.evidence_tier != "limited",
-            f.review_stars,
-            f.zygosity != "heterozygous",
-        ),
-        reverse=True,
+        carried=carried,
+        considered=considered,
+        threshold=threshold,
+        dropped_sub_floor=dropped_sub_floor,
+        limited_found=limited_found,
     )
+    return _strongest_first(findings)
 
 
 def _matching_contig(chrom: str, available: set[str]) -> str | None:

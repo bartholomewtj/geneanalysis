@@ -34,7 +34,9 @@ def write_vcf(path: Path, rows) -> Path:
 
 def records(path: Path) -> list[list[str]]:
     with gzip.open(path, "rt") as fh:
-        return [line.rstrip("\n").split("\t") for line in fh if not line.startswith("#")]
+        return [
+            line.rstrip("\n").split("\t") for line in fh if not line.startswith("#")
+        ]
 
 
 def headers(path: Path) -> list[str]:
@@ -51,7 +53,9 @@ class TestUsability:
     def test_n_reference_is_rejected(self):
         assert not _usable_by_pharmcat("N", "G")
 
-    @pytest.mark.parametrize("ref,alt", [("A", "G"), ("A", "."), ("AT", "A"), ("C", "T,G")])
+    @pytest.mark.parametrize(
+        "ref,alt", [("A", "G"), ("A", "."), ("AT", "A"), ("C", "T,G")]
+    )
     def test_ordinary_records_are_kept(self, ref, alt):
         assert _usable_by_pharmcat(ref, alt)
 

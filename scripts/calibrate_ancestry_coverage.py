@@ -153,7 +153,9 @@ class LevelStats:
     coverages: list[float] = field(default_factory=list)
     centroid_ratios: list[float] = field(default_factory=list)
     # per true label: [n, correct]
-    by_label: dict[str, list[int]] = field(default_factory=lambda: defaultdict(lambda: [0, 0]))
+    by_label: dict[str, list[int]] = field(
+        default_factory=lambda: defaultdict(lambda: [0, 0])
+    )
     # per true label: count predicted as the collapse target
     by_label_predicted: dict[str, dict[str, int]] = field(
         default_factory=lambda: defaultdict(lambda: defaultdict(int))
@@ -272,7 +274,9 @@ class LevelStats:
         return sum(self.centroid_ratios) / len(self.centroid_ratios)
 
 
-def breakdown_level(rows: list[tuple[float, float]], min_accuracy: float) -> float | None:
+def breakdown_level(
+    rows: list[tuple[float, float]], min_accuracy: float
+) -> float | None:
     """The smallest coverage above which every level meets `min_accuracy`.
 
     Accuracy is not guaranteed to be monotone in coverage (a bumpy sweep can
@@ -385,7 +389,9 @@ def reference_row_index(iids: list[str], iid: str) -> int | None:
         return None
 
 
-def reference_centroid_and_radius(points: list[list[float]]) -> tuple[list[float], float]:
+def reference_centroid_and_radius(
+    points: list[list[float]],
+) -> tuple[list[float], float]:
     """Compute the centroid and mean distance-to-centroid of a set of points."""
     if not points:
         return [], 0.0
@@ -407,9 +413,15 @@ def _load_assets(settings, build: str):
     import polars as pl
 
     ancestry_dir = settings.data_dir / "just-prs" / "ancestry"
-    model_parquet = ancestry_dir / f"ancestry_model_{settings.reference_panel}_{build}.parquet"
-    refpcs_parquet = ancestry_dir / f"ancestry_refpcs_{settings.reference_panel}_{build}.parquet"
-    meta_json = ancestry_dir / f"ancestry_model_{settings.reference_panel}_{build}_meta.json"
+    model_parquet = (
+        ancestry_dir / f"ancestry_model_{settings.reference_panel}_{build}.parquet"
+    )
+    refpcs_parquet = (
+        ancestry_dir / f"ancestry_refpcs_{settings.reference_panel}_{build}.parquet"
+    )
+    meta_json = (
+        ancestry_dir / f"ancestry_model_{settings.reference_panel}_{build}_meta.json"
+    )
 
     for path, what in (
         (model_parquet, "Ancestry model"),
@@ -472,7 +484,12 @@ def extract_reference_genotypes(
         chrom = chrom[0] if isinstance(chrom, tuple) else chrom
         vcf_path = settings.panel_vcf(chrom)
         if not vcf_path.exists():
-            logger.warning("Panel VCF missing for chrom %s at %s; skipping %d sites", chrom, vcf_path, group.height)
+            logger.warning(
+                "Panel VCF missing for chrom %s at %s; skipping %d sites",
+                chrom,
+                vcf_path,
+                group.height,
+            )
             no_record += group.height
             continue
         with pysam.VariantFile(str(vcf_path)) as vf:
@@ -513,7 +530,11 @@ def extract_reference_genotypes(
     total = kept + no_record + alt_not_present
     logger.info(
         "Extraction: kept=%d no_record=%d alt_not_present=%d total=%d (%.1fs)",
-        kept, no_record, alt_not_present, total, elapsed,
+        kept,
+        no_record,
+        alt_not_present,
+        total,
+        elapsed,
     )
 
     frame = pl.DataFrame(
@@ -546,8 +567,20 @@ def write_masked_vcf(
     lines += [f"##contig=<ID={c},length=250000000>" for c in contigs]
     lines.append('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">')
     lines.append(
-        "#" + "\t".join(
-            ["CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT", sample]
+        "#"
+        + "\t".join(
+            [
+                "CHROM",
+                "POS",
+                "ID",
+                "REF",
+                "ALT",
+                "QUAL",
+                "FILTER",
+                "INFO",
+                "FORMAT",
+                sample,
+            ]
         )
     )
     rows = []
@@ -566,7 +599,9 @@ def write_masked_vcf(
             written_alt = alt
             gt = "1/1"
         rows.append((chrom, pos))
-        lines.append("\t".join([chrom, str(pos), ".", ref, written_alt, ".", ".", ".", "GT", gt]))
+        lines.append(
+            "\t".join([chrom, str(pos), ".", ref, written_alt, ".", ".", ".", "GT", gt])
+        )
 
     text_path = path.with_suffix("")
     text_path.write_text("\n".join(lines) + "\n")
@@ -635,7 +670,7 @@ def report(
         centroid_s = f"{centroid:.3f}" if centroid is not None else "n/a"
         marker = " *" if row["brackets_gate"] else ""
         print(
-            f"{row['level_name']:<8} {row['nominal']*100:>7.0f}% {row['observed']:>9.3f} "
+            f"{row['level_name']:<8} {row['nominal'] * 100:>7.0f}% {row['observed']:>9.3f} "
             f"{row['n']:>5} {row['refused']:>8} {row['accuracy']:>6.3f} "
             f"{by_label.get('AFR', 0.0):>6.3f} {by_label.get('AMR', 0.0):>6.3f} "
             f"{by_label.get('EAS', 0.0):>6.3f} {by_label.get('EUR', 0.0):>6.3f} "
@@ -644,12 +679,18 @@ def report(
             f"{centroid_s:>9}{marker}"
         )
 
-    print(f"\nModel leave-one-out ceiling: {loo_accuracy:.4f} (from ancestry_model_*_meta.json).")
+    print(
+        f"\nModel leave-one-out ceiling: {loo_accuracy:.4f} (from ancestry_model_*_meta.json)."
+    )
     coverage_accuracy = [(r["observed"], r["accuracy"]) for r in rows]
     for threshold in DEFAULT_THRESHOLDS:
         floor = breakdown_level(coverage_accuracy, threshold)
-        floor_s = f"{floor:.3f}" if floor is not None else "not reached by any level tested"
-        print(f"Accuracy stays at or above {threshold:.2f} down to observed coverage {floor_s}.")
+        floor_s = (
+            f"{floor:.3f}" if floor is not None else "not reached by any level tested"
+        )
+        print(
+            f"Accuracy stays at or above {threshold:.2f} down to observed coverage {floor_s}."
+        )
     print(f"Current gate (settings.min_ancestry_coverage): {current_gate:.2f}.")
     print(
         "\nThis script does not change the gate. Decide the value from this "
@@ -702,8 +743,12 @@ def _report_self_match_bias(rows: list[dict]) -> None:
     loo_coverage_accuracy = [(r["observed"], r["loo_accuracy"]) for r in loo_rows]
     for threshold in DEFAULT_THRESHOLDS:
         floor = breakdown_level(loo_coverage_accuracy, threshold)
-        floor_s = f"{floor:.3f}" if floor is not None else "not reached by any level tested"
-        print(f"Leave-one-out accuracy stays at or above {threshold:.2f} down to observed coverage {floor_s}.")
+        floor_s = (
+            f"{floor:.3f}" if floor is not None else "not reached by any level tested"
+        )
+        print(
+            f"Leave-one-out accuracy stays at or above {threshold:.2f} down to observed coverage {floor_s}."
+        )
 
     if low_agreement:
         print(
@@ -714,12 +759,25 @@ def _report_self_match_bias(rows: list[dict]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--samples-per-superpop", type=int, default=40)
-    parser.add_argument("--levels", type=str, default=",".join(str(v) for v in DEFAULT_LEVELS))
-    parser.add_argument("--array-sites", type=Path, default=None, help="Real vendor export; adds a real-array coverage level.")
-    parser.add_argument("--homref-as-dot", dest="homref_as_dot", action="store_true", default=True)
-    parser.add_argument("--no-homref-as-dot", dest="homref_as_dot", action="store_false")
+    parser.add_argument(
+        "--levels", type=str, default=",".join(str(v) for v in DEFAULT_LEVELS)
+    )
+    parser.add_argument(
+        "--array-sites",
+        type=Path,
+        default=None,
+        help="Real vendor export; adds a real-array coverage level.",
+    )
+    parser.add_argument(
+        "--homref-as-dot", dest="homref_as_dot", action="store_true", default=True
+    )
+    parser.add_argument(
+        "--no-homref-as-dot", dest="homref_as_dot", action="store_false"
+    )
     parser.add_argument("--cache", type=Path, default=None)
     parser.add_argument("--refresh-cache", action="store_true")
     parser.add_argument("--out", type=Path, default=None)
@@ -728,7 +786,8 @@ def main() -> int:
     args = parser.parse_args()
 
     from gene_analyser import prs
-    from gene_analyser.config import Settings, settings as default_settings
+    from gene_analyser.config import Settings
+    from gene_analyser.config import settings as default_settings
 
     levels = [float(x) for x in args.levels.split(",") if x.strip()]
     if 1.0 not in levels:
@@ -740,12 +799,23 @@ def main() -> int:
 
     rng = random.Random(args.seed)
     sample_ids = balanced_sample(labels, args.samples_per_superpop, rng)
-    logger.info("Selected %d reference samples across %d superpopulations", len(sample_ids), len(set(labels.values())))
+    logger.info(
+        "Selected %d reference samples across %d superpopulations",
+        len(sample_ids),
+        len(set(labels.values())),
+    )
 
     out_dir = default_settings.results_dir / "ancestry_calibration"
-    cache_path = args.cache or (out_dir / f"reference_genotypes_{default_settings.reference_panel}_{args.build}.parquet")
+    cache_path = args.cache or (
+        out_dir
+        / f"reference_genotypes_{default_settings.reference_panel}_{args.build}.parquet"
+    )
     genotypes = extract_reference_genotypes(
-        default_settings, sites, sample_ids, cache_path=cache_path, refresh=args.refresh_cache
+        default_settings,
+        sites,
+        sample_ids,
+        cache_path=cache_path,
+        refresh=args.refresh_cache,
     )
     # Intersect chosen samples with what extraction actually produced columns for.
     sample_ids = [s for s in sample_ids if s in genotypes.columns]
@@ -765,7 +835,19 @@ def main() -> int:
         from benchmark_imputation import load_array_sites  # noqa: E402
 
         array_positions = load_array_sites(args.array_sites)
-        array_indices = [i for i, (_, pos, _, _) in enumerate(zip(genotypes["chrom"], genotypes["pos"], genotypes["ref"], genotypes["alt"])) if pos in array_positions]
+        array_indices = [
+            i
+            for i, (_, pos, _, _) in enumerate(
+                zip(
+                    genotypes["chrom"],
+                    genotypes["pos"],
+                    genotypes["ref"],
+                    genotypes["alt"],
+                    strict=False,
+                )
+            )
+            if pos in array_positions
+        ]
 
     ungated = Settings(
         data_dir=default_settings.data_dir,
@@ -786,7 +868,11 @@ def main() -> int:
         import numpy as np
         from just_prs.ancestry import load_ancestry_model
 
-        model = load_ancestry_model(default_settings.data_dir / "just-prs" / "ancestry", default_settings.reference_panel, args.build)
+        model = load_ancestry_model(
+            default_settings.data_dir / "just-prs" / "ancestry",
+            default_settings.reference_panel,
+            args.build,
+        )
         ref_pcs_rows = [list(row) for row in np.asarray(model.ref_pcs)]
         centroid, mean_radius = reference_centroid_and_radius(ref_pcs_rows)
 
@@ -801,19 +887,23 @@ def main() -> int:
             loo_ref_iids = candidate_iids
             loo_ref_superpops = candidate_superpops
             if "knn_k" not in meta:
-                logger.warning("Ancestry model metadata has no knn_k; defaulting to %d", loo_k)
+                logger.warning(
+                    "Ancestry model metadata has no knn_k; defaulting to %d", loo_k
+                )
             else:
                 loo_k = int(meta["knn_k"])
         else:
             logger.warning(
                 "refpcs (%d rows) and model.ref_pcs (%d rows) disagree in length; "
                 "leave-one-out columns will read n/a rather than risk mis-indexing",
-                len(candidate_iids), len(ref_pcs_rows),
+                len(candidate_iids),
+                len(ref_pcs_rows),
             )
     except Exception as exc:  # noqa: BLE001 - the centroid/LOO columns are best-effort
         logger.warning(
             "Could not compute reference centroid/leave-one-out pool; those "
-            "columns will read n/a (%s)", exc,
+            "columns will read n/a (%s)",
+            exc,
         )
 
     tmp_dir = Path(tempfile.mkdtemp(prefix="ancestry_calibration_"))
@@ -825,19 +915,31 @@ def main() -> int:
             for lvl in levels
         ]
         if array_indices is not None:
-            run_levels.append(("array", len(array_indices) / n_sites if n_sites else 0.0, array_indices))
+            run_levels.append(
+                (
+                    "array",
+                    len(array_indices) / n_sites if n_sites else 0.0,
+                    array_indices,
+                )
+            )
 
         for level_name, nominal, indices in run_levels:
             stats = LevelStats()
             for sid in sample_ids:
                 vcf_path = tmp_dir / f"{level_name}_{sid}.vcf.gz"
                 write_masked_vcf(
-                    vcf_path, site_tuples, dosage_by_sample[sid], indices, sid,
+                    vcf_path,
+                    site_tuples,
+                    dosage_by_sample[sid],
+                    indices,
+                    sid,
                     homref_as_dot=args.homref_as_dot,
                 )
                 capture.clear()
                 try:
-                    result = prs.infer_ancestry(vcf_path, ungated, genome_build=args.build)
+                    result = prs.infer_ancestry(
+                        vcf_path, ungated, genome_build=args.build
+                    )
                 finally:
                     vcf_path.unlink(missing_ok=True)
                     Path(str(vcf_path) + ".tbi").unlink(missing_ok=True)
@@ -845,58 +947,95 @@ def main() -> int:
                 true_label = labels[sid]
                 if result is None:
                     stats.add_refusal()
-                    detail_rows.append({"level": level_name, "iid": sid, "true": true_label, "predicted": None, "posterior": None, "coverage": None, "predicted_repro": None, "predicted_loo": None})
+                    detail_rows.append(
+                        {
+                            "level": level_name,
+                            "iid": sid,
+                            "true": true_label,
+                            "predicted": None,
+                            "posterior": None,
+                            "coverage": None,
+                            "predicted_repro": None,
+                            "predicted_loo": None,
+                        }
+                    )
                     continue
 
                 ratio = None
                 repro_label = loo_label = None
                 raw = capture.get("last")
-                pc_coords = list(getattr(raw, "pc_coords", []) or []) if raw is not None else []
+                pc_coords = (
+                    list(getattr(raw, "pc_coords", []) or []) if raw is not None else []
+                )
                 if raw is not None and centroid:
                     ratio = centroid_ratio(pc_coords or None, centroid, mean_radius)
 
                 # Issue #61: reproduce just-prs's classifier once with the
                 # sample's own reference row included, once excluded.
                 if pc_coords and loo_ref_pcs is not None:
-                    repro = knn_predict(loo_ref_pcs, loo_ref_superpops, pc_coords, loo_k)
+                    repro = knn_predict(
+                        loo_ref_pcs, loo_ref_superpops, pc_coords, loo_k
+                    )
                     if repro is not None:
                         repro_label = repro[0]
                     row_index = reference_row_index(loo_ref_iids, sid)
                     if row_index is not None:
-                        loo = knn_predict(loo_ref_pcs, loo_ref_superpops, pc_coords, loo_k, exclude_index=row_index)
+                        loo = knn_predict(
+                            loo_ref_pcs,
+                            loo_ref_superpops,
+                            pc_coords,
+                            loo_k,
+                            exclude_index=row_index,
+                        )
                         if loo is not None:
                             loo_label = loo[0]
 
                 stats.add(
-                    true_label, result.superpopulation, result.confidence, result.coverage, ratio,
-                    repro_label=repro_label, loo_label=loo_label,
+                    true_label,
+                    result.superpopulation,
+                    result.confidence,
+                    result.coverage,
+                    ratio,
+                    repro_label=repro_label,
+                    loo_label=loo_label,
                 )
-                detail_rows.append({
-                    "level": level_name, "iid": sid, "true": true_label,
-                    "predicted": result.superpopulation, "posterior": result.confidence,
-                    "coverage": result.coverage,
-                    "predicted_repro": repro_label, "predicted_loo": loo_label,
-                })
+                detail_rows.append(
+                    {
+                        "level": level_name,
+                        "iid": sid,
+                        "true": true_label,
+                        "predicted": result.superpopulation,
+                        "posterior": result.confidence,
+                        "coverage": result.coverage,
+                        "predicted_repro": repro_label,
+                        "predicted_loo": loo_label,
+                    }
+                )
 
-            result_rows.append({
-                "level_name": level_name,
-                "nominal": nominal,
-                "observed": stats.mean_coverage,
-                "n": stats.n,
-                "refused": stats.refused,
-                "accuracy": stats.accuracy,
-                "accuracy_by_label": stats.accuracy_by_label,
-                "collapse_rate": stats.collapse_rate(),
-                "mean_posterior": stats.mean_posterior,
-                "mean_posterior_when_wrong": stats.mean_posterior_when_wrong,
-                "mean_centroid_ratio": stats.mean_centroid_ratio,
-                "brackets_gate": abs(stats.mean_coverage - default_settings.min_ancestry_coverage) < 0.05,
-                "loo_n": stats.loo_n,
-                "repro_accuracy": stats.repro_accuracy,
-                "loo_accuracy": stats.loo_accuracy,
-                "self_match_inflation": stats.self_match_inflation,
-                "repro_agreement": stats.repro_agreement,
-            })
+            result_rows.append(
+                {
+                    "level_name": level_name,
+                    "nominal": nominal,
+                    "observed": stats.mean_coverage,
+                    "n": stats.n,
+                    "refused": stats.refused,
+                    "accuracy": stats.accuracy,
+                    "accuracy_by_label": stats.accuracy_by_label,
+                    "collapse_rate": stats.collapse_rate(),
+                    "mean_posterior": stats.mean_posterior,
+                    "mean_posterior_when_wrong": stats.mean_posterior_when_wrong,
+                    "mean_centroid_ratio": stats.mean_centroid_ratio,
+                    "brackets_gate": abs(
+                        stats.mean_coverage - default_settings.min_ancestry_coverage
+                    )
+                    < 0.05,
+                    "loo_n": stats.loo_n,
+                    "repro_accuracy": stats.repro_accuracy,
+                    "loo_accuracy": stats.loo_accuracy,
+                    "self_match_inflation": stats.self_match_inflation,
+                    "repro_agreement": stats.repro_agreement,
+                }
+            )
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
@@ -912,7 +1051,11 @@ def main() -> int:
             "accuracy_loo,self_match_inflation,repro_agreement\n"
         )
         for row in result_rows:
-            centroid_s = "" if row["mean_centroid_ratio"] is None else f"{row['mean_centroid_ratio']:.4f}"
+            centroid_s = (
+                ""
+                if row["mean_centroid_ratio"] is None
+                else f"{row['mean_centroid_ratio']:.4f}"
+            )
             fh.write(
                 f"{row['level_name']},{row['nominal']:.4f},{row['observed']:.4f},{row['n']},"
                 f"{row['refused']},{row['accuracy']:.4f},{row['collapse_rate']:.4f},"
@@ -923,16 +1066,22 @@ def main() -> int:
 
     detail_path = out_dir / "recovery_detail.csv"
     with detail_path.open("w") as fh:
-        fh.write("level,iid,true,predicted,posterior,coverage,predicted_repro,predicted_loo\n")
+        fh.write(
+            "level,iid,true,predicted,posterior,coverage,predicted_repro,predicted_loo\n"
+        )
         for row in detail_rows:
             fh.write(
                 f"{row['level']},{row['iid']},{row['true']},{row['predicted'] or ''},"
-                f"{'' if row['posterior'] is None else f'{row['posterior']:.4f}'},"
-                f"{'' if row['coverage'] is None else f'{row['coverage']:.4f}'},"
+                f"{'' if row['posterior'] is None else f'{row["posterior"]:.4f}'},"
+                f"{'' if row['coverage'] is None else f'{row["coverage"]:.4f}'},"
                 f"{row['predicted_repro'] or ''},{row['predicted_loo'] or ''}\n"
             )
 
-    report(result_rows, meta.get("loo_accuracy", float("nan")), default_settings.min_ancestry_coverage)
+    report(
+        result_rows,
+        meta.get("loo_accuracy", float("nan")),
+        default_settings.min_ancestry_coverage,
+    )
     print(f"\nFull table: {out_path}\nPer-sample detail: {detail_path}")
     return 0
 

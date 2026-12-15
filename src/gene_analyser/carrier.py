@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import functools
 import logging
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Iterable, Literal, Sequence
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .models import CarrierCoverage, ClinicalFinding, SourceKind
 from .source_words import fill, source_words
-
 
 logger = logging.getLogger(__name__)
 
@@ -85,9 +85,7 @@ class CarrierPanel(BaseModel):
                         f"gene {gene.gene}: alias {alias!r} duplicates its own symbol"
                     )
                 if alias in seen_aliases:
-                    raise ValueError(
-                        f"gene {gene.gene}: duplicate alias {alias!r}"
-                    )
+                    raise ValueError(f"gene {gene.gene}: duplicate alias {alias!r}")
                 seen_aliases.add(alias)
                 owner = namespace.get(alias)
                 if owner is not None:
@@ -154,15 +152,13 @@ def pathogenic_sites(
         if symbol != canonical:
             aliases_by_gene.setdefault(canonical, []).append(symbol)
 
-    result = {gene: set() for gene in genes}
+    result: dict[str, set[tuple[str, int]]] = {gene: set() for gene in genes}
     raw_matches: set[str] = set()
     scanned = 0
     with pysam.VariantFile(str(clinvar_vcf)) as variant_file:
         for record in variant_file:
             scanned += 1
-            symbols = set(
-                clinvar.gene_symbols(info_str(record, "GENEINFO"))
-            ) & watched
+            symbols = set(clinvar.gene_symbols(info_str(record, "GENEINFO"))) & watched
             if not symbols:
                 continue
             # Raw GENEINFO presence, before any pathogenicity or review
@@ -171,9 +167,7 @@ def pathogenic_sites(
             raw_matches.update(lookup.get(symbol, symbol) for symbol in symbols)
             if not clinvar.is_pathogenic(info_str(record, "CLNSIG")):
                 continue
-            stars = clinvar.review_status_to_stars(
-                info_str(record, "CLNREVSTAT")
-            )
+            stars = clinvar.review_status_to_stars(info_str(record, "CLNREVSTAT"))
             if stars < min_stars:
                 continue
             position = (clinvar.canonical_chrom(record.chrom), record.pos)
@@ -205,10 +199,7 @@ def assayed_positions(vcf: Path) -> set[tuple[str, int]]:
     from .clinvar import canonical_chrom
 
     with pysam.VariantFile(str(vcf)) as variant_file:
-        return {
-            (canonical_chrom(record.chrom), record.pos)
-            for record in variant_file
-        }
+        return {(canonical_chrom(record.chrom), record.pos) for record in variant_file}
 
 
 def imputed_positions(vcf: Path, min_dr2: float) -> set[tuple[str, int]]:
@@ -277,9 +268,7 @@ def count_coverage(
     """Return one coverage row per panel gene, in panel order."""
     words = source_words(source_kind or SourceKind.ARRAY)
     selected_panel = panel or load_panel()
-    callable_genes = {
-        gene.gene for gene in selected_panel.genes if gene.callable
-    }
+    callable_genes = {gene.gene for gene in selected_panel.genes if gene.callable}
     lookup = alias_lookup(selected_panel)
     callable_lookup = {
         symbol: canonical
@@ -301,30 +290,30 @@ def count_coverage(
         gene = lookup.get(finding.gene.upper(), finding.gene.upper())
         counts[gene] = counts.get(gene, 0) + 1
     rows = []
-    for gene in selected_panel.genes:
-        finding_count = counts.get(gene.gene, 0)
-        if not gene.callable:
+    for entry in selected_panel.genes:
+        finding_count = counts.get(entry.gene, 0)
+        if not entry.callable:
             rows.append(
                 CarrierCoverage(
-                    gene=gene.gene,
-                    condition=gene.condition,
-                    inheritance=gene.inheritance,
+                    gene=entry.gene,
+                    condition=entry.condition,
+                    inheritance=entry.inheritance,
                     callable=False,
-                    note=fill(gene.note, words),
+                    note=fill(entry.note, words),
                     findings=finding_count,
                 )
             )
             continue
-        site_set = sites[gene.gene]
+        site_set = sites[entry.gene]
         assayed = len(site_set & measured)
         imputed_count = len((site_set - measured) & inferred)
         rows.append(
             CarrierCoverage(
-                gene=gene.gene,
-                condition=gene.condition,
-                inheritance=gene.inheritance,
+                gene=entry.gene,
+                condition=entry.condition,
+                inheritance=entry.inheritance,
                 callable=True,
-                note=fill(gene.note, words),
+                note=fill(entry.note, words),
                 sites_total=len(site_set),
                 assayed=assayed,
                 imputed=imputed_count,

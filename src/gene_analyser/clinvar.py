@@ -19,6 +19,7 @@ import gzip
 import logging
 from contextlib import nullcontext
 from pathlib import Path
+from typing import Literal
 
 import pysam
 
@@ -243,9 +244,7 @@ def _population_af(record) -> float | None:
     which the plausibility check may legitimately act on.
     """
     values = [
-        value
-        for field in AF_FIELDS
-        if (value := info_float(record, field)) is not None
+        value for field in AF_FIELDS if (value := info_float(record, field)) is not None
     ]
     return max(values) if values else None
 
@@ -470,9 +469,7 @@ def implausible_homozygote(
     # legacy ClinVar AF_TGP=0.0 does not take this branch — it falls through
     # to the ordinary floor comparison below.
     if population_af == 0.0 and surveyed is not None:
-        seen = (
-            " and no homozygote among them" if surveyed.nhomalt == 0 else ""
-        )
+        seen = " and no homozygote among them" if surveyed.nhomalt == 0 else ""
         return (
             f"Called homozygous for a variant never seen once in "
             f"{surveyed.an:,} chromosomes surveyed by gnomAD{seen}. A variant "
@@ -503,7 +500,7 @@ def implausible_homozygote(
     # size and silently wrong at another, and the coincidence is not worth
     # inheriting.
     measured_rate = _decisive_homozygote_rate(surveyed)
-    if measured_rate is not None:
+    if measured_rate is not None and surveyed is not None:
         if measured_rate >= MIN_PLAUSIBLE_HOMOZYGOTE_RATE:
             return None
         people = surveyed.an // 2
@@ -584,7 +581,9 @@ def gene_symbols(geneinfo: str | None) -> list[str]:
     """Return every gene symbol in a ClinVar GENEINFO field."""
     if not geneinfo:
         return []
-    return [part.split(":", 1)[0] for part in geneinfo.split("|") if part.split(":", 1)[0]]
+    return [
+        part.split(":", 1)[0] for part in geneinfo.split("|") if part.split(":", 1)[0]
+    ]
 
 
 def _parse_gene(geneinfo: str | None) -> str | None:
@@ -755,9 +754,7 @@ def annotate(
         (
             GnomadAF(resolved_gnomad_path) if gnomad_available else nullcontext(None)
         ) as gnomad,
-        (
-            GnomadMT(resolved_mt_path) if mt_available else nullcontext(None)
-        ) as gnomad_mt,
+        GnomadMT(resolved_mt_path) if mt_available else nullcontext(None) as gnomad_mt,
     ):
         sample_name = sample.header.samples[0]
         clinvar_contigs = set(clinvar.header.contigs)
@@ -800,7 +797,7 @@ def annotate(
                     continue
                 review_status = info_str(cv, "CLNREVSTAT")
                 stars = review_status_to_stars(review_status)
-                evidence_tier = "standard"
+                evidence_tier: Literal["standard", "limited"] = "standard"
                 if stars < threshold:
                     if limited and stars == LIMITED_REVIEW_STARS:
                         evidence_tier = "limited"
@@ -838,9 +835,7 @@ def annotate(
                 # those flagged IMP were actually imputed, so a directly typed
                 # site keeps its measured status even in an imputed VCF.
                 site_origin = origin
-                if origin is GenotypeOrigin.IMPUTED and not info_get(
-                    rec, "IMP", False
-                ):
+                if origin is GenotypeOrigin.IMPUTED and not info_get(rec, "IMP", False):
                     site_origin = GenotypeOrigin.MEASURED
 
                 gene_symbol = _parse_gene(info_str(cv, "GENEINFO"))
@@ -857,7 +852,8 @@ def annotate(
 
                 findings.append(
                     ClinicalFinding(
-                        rsid=rec.id or (f"rs{info_str(cv, 'RS')}" if info_str(cv, "RS") else None),
+                        rsid=rec.id
+                        or (f"rs{info_str(cv, 'RS')}" if info_str(cv, "RS") else None),
                         chrom=rec.chrom,
                         pos=rec.pos,
                         ref=rec.ref,
@@ -897,12 +893,19 @@ def annotate(
         "ClinVar: %d carried sites, %d matched a ClinVar record, %d pathogenic at "
         ">=%d stars (dropped %d sub-floor IMP; %d additional at %d star under the "
         "limited-evidence pass)",
-        carried, considered, len(findings) - limited_found, threshold,
-        dropped_sub_floor, limited_found, LIMITED_REVIEW_STARS,
+        carried,
+        considered,
+        len(findings) - limited_found,
+        threshold,
+        dropped_sub_floor,
+        limited_found,
+        LIMITED_REVIEW_STARS,
     )
     known_inh = sum(1 for f in findings if f.inheritance != "unknown")
     clingen_inh = sum(1 for f in findings if "ClinGen" in f.inheritance_source)
-    override_inh = sum(1 for f in findings if "inheritance_overrides" in f.inheritance_source)
+    override_inh = sum(
+        1 for f in findings if "inheritance_overrides" in f.inheritance_source
+    )
     logger.info(
         "Inheritance: %d findings with mode (%d from ClinGen, %d from overrides), %d unknown",
         known_inh,
@@ -916,7 +919,11 @@ def annotate(
     # keeps a hemizygous or homoplasmic finding from sorting below one.
     return sorted(
         findings,
-        key=lambda f: (f.evidence_tier != "limited", f.review_stars, f.zygosity != "heterozygous"),
+        key=lambda f: (
+            f.evidence_tier != "limited",
+            f.review_stars,
+            f.zygosity != "heterozygous",
+        ),
         reverse=True,
     )
 

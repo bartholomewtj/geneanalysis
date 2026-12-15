@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from gene_analyser import pgx, recommend
 from gene_analyser.config import Settings
@@ -20,9 +21,9 @@ from gene_analyser.models import (
     ClinicalFinding,
     GenotypeOrigin,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
     SexAtBirth,
     SourceKind,
 )
@@ -78,7 +79,7 @@ class TestSourcingGuarantee:
     """An unsourced recommendation is the failure this module exists to prevent."""
 
     def test_source_and_citation_are_required_fields(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             recommend.Recommendation(
                 title="t",
                 action="a",
@@ -90,16 +91,25 @@ class TestSourcingGuarantee:
     def test_every_generated_recommendation_names_a_source(self, settings):
         result = AnalysisResult(
             provenance=Provenance(
-                sample_id="s", source="AncestryDNA", heterozygous_mt_count=3,
+                sample_id="s",
+                source="AncestryDNA",
+                heterozygous_mt_count=3,
                 build_detected=True,
             ),
             prs=[prs()],
             clinical=[clinical()],
             pgx=[
-                PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate",
-                           drugs=["clopidogrel"]),
-                PgxFinding(gene="CYP2D6", uncallable_reason="copy number invisible",
-                           drugs=["codeine"]),
+                PgxFinding(
+                    gene="CYP2C19",
+                    diplotype="*1/*2",
+                    phenotype="Intermediate",
+                    drugs=["clopidogrel"],
+                ),
+                PgxFinding(
+                    gene="CYP2D6",
+                    uncallable_reason="copy number invisible",
+                    drugs=["codeine"],
+                ),
             ],
         )
         recommendations = recommend.build(result, settings)
@@ -239,8 +249,13 @@ class TestPharmacogenomics:
     def test_uncallable_gene_is_reported_not_skipped(self):
         """Silence would read as a normal result, which is the whole hazard."""
         out = recommend.from_pgx(
-            [PgxFinding(gene="CYP2D6", uncallable_reason="copy number is invisible",
-                        drugs=["codeine", "tamoxifen"])]
+            [
+                PgxFinding(
+                    gene="CYP2D6",
+                    uncallable_reason="copy number is invisible",
+                    drugs=["codeine", "tamoxifen"],
+                )
+            ]
         )
         assert len(out) == 1
         assert out[0].grade is EvidenceGrade.INSUFFICIENT
@@ -248,23 +263,36 @@ class TestPharmacogenomics:
 
     def test_uncallable_gene_carries_no_dosing_advice(self):
         out = recommend.from_pgx(
-            [PgxFinding(gene="CYP2D6", uncallable_reason="copy number is invisible",
-                        drugs=["codeine"])]
+            [
+                PgxFinding(
+                    gene="CYP2D6",
+                    uncallable_reason="copy number is invisible",
+                    drugs=["codeine"],
+                )
+            ]
         )
         assert "dedicated pharmacogenomic testing" in out[0].action
 
     def test_uncallable_single_drug_uses_is_being_prescribed(self):
         out = recommend.from_pgx(
-            [PgxFinding(gene="CYP3A4", uncallable_reason="no call",
-                        drugs=["quetiapine"])]
+            [
+                PgxFinding(
+                    gene="CYP3A4", uncallable_reason="no call", drugs=["quetiapine"]
+                )
+            ]
         )
         assert "if quetiapine is being prescribed" in out[0].meaning
         assert "are being prescribed" not in out[0].meaning
 
     def test_uncallable_several_drugs_keep_are_being_prescribed(self):
         out = recommend.from_pgx(
-            [PgxFinding(gene="NAT2", uncallable_reason="no call",
-                        drugs=["hydralazine", "isoniazid"])]
+            [
+                PgxFinding(
+                    gene="NAT2",
+                    uncallable_reason="no call",
+                    drugs=["hydralazine", "isoniazid"],
+                )
+            ]
         )
         assert "are being prescribed" in out[0].meaning
 
@@ -353,7 +381,7 @@ class TestClinical:
         assert all(r.finding_ref != "rs111" for r in out)
 
     def test_penetrance_caveat_is_always_present(self):
-        """"Pathogenic" is routinely read as "will develop"; it does not mean that."""
+        """ "Pathogenic" is routinely read as "will develop"; it does not mean that."""
         out = recommend.from_clinical([clinical()])
         assert any("penetrance" in c.lower() for c in out[0].caveats)
 
@@ -389,7 +417,10 @@ class TestClinical:
             assert "Beta-thalassemia" not in blob
             assert "METHEMOGLOBINEMIA" not in blob
             assert "HBB" in blob
-            assert "heterozygous" in blob.lower() or rec.category is not Category.CONFIRMATORY
+            assert (
+                "heterozygous" in blob.lower()
+                or rec.category is not Category.CONFIRMATORY
+            )
             assert "VCV000000007" in rec.rationale or "VCV000000007" in rec.source
 
 
@@ -415,7 +446,9 @@ class TestRareHetCalibration:
         assert settings.rare_het_af == DEFAULT_RARE_HET_AF
 
     def test_rare_measured_het_gets_the_calibrated_sentence(self, settings):
-        finding = clinical(population_af=1e-5, population_af_source="gnomAD v4.1 exomes")
+        finding = clinical(
+            population_af=1e-5, population_af_source="gnomAD v4.1 exomes"
+        )
         out = recommend.from_clinical([finding], rare_het_af=settings.rare_het_af)
         confirm = [r for r in out if r.category is Category.CONFIRMATORY]
         assert confirm and all(RARE_HET_SENTENCE in r.caveats for r in confirm)
@@ -428,9 +461,7 @@ class TestRareHetCalibration:
                 assert r.caveats.count(RARE_HET_SENTENCE) == 1
         assert any(RARE_HET_SENTENCE in r.caveats for r in out)
 
-    @pytest.mark.parametrize(
-        "af", [None, 0.0, 5e-5, 1e-4, 2e-2]
-    )
+    @pytest.mark.parametrize("af", [None, 0.0, 5e-5, 1e-4, 2e-2])
     def test_no_sentence_at_or_above_threshold_or_when_absent(self, af, settings):
         finding = clinical(population_af=af)
         out = recommend.from_clinical([finding], rare_het_af=settings.rare_het_af)
@@ -442,8 +473,7 @@ class TestRareHetCalibration:
             zero = [r for r in out if r.category is Category.CONFIRMATORY]
             assert zero
             assert all(
-                any("no carriers were observed" in c for c in r.caveats)
-                for r in zero
+                any("no carriers were observed" in c for c in r.caveats) for r in zero
             )
             assert all("1 in 0" not in c for r in out for c in r.caveats)
 
@@ -466,9 +496,7 @@ class TestRareHetCalibration:
         assert recommend.rare_het_caveat(finding, settings.rare_het_af) is None
 
     def test_imputed_never_gets_the_sentence(self, settings):
-        finding = clinical(
-            origin=GenotypeOrigin.IMPUTED, dr2=0.9, population_af=1e-5
-        )
+        finding = clinical(origin=GenotypeOrigin.IMPUTED, dr2=0.9, population_af=1e-5)
         assert recommend.rare_het_caveat(finding, settings.rare_het_af) is None
 
     def test_no_frequency_finding_keeps_caveat_and_gets_no_warning(self, settings):
@@ -713,8 +741,7 @@ class TestQuietCarrier:
         assert len(confirm) == 1
         assert any(
             "ClinGen gene-disease validity (Definitive) records LDLR as autosomal dominant, "
-            "so one copy is the disease genotype rather than carrier status."
-            in c
+            "so one copy is the disease genotype rather than carrier status." in c
             for c in confirm[0].caveats
         )
 
@@ -739,10 +766,7 @@ class TestQuietCarrier:
         out = recommend.from_clinical([finding])
         confirm = [r for r in out if r.category is Category.CONFIRMATORY]
         assert len(confirm) == 1
-        assert any(
-            "Inheritance mode is not recorded" in c
-            for c in confirm[0].caveats
-        )
+        assert any("Inheritance mode is not recorded" in c for c in confirm[0].caveats)
 
     def test_compound_het_in_ar_gene_stays_loud(self):
         f1 = clinical(
@@ -845,7 +869,9 @@ class TestDataQuality:
             ),
             prs=[prs()],
             clinical=[clinical()],
-            pgx=[PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate")],
+            pgx=[
+                PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate")
+            ],
         )
         recommendations = recommend.build(result, settings)
         assert recommendations[0].category is Category.DATA_QUALITY
@@ -857,7 +883,9 @@ class TestOrdering:
             provenance=Provenance(sample_id="s", source="AncestryDNA"),
             prs=[prs()],
             clinical=[clinical()],
-            pgx=[PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate")],
+            pgx=[
+                PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate")
+            ],
         )
         ranks = [
             recommend.CATEGORY_RANK[r.category]
@@ -1012,7 +1040,12 @@ class TestMedicationRanking:
             taken=["clopidogrel 75mg"],
         )
         action = out[0].action.lower()
-        for forbidden in ("stop taking", "switch to", "increase your dose", "decrease your dose"):
+        for forbidden in (
+            "stop taking",
+            "switch to",
+            "increase your dose",
+            "decrease your dose",
+        ):
             assert forbidden not in action
 
     def test_no_medication_match_stays_pharmacogenomic(self):
@@ -1103,7 +1136,10 @@ class TestFromProfile:
         assert len(out) == 1
         assert out[0].category is Category.CURRENT_MEDICATIONS
         assert out[0].grade is EvidenceGrade.INSUFFICIENT
-        assert "not been compared" in out[0].action.lower() or "no result" in out[0].action.lower()
+        assert (
+            "not been compared" in out[0].action.lower()
+            or "no result" in out[0].action.lower()
+        )
 
     def test_unmatched_medication_item_is_emitted(self):
         pgx = [
@@ -1224,16 +1260,25 @@ class TestActionabilityAxis:
     def _full_result(self) -> AnalysisResult:
         return AnalysisResult(
             provenance=Provenance(
-                sample_id="s", source="AncestryDNA", heterozygous_mt_count=3,
+                sample_id="s",
+                source="AncestryDNA",
+                heterozygous_mt_count=3,
                 build_detected=True,
             ),
             prs=[prs()],
             clinical=[clinical()],
             pgx=[
-                PgxFinding(gene="CYP2C19", diplotype="*1/*2", phenotype="Intermediate",
-                           drugs=["clopidogrel"]),
-                PgxFinding(gene="CYP2D6", uncallable_reason="copy number invisible",
-                           drugs=["codeine"]),
+                PgxFinding(
+                    gene="CYP2C19",
+                    diplotype="*1/*2",
+                    phenotype="Intermediate",
+                    drugs=["clopidogrel"],
+                ),
+                PgxFinding(
+                    gene="CYP2D6",
+                    uncallable_reason="copy number invisible",
+                    drugs=["codeine"],
+                ),
             ],
         )
 
@@ -1422,8 +1467,11 @@ class TestActionabilityAxis:
         result = AnalysisResult(
             provenance=Provenance(sample_id="s", source="AncestryDNA"),
             pgx=[
-                PgxFinding(gene="CYP2D6", uncallable_reason="copy number invisible",
-                           drugs=["codeine"])
+                PgxFinding(
+                    gene="CYP2D6",
+                    uncallable_reason="copy number invisible",
+                    drugs=["codeine"],
+                )
             ],
         )
         out = recommend.build(result, settings)
@@ -1434,9 +1482,17 @@ class TestActionabilityAxis:
     def test_gene_is_populated_on_clinical_and_pgx_only(self, settings):
         out = recommend.build(self._full_result(), settings)
         for r in out:
-            if r.category in (Category.CONFIRMATORY, Category.FAMILY, Category.PHARMACOGENOMIC):
+            if r.category in (
+                Category.CONFIRMATORY,
+                Category.FAMILY,
+                Category.PHARMACOGENOMIC,
+            ):
                 assert r.gene is not None
-            if r.category in (Category.DATA_QUALITY, Category.SCREENING, Category.POLYGENIC):
+            if r.category in (
+                Category.DATA_QUALITY,
+                Category.SCREENING,
+                Category.POLYGENIC,
+            ):
                 assert r.gene is None
 
 
@@ -1540,7 +1596,9 @@ class TestGuidelineScreening:
                 assert r.citation.strip()
                 assert re.search(r"\d+\s?mg", r.action) is None
                 if r.grade is not EvidenceGrade.INSUFFICIENT:
-                    assert r.action == "Ask your GP whether this program applies to you."
+                    assert (
+                        r.action == "Ask your GP whether this program applies to you."
+                    )
 
     def test_other_builders_default_to_genomic_provenance(self, settings):
         profile = Profile(
@@ -1551,10 +1609,14 @@ class TestGuidelineScreening:
         result = self._full_result_with_profile(profile)
         recs = recommend.build(result, settings)
         genomic = [
-            r for r in recs if r.provenance is recommend.RecommendationProvenance.GENOMIC
+            r
+            for r in recs
+            if r.provenance is recommend.RecommendationProvenance.GENOMIC
         ]
         demographic = [
-            r for r in recs if r.provenance is recommend.RecommendationProvenance.DEMOGRAPHIC
+            r
+            for r in recs
+            if r.provenance is recommend.RecommendationProvenance.DEMOGRAPHIC
         ]
         assert len(genomic) > 0
         assert len(demographic) > 0
@@ -1578,7 +1640,9 @@ class TestGuidelineScreening:
         )
         recs = recommend.build(result, settings)
         demographic = [
-            r for r in recs if r.provenance is recommend.RecommendationProvenance.DEMOGRAPHIC
+            r
+            for r in recs
+            if r.provenance is recommend.RecommendationProvenance.DEMOGRAPHIC
         ]
         assert len(demographic) > 0
         for r in demographic:
@@ -1795,7 +1859,9 @@ class TestEverydayMeaning:
         assert "array is not that lab" in text
 
     def test_prs_rank_does_not_change_the_day(self, settings):
-        out = recommend.from_prs([prs(percentile=93.0, trait="Type 2 diabetes")], settings)
+        out = recommend.from_prs(
+            [prs(percentile=93.0, trait="Type 2 diabetes")], settings
+        )
         text = out[0].meaning.lower()
         assert "rank" in text
         assert "not a test for the disease" in text
@@ -1803,9 +1869,7 @@ class TestEverydayMeaning:
         assert "type 2 diabetes" in text
 
     def test_clinical_titles_name_the_gene_not_the_rsid(self):
-        out = recommend.from_clinical(
-            [clinical(gene="BRCA1", rsid="rs80357906")]
-        )
+        out = recommend.from_clinical([clinical(gene="BRCA1", rsid="rs80357906")])
         assert out
         for rec in out:
             assert "BRCA1" in rec.title
@@ -1817,9 +1881,7 @@ class TestEverydayMeaning:
         assert family[0].finding_ref == "rs80357906"
 
     def test_carrier_title_names_the_gene_not_the_rsid(self):
-        out = recommend.from_clinical(
-            [clinical(gene="HFE", rsid="rs1800562")]
-        )
+        out = recommend.from_clinical([clinical(gene="HFE", rsid="rs1800562")])
         assert len(out) == 1
         assert "HFE" in out[0].title
         assert "rs1800562" not in out[0].title
@@ -1854,7 +1916,11 @@ class TestHeadlineCondition:
     def test_generic_conditions_are_dropped(self):
         assert (
             recommend.pick_headline_condition(
-                ["inborn genetic diseases", "Hereditary breast and ovarian cancer", "not specified"],
+                [
+                    "inborn genetic diseases",
+                    "Hereditary breast and ovarian cancer",
+                    "not specified",
+                ],
                 gene="BRCA1",
             )
             == "Hereditary breast and ovarian cancer"
@@ -1888,7 +1954,9 @@ class TestHeadlineCondition:
         )
 
     def test_plain_clinical_name_uses_catalogue_name_if_matched(self):
-        finding = clinical(rsid="rs1800562", gene="HFE", conditions=["HFE-related disorder"])
+        finding = clinical(
+            rsid="rs1800562", gene="HFE", conditions=["HFE-related disorder"]
+        )
         name = recommend._plain_clinical_name(finding)
         # HFE rs1800562 resolves to haemochromatosis plain name
         assert "haemochromatosis" in name.lower() or "hemochromatosis" in name.lower()
@@ -1906,9 +1974,14 @@ class TestPgxGenotypeKeyedRecommendations:
         assert len(recs) == 1
         rec = recs[0]
         assert "increased warfarin sensitivity (one copy)" in rec.title
-        assert "Warfarin — increased warfarin sensitivity (one copy)" in recommend._pgx_headline(vkorc1)
+        assert (
+            "Warfarin — increased warfarin sensitivity (one copy)"
+            in recommend._pgx_headline(vkorc1)
+        )
         assert "genotype result, not a metaboliser class" in rec.caveats
-        assert "genotype call (increased warfarin sensitivity (one copy))" in rec.meaning
+        assert (
+            "genotype call (increased warfarin sensitivity (one copy))" in rec.meaning
+        )
 
 
 class TestNotDiagnostic:
@@ -1926,5 +1999,3 @@ class TestNotDiagnostic:
         assert "not a diagnostic result" in text.lower()
         assert "array" not in text.lower()
         assert "chip" not in text.lower()
-
-

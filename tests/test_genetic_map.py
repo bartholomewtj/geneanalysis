@@ -63,15 +63,11 @@ class TestConformedContigNaming:
     def _vcf(self, path: Path, contig: str) -> Path:
         header = pysam.VariantHeader()
         header.add_line("##fileformat=VCFv4.2")
-        header.add_line(
-            '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">'
-        )
+        header.add_line('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">')
         header.contigs.add(contig, length=46_709_983)
         header.add_sample("s")
         with pysam.VariantFile(str(path), "wz", header=header) as out:
-            rec = out.new_record(
-                contig=contig, start=9_411_238, alleles=("A", "G")
-            )
+            rec = out.new_record(contig=contig, start=9_411_238, alleles=("A", "G"))
             rec.samples["s"]["GT"] = (0, 1)
             out.write(rec)
         return path
@@ -84,9 +80,7 @@ class TestConformedContigNaming:
         vcf = self._vcf(tmp_path / "conformed.vcf.gz", "21")
         assert impute._conformed_contig(vcf, "21") == "21"
 
-    def test_a_sample_renamed_by_conform_gets_the_panel_style_map(
-        self, tmp_path, maps
-    ):
+    def test_a_sample_renamed_by_conform_gets_the_panel_style_map(self, tmp_path, maps):
         """End to end: sample says '21', panel says 'chr21', map must agree
         with the panel — the case the old code got wrong on real data."""
         vcf = self._vcf(tmp_path / "conformed.vcf.gz", "chr21")

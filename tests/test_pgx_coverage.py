@@ -22,7 +22,6 @@ import pytest
 
 from gene_analyser import pgx
 from gene_analyser.config import Settings
-from gene_analyser.models import GenotypeOrigin, PgxFinding
 
 from .conftest import write_text_vcf
 
@@ -36,7 +35,9 @@ MISSING_VCF_HEADER = [
 ]
 
 
-def write_match_json(tmp_path: Path, gene_calls: list[dict], *, name="sample.match.json") -> Path:
+def write_match_json(
+    tmp_path: Path, gene_calls: list[dict], *, name="sample.match.json"
+) -> Path:
     path = tmp_path / name
     path.write_text(json.dumps({"metadata": {}, "results": gene_calls}))
     return path
@@ -79,12 +80,20 @@ def gene_call(
     }
 
 
-def variant(pos: int, rsid: str = ".", call: str | None = "C/T", chrom: str = "chr10") -> dict:
+def variant(
+    pos: int, rsid: str = ".", call: str | None = "C/T", chrom: str = "chr10"
+) -> dict:
     return {"position": pos, "chromosome": chrom, "rsid": rsid, "vcfCall": call}
 
 
 def missing_position(pos: int, rsid: str = ".", chrom: str = "chr10") -> dict:
-    return {"chromosome": chrom, "position": pos, "rsid": rsid, "ref": "A", "alts": ["G"]}
+    return {
+        "chromosome": chrom,
+        "position": pos,
+        "rsid": rsid,
+        "ref": "A",
+        "alts": ["G"],
+    }
 
 
 class TestReadMatchCoverage:
@@ -117,7 +126,10 @@ class TestCompleteCoverage:
                             {
                                 "gene": "CYP2C19",
                                 "sourceDiplotypes": [
-                                    {"label": "*1/*2", "phenotypes": ["Intermediate Metabolizer"]}
+                                    {
+                                        "label": "*1/*2",
+                                        "phenotypes": ["Intermediate Metabolizer"],
+                                    }
                                 ],
                             }
                         ]
@@ -149,7 +161,9 @@ class TestRefusal:
                 {
                     "source": "CPIC",
                     "cpicLevel": "A",
-                    "annotations": [{"drugRecommendation": "Reduce the starting dose."}],
+                    "annotations": [
+                        {"drugRecommendation": "Reduce the starting dose."}
+                    ],
                 }
             ],
             "relatedGenes": ["CYP2C19"],
@@ -276,7 +290,7 @@ class TestRefusal:
         """A gene appearing only in missing_pgx_var.vcf must be refused, not
         confirmed reference from its placeholder `0|0`."""
         report = self._report_with_diplotype(tmp_path)
-        vcf = write_missing_pgx_vcf(
+        write_missing_pgx_vcf(
             tmp_path,
             ["chr10\t500\trs28399504\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0|0"],
         )
@@ -289,7 +303,7 @@ class TestRefusal:
         assert cyp2c19.uncallable_reason is not None
 
     def test_vcf_only_uses_at_least_wording(self, tmp_path):
-        vcf = write_missing_pgx_vcf(
+        write_missing_pgx_vcf(
             tmp_path,
             ["chr10\t500\trs1\tA\tG\t.\tPASS\tPX=CYP2C19\tGT\t0|0"],
         )
@@ -365,7 +379,10 @@ class TestGeneAbsentFromCoverage:
                             {
                                 "gene": "CYP2C19",
                                 "sourceDiplotypes": [
-                                    {"label": "*1/*2", "phenotypes": ["Intermediate Metabolizer"]}
+                                    {
+                                        "label": "*1/*2",
+                                        "phenotypes": ["Intermediate Metabolizer"],
+                                    }
                                 ],
                             }
                         ]
@@ -415,7 +432,10 @@ class TestExistingRefusalsUntouched:
                             {
                                 "gene": "CYP2C19",
                                 "sourceDiplotypes": [
-                                    {"label": "Unknown/Unknown", "phenotypes": ["No Result"]}
+                                    {
+                                        "label": "Unknown/Unknown",
+                                        "phenotypes": ["No Result"],
+                                    }
                                 ],
                             }
                         ]
@@ -442,7 +462,9 @@ class TestExistingRefusalsUntouched:
 
 
 class TestTaggedCallsSurviveAudit:
-    def test_tagged_calls_unaffected_by_incomplete_coverage(self, tmp_path, monkeypatch):
+    def test_tagged_calls_unaffected_by_incomplete_coverage(
+        self, tmp_path, monkeypatch
+    ):
         monkeypatch.setattr(
             pgx,
             "run_pharmcat",
@@ -457,7 +479,10 @@ class TestTaggedCallsSurviveAudit:
                             {
                                 "gene": "MT-RNR1",
                                 "sourceDiplotypes": [
-                                    {"label": "Unknown/Unknown", "phenotypes": ["No Result"]}
+                                    {
+                                        "label": "Unknown/Unknown",
+                                        "phenotypes": ["No Result"],
+                                    }
                                 ],
                             }
                         ]
@@ -487,7 +512,14 @@ class TestTaggedCallsSurviveAudit:
         vcf = write_text_vcf(
             tmp_path / "geno.vcf.gz",
             [
-                {"chrom": "MT", "pos": 1555, "id": "rs267606617", "ref": "A", "alt": "G", "gt": "0/1"},
+                {
+                    "chrom": "MT",
+                    "pos": 1555,
+                    "id": "rs267606617",
+                    "ref": "A",
+                    "alt": "G",
+                    "gt": "0/1",
+                },
                 {
                     "chrom": "6",
                     "pos": 31_464_003,
@@ -519,7 +551,10 @@ class TestNeitherFilePresent:
                             {
                                 "gene": "CYP2C19",
                                 "sourceDiplotypes": [
-                                    {"label": "*1/*2", "phenotypes": ["Intermediate Metabolizer"]}
+                                    {
+                                        "label": "*1/*2",
+                                        "phenotypes": ["Intermediate Metabolizer"],
+                                    }
                                 ],
                             }
                         ]

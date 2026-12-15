@@ -25,8 +25,8 @@ from gene_analyser.config import Settings
 from gene_analyser.models import (
     AnalysisResult,
     Confidence,
-    PRSFinding,
     Provenance,
+    PRSFinding,
     SourceKind,
 )
 
@@ -34,11 +34,36 @@ from gene_analyser.models import (
 # (catalogue order is roughly chronological), the array-friendly curated scores
 # buried further down.
 ROWS = [
-    {"pgs_id": "PGS000014", "n_variants": 6_917_436, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.07},
-    {"pgs_id": "PGS000020", "n_variants": 7_502, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.16},
-    {"pgs_id": "PGS000031", "n_variants": 62, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.71},
-    {"pgs_id": "PGS000032", "n_variants": 20, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.85},
-    {"pgs_id": "PGS000033", "n_variants": 10, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.80},
+    {
+        "pgs_id": "PGS000014",
+        "n_variants": 6_917_436,
+        "gsa_v3_array_ready": False,
+        "gsa_v3_coverage": 0.07,
+    },
+    {
+        "pgs_id": "PGS000020",
+        "n_variants": 7_502,
+        "gsa_v3_array_ready": False,
+        "gsa_v3_coverage": 0.16,
+    },
+    {
+        "pgs_id": "PGS000031",
+        "n_variants": 62,
+        "gsa_v3_array_ready": True,
+        "gsa_v3_coverage": 0.71,
+    },
+    {
+        "pgs_id": "PGS000032",
+        "n_variants": 20,
+        "gsa_v3_array_ready": True,
+        "gsa_v3_coverage": 0.85,
+    },
+    {
+        "pgs_id": "PGS000033",
+        "n_variants": 10,
+        "gsa_v3_array_ready": True,
+        "gsa_v3_coverage": 0.80,
+    },
 ]
 
 
@@ -92,7 +117,9 @@ class TestDevAncestryTable:
         assert "score_development_ancestry.parquet" in caplog.text
 
     def test_reads_the_table_keyed_by_pgs_id(self, settings, tmp_path):
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "PGS1", "dev_ancestry_broad": "East Asian"}])
+        settings.data_dir = write_dev_table(
+            tmp_path, [{"pgs_id": "PGS1", "dev_ancestry_broad": "East Asian"}]
+        )
         assert prs._dev_ancestry(settings)["PGS1"]["dev_ancestry_broad"] == "East Asian"
 
     def test_unreadable_parquet_degrades(self, settings, tmp_path, caplog):
@@ -107,78 +134,200 @@ class TestDevAncestryTable:
 
 class TestAncestryAwareSelection:
     def _rows(self, *rows):
-        base = {"trait_reported": "trait", "gsa_v3_coverage": 0.9, "gsa_v3_array_ready": True}
+        base = {
+            "trait_reported": "trait",
+            "gsa_v3_coverage": 0.9,
+            "gsa_v3_array_ready": True,
+        }
         return [{**base, **row} for row in rows]
 
-    def test_matching_model_outranks_a_stronger_mismatched_one(self, settings, monkeypatch, tmp_path):
-        rows = self._rows({"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "GOOD", "n_variants": 10})
+    def test_matching_model_outranks_a_stronger_mismatched_one(
+        self, settings, monkeypatch, tmp_path
+    ):
+        rows = self._rows(
+            {"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "GOOD", "n_variants": 10}
+        )
         use_catalog(monkeypatch, pl.DataFrame(rows).lazy())
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "BAD", "dev_ancestry_broad": "European"}, {"pgs_id": "GOOD", "dev_ancestry_broad": "EAS"}])
-        assert prs.select_scores(settings, covered=True, superpopulation="EAS")[:2] == ["GOOD", "BAD"]
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {"pgs_id": "BAD", "dev_ancestry_broad": "European"},
+                {"pgs_id": "GOOD", "dev_ancestry_broad": "EAS"},
+            ],
+        )
+        assert prs.select_scores(settings, covered=True, superpopulation="EAS")[:2] == [
+            "GOOD",
+            "BAD",
+        ]
 
     @pytest.mark.parametrize("distribution", [{"EAS": 0.25}, '{"EAS": 0.25}'])
-    def test_multi_ancestry_counts_as_matched_above_the_share(self, settings, monkeypatch, tmp_path, distribution):
-        rows = self._rows({"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "MULTI", "n_variants": 10})
+    def test_multi_ancestry_counts_as_matched_above_the_share(
+        self, settings, monkeypatch, tmp_path, distribution
+    ):
+        rows = self._rows(
+            {"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "MULTI", "n_variants": 10}
+        )
         use_catalog(monkeypatch, pl.DataFrame(rows).lazy())
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "BAD", "dev_ancestry_broad": "EUR"}, {"pgs_id": "MULTI", "dev_ancestry_broad": "EUR", "dev_is_multi_ancestry": True, "dev_ancestry_distribution": distribution}])
-        assert prs.select_scores(settings, covered=True, superpopulation="EAS")[:2] == ["MULTI", "BAD"]
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {"pgs_id": "BAD", "dev_ancestry_broad": "EUR"},
+                {
+                    "pgs_id": "MULTI",
+                    "dev_ancestry_broad": "EUR",
+                    "dev_is_multi_ancestry": True,
+                    "dev_ancestry_distribution": distribution,
+                },
+            ],
+        )
+        assert prs.select_scores(settings, covered=True, superpopulation="EAS")[:2] == [
+            "MULTI",
+            "BAD",
+        ]
 
-    def test_multi_ancestry_below_the_share_is_not_preferred(self, settings, monkeypatch, tmp_path):
-        rows = self._rows({"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "MULTI", "n_variants": 10})
+    def test_multi_ancestry_below_the_share_is_not_preferred(
+        self, settings, monkeypatch, tmp_path
+    ):
+        rows = self._rows(
+            {"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "MULTI", "n_variants": 10}
+        )
         use_catalog(monkeypatch, pl.DataFrame(rows).lazy())
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "BAD", "dev_ancestry_broad": "EUR"}, {"pgs_id": "MULTI", "dev_ancestry_broad": "EUR", "dev_is_multi_ancestry": True, "dev_ancestry_distribution": '{"EAS": 0.15}'}])
-        assert prs.select_scores(settings, covered=True, superpopulation="EAS")[0] == "BAD"
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {"pgs_id": "BAD", "dev_ancestry_broad": "EUR"},
+                {
+                    "pgs_id": "MULTI",
+                    "dev_ancestry_broad": "EUR",
+                    "dev_is_multi_ancestry": True,
+                    "dev_ancestry_distribution": '{"EAS": 0.15}',
+                },
+            ],
+        )
+        assert (
+            prs.select_scores(settings, covered=True, superpopulation="EAS")[0] == "BAD"
+        )
 
     def test_superpopulation_none_reproduces_todays_order(self, settings, monkeypatch):
         use_catalog(monkeypatch, covered_frame())
         assert prs.select_scores(settings, covered=True) == ["PGS_CAD_BIG", "PGS_T2D"]
 
-    def test_missing_table_leaves_the_order_unchanged(self, settings, monkeypatch, tmp_path, caplog):
+    def test_missing_table_leaves_the_order_unchanged(
+        self, settings, monkeypatch, tmp_path, caplog
+    ):
         use_catalog(monkeypatch, covered_frame())
         settings.data_dir = tmp_path
         with caplog.at_level(logging.WARNING, logger="gene_analyser.prs"):
-            assert prs.select_scores(settings, covered=True, superpopulation="EAS") == ["PGS_CAD_BIG", "PGS_T2D"]
+            assert prs.select_scores(settings, covered=True, superpopulation="EAS") == [
+                "PGS_CAD_BIG",
+                "PGS_T2D",
+            ]
         assert "Development ancestry" in caplog.text
 
     def test_unknown_superpopulation_is_treated_as_none(self, settings, monkeypatch):
         use_catalog(monkeypatch, covered_frame())
-        assert prs.select_scores(settings, covered=True, superpopulation="UNKNOWN") == ["PGS_CAD_BIG", "PGS_T2D"]
+        assert prs.select_scores(settings, covered=True, superpopulation="UNKNOWN") == [
+            "PGS_CAD_BIG",
+            "PGS_T2D",
+        ]
 
-    def test_a_second_candidate_is_added_only_across_ancestry_classes(self, settings, monkeypatch, tmp_path):
+    def test_a_second_candidate_is_added_only_across_ancestry_classes(
+        self, settings, monkeypatch, tmp_path
+    ):
         rows = [
-            {"pgs_id": "A", "trait_reported": "one", "n_variants": 20, "gsa_v3_coverage": .9},
-            {"pgs_id": "B", "trait_reported": "one", "n_variants": 10, "gsa_v3_coverage": .9},
-            {"pgs_id": "C", "trait_reported": "two", "n_variants": 20, "gsa_v3_coverage": .9},
-            {"pgs_id": "D", "trait_reported": "two", "n_variants": 10, "gsa_v3_coverage": .9},
+            {
+                "pgs_id": "A",
+                "trait_reported": "one",
+                "n_variants": 20,
+                "gsa_v3_coverage": 0.9,
+            },
+            {
+                "pgs_id": "B",
+                "trait_reported": "one",
+                "n_variants": 10,
+                "gsa_v3_coverage": 0.9,
+            },
+            {
+                "pgs_id": "C",
+                "trait_reported": "two",
+                "n_variants": 20,
+                "gsa_v3_coverage": 0.9,
+            },
+            {
+                "pgs_id": "D",
+                "trait_reported": "two",
+                "n_variants": 10,
+                "gsa_v3_coverage": 0.9,
+            },
         ]
         use_catalog(monkeypatch, pl.DataFrame(rows).lazy())
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "A", "dev_ancestry_broad": "EUR"}, {"pgs_id": "B", "dev_ancestry_broad": "EAS"}, {"pgs_id": "C", "dev_ancestry_broad": "EUR"}, {"pgs_id": "D", "dev_ancestry_broad": "EUR"}])
-        assert prs.select_scores(settings, covered=True, superpopulation="EAS") == ["B", "A", "C"]
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {"pgs_id": "A", "dev_ancestry_broad": "EUR"},
+                {"pgs_id": "B", "dev_ancestry_broad": "EAS"},
+                {"pgs_id": "C", "dev_ancestry_broad": "EUR"},
+                {"pgs_id": "D", "dev_ancestry_broad": "EUR"},
+            ],
+        )
+        assert prs.select_scores(settings, covered=True, superpopulation="EAS") == [
+            "B",
+            "A",
+            "C",
+        ]
 
-    def test_explicit_pgs_ids_are_never_reordered_and_never_read_the_table(self, settings, monkeypatch):
-        monkeypatch.setattr(prs, "_dev_ancestry", lambda _: (_ for _ in ()).throw(AssertionError("read")))
-        assert prs.select_scores(settings, pgs_ids=["PGS2", "PGS1"], superpopulation="EAS") == ["PGS2", "PGS1"]
+    def test_explicit_pgs_ids_are_never_reordered_and_never_read_the_table(
+        self, settings, monkeypatch
+    ):
+        monkeypatch.setattr(
+            prs,
+            "_dev_ancestry",
+            lambda _: (_ for _ in ()).throw(AssertionError("read")),
+        )
+        assert prs.select_scores(
+            settings, pgs_ids=["PGS2", "PGS1"], superpopulation="EAS"
+        ) == ["PGS2", "PGS1"]
 
-    def test_trait_path_orders_matched_models_first(self, settings, monkeypatch, tmp_path):
-        rows = self._rows({"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "GOOD", "n_variants": 10})
+    def test_trait_path_orders_matched_models_first(
+        self, settings, monkeypatch, tmp_path
+    ):
+        rows = self._rows(
+            {"pgs_id": "BAD", "n_variants": 100}, {"pgs_id": "GOOD", "n_variants": 10}
+        )
         use_catalog(monkeypatch, pl.DataFrame(rows).lazy())
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "BAD", "dev_ancestry_broad": "EUR"}, {"pgs_id": "GOOD", "dev_ancestry_broad": "EAS"}])
-        assert prs.select_scores(settings, trait_query="trait", array_ready_only=True, superpopulation="EAS") == ["GOOD", "BAD"]
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {"pgs_id": "BAD", "dev_ancestry_broad": "EUR"},
+                {"pgs_id": "GOOD", "dev_ancestry_broad": "EAS"},
+            ],
+        )
+        assert prs.select_scores(
+            settings, trait_query="trait", array_ready_only=True, superpopulation="EAS"
+        ) == ["GOOD", "BAD"]
 
 
 class TestDisagreementPairs:
     def finding(self, pgs_id, trait="trait", percentile=50.0, **kwargs):
         values = dict(
-            pgs_id=pgs_id, trait=trait, score=1.0, percentile=percentile,
-            ancestry_used="EUR", weight_mass_coverage=0.9,
-            variants_total=100, variants_matched=90,
+            pgs_id=pgs_id,
+            trait=trait,
+            score=1.0,
+            percentile=percentile,
+            ancestry_used="EUR",
+            weight_mass_coverage=0.9,
+            variants_total=100,
+            variants_matched=90,
         )
         values.update(kwargs)
         return PRSFinding(**values)
 
     def test_a_gap_at_the_threshold_keeps_both(self, settings):
         rows = [self.finding("A", percentile=40), self.finding("B", percentile=60)]
-        assert [f.pgs_id for f in prs.keep_disagreeing_pairs(rows, settings)] == ["A", "B"]
+        assert [f.pgs_id for f in prs.keep_disagreeing_pairs(rows, settings)] == [
+            "A",
+            "B",
+        ]
 
     def test_a_gap_below_the_threshold_keeps_the_preferred_only(self, settings):
         rows = [self.finding("A", percentile=40), self.finding("B", percentile=59.9)]
@@ -190,11 +339,17 @@ class TestDisagreementPairs:
         assert len(prs.keep_disagreeing_pairs(rows, settings)) == 2
 
     def test_only_scores_clearing_both_floors_are_compared(self, settings):
-        rows = [self.finding("A", percentile=40), self.finding("B", percentile=90, weight_mass_coverage=.3)]
+        rows = [
+            self.finding("A", percentile=40),
+            self.finding("B", percentile=90, weight_mass_coverage=0.3),
+        ]
         assert [f.pgs_id for f in prs.keep_disagreeing_pairs(rows, settings)] == ["A"]
 
     def test_unmatched_percentiles_are_not_compared(self, settings):
-        rows = [self.finding("A", percentile=40), self.finding("B", percentile=90, ancestry_used=None)]
+        rows = [
+            self.finding("A", percentile=40),
+            self.finding("B", percentile=90, ancestry_used=None),
+        ]
         assert [f.pgs_id for f in prs.keep_disagreeing_pairs(rows, settings)] == ["A"]
 
     def test_a_single_candidate_is_untouched(self, settings):
@@ -202,15 +357,24 @@ class TestDisagreementPairs:
         assert prs.keep_disagreeing_pairs([row], settings) == [row]
 
     def test_the_preferred_score_survives_even_when_it_fails_the_floors(self, settings):
-        rows = [self.finding("A", percentile=None, weight_mass_coverage=.3), self.finding("B", percentile=90, weight_mass_coverage=.3)]
+        rows = [
+            self.finding("A", percentile=None, weight_mass_coverage=0.3),
+            self.finding("B", percentile=90, weight_mass_coverage=0.3),
+        ]
         assert prs.keep_disagreeing_pairs(rows, settings) == [rows[0]]
 
     def test_the_alternative_is_kept_when_only_it_passes(self, settings):
-        rows = [self.finding("A", percentile=40, weight_mass_coverage=.3), self.finding("B", percentile=90)]
+        rows = [
+            self.finding("A", percentile=40, weight_mass_coverage=0.3),
+            self.finding("B", percentile=90),
+        ]
         assert prs.keep_disagreeing_pairs(rows, settings) == [rows[1]]
 
     def test_findings_from_different_traits_do_not_pair(self, settings):
-        rows = [self.finding("A", trait="one", percentile=40), self.finding("B", trait="two", percentile=90)]
+        rows = [
+            self.finding("A", trait="one", percentile=40),
+            self.finding("B", trait="two", percentile=90),
+        ]
         assert prs.keep_disagreeing_pairs(rows, settings) == rows
 
 
@@ -259,15 +423,39 @@ class TestPrsTraitGrouping:
         assert prs._trait_key(b) != prs._trait_key(a)
 
     def test_two_matched_models_pick_higher_coverage_as_primary(self):
-        a = PRSFinding(pgs_id="A", trait="CAD", score=1.0, ancestry_match="matched", weight_mass_coverage=0.85)
-        b = PRSFinding(pgs_id="B", trait="CAD", score=1.0, ancestry_match="matched", weight_mass_coverage=0.95)
+        a = PRSFinding(
+            pgs_id="A",
+            trait="CAD",
+            score=1.0,
+            ancestry_match="matched",
+            weight_mass_coverage=0.85,
+        )
+        b = PRSFinding(
+            pgs_id="B",
+            trait="CAD",
+            score=1.0,
+            ancestry_match="matched",
+            weight_mass_coverage=0.95,
+        )
         groups = prs.group_prs_by_trait([a, b])
         assert len(groups) == 1
         assert groups[0].primary.pgs_id == "B"
 
     def test_mismatched_only_group_picks_highest_coverage(self):
-        a = PRSFinding(pgs_id="A", trait="CAD", score=1.0, ancestry_match="mismatched", weight_mass_coverage=0.85)
-        b = PRSFinding(pgs_id="B", trait="CAD", score=1.0, ancestry_match="mismatched", weight_mass_coverage=0.95)
+        a = PRSFinding(
+            pgs_id="A",
+            trait="CAD",
+            score=1.0,
+            ancestry_match="mismatched",
+            weight_mass_coverage=0.85,
+        )
+        b = PRSFinding(
+            pgs_id="B",
+            trait="CAD",
+            score=1.0,
+            ancestry_match="mismatched",
+            weight_mass_coverage=0.95,
+        )
         groups = prs.group_prs_by_trait([a, b])
         assert len(groups) == 1
         assert groups[0].primary.pgs_id == "B"
@@ -318,18 +506,45 @@ class TestPrsTraitGrouping:
 
 
 class TestLabelDevAncestry:
-    @pytest.mark.parametrize("broad, expected", [("East Asian", "matched"), ("EAS", "matched"), ("European", "mismatched"), (None, "unknown")])
-    def test_labels_and_records_development_ancestry(self, settings, tmp_path, broad, expected):
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "A", "dev_ancestry_broad": broad}]) if broad is not None else tmp_path
+    @pytest.mark.parametrize(
+        "broad, expected",
+        [
+            ("East Asian", "matched"),
+            ("EAS", "matched"),
+            ("European", "mismatched"),
+            (None, "unknown"),
+        ],
+    )
+    def test_labels_and_records_development_ancestry(
+        self, settings, tmp_path, broad, expected
+    ):
+        settings.data_dir = (
+            write_dev_table(tmp_path, [{"pgs_id": "A", "dev_ancestry_broad": broad}])
+            if broad is not None
+            else tmp_path
+        )
         finding = PRSFinding(pgs_id="A", score=1)
         prs.label_dev_ancestry([finding], "EAS", settings)
         assert finding.ancestry_match == expected
         assert finding.dev_ancestry == broad
 
     def test_multi_and_unknown_states(self, settings, tmp_path):
-        settings.data_dir = write_dev_table(tmp_path, [{"pgs_id": "A", "dev_ancestry_broad": "EUR", "dev_is_multi_ancestry": True, "dev_ancestry_distribution": '{"EAS": 25}'}])
+        settings.data_dir = write_dev_table(
+            tmp_path,
+            [
+                {
+                    "pgs_id": "A",
+                    "dev_ancestry_broad": "EUR",
+                    "dev_is_multi_ancestry": True,
+                    "dev_ancestry_distribution": '{"EAS": 25}',
+                }
+            ],
+        )
         finding = PRSFinding(pgs_id="A", score=1)
-        assert prs.label_dev_ancestry([finding], "EAS", settings)[0].ancestry_match == "multi"
+        assert (
+            prs.label_dev_ancestry([finding], "EAS", settings)[0].ancestry_match
+            == "multi"
+        )
         prs.label_dev_ancestry([finding], None, settings)
         assert finding.ancestry_match == "unknown"
 
@@ -509,14 +724,15 @@ class TestCatalogueShapes:
                 self.pgs_id = pgs_id
 
         use_catalog(monkeypatch, [Record("PGS000031"), Record("PGS000032")])
-        assert prs.select_scores(settings, trait_query="x") == ["PGS000031", "PGS000032"]
+        assert prs.select_scores(settings, trait_query="x") == [
+            "PGS000031",
+            "PGS000032",
+        ]
 
     def test_rows_without_an_id_are_dropped(self, settings, monkeypatch):
         use_catalog(
             monkeypatch,
-            pl.DataFrame(
-                [{"pgs_id": "PGS000031"}, {"pgs_id": None}]
-            ).lazy(),
+            pl.DataFrame([{"pgs_id": "PGS000031"}, {"pgs_id": None}]).lazy(),
         )
         assert prs.select_scores(settings, trait_query="x") == ["PGS000031"]
 
@@ -562,8 +778,18 @@ class TestArrayReadySelection:
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS000011", "n_variants": 50, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.84},
-                    {"pgs_id": "PGS000013", "n_variants": 6_630_150, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.07},
+                    {
+                        "pgs_id": "PGS000011",
+                        "n_variants": 50,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.84,
+                    },
+                    {
+                        "pgs_id": "PGS000013",
+                        "n_variants": 6_630_150,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.07,
+                    },
                 ]
             ).lazy(),
         )
@@ -589,8 +815,18 @@ class TestArrayReadySelection:
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS_TINY", "n_variants": 3, "gsa_v3_array_ready": True, "gsa_v3_coverage": 1.0},
-                    {"pgs_id": "PGS_REAL", "n_variants": 21, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.9},
+                    {
+                        "pgs_id": "PGS_TINY",
+                        "n_variants": 3,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": 1.0,
+                    },
+                    {
+                        "pgs_id": "PGS_REAL",
+                        "n_variants": 21,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": 0.9,
+                    },
                 ]
             ).lazy(),
         )
@@ -610,8 +846,18 @@ class TestArrayReadySelection:
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS_LOW", "n_variants": 10, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.82},
-                    {"pgs_id": "PGS_HIGH", "n_variants": 10, "gsa_v3_array_ready": True, "gsa_v3_coverage": 0.95},
+                    {
+                        "pgs_id": "PGS_LOW",
+                        "n_variants": 10,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": 0.82,
+                    },
+                    {
+                        "pgs_id": "PGS_HIGH",
+                        "n_variants": 10,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": 0.95,
+                    },
                 ]
             ).lazy(),
         )
@@ -628,22 +874,44 @@ class TestArrayReadySelection:
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS_UNRATED", "n_variants": None, "gsa_v3_array_ready": True, "gsa_v3_coverage": None},
-                    {"pgs_id": "PGS_GOOD", "n_variants": 20, "gsa_v3_array_ready": True, "gsa_v3_coverage": None},
+                    {
+                        "pgs_id": "PGS_UNRATED",
+                        "n_variants": None,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": None,
+                    },
+                    {
+                        "pgs_id": "PGS_GOOD",
+                        "n_variants": 20,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": None,
+                    },
                 ]
             ).lazy(),
         )
         ids = prs.select_scores(settings, trait_query="x", array_ready_only=True)
         assert ids == ["PGS_GOOD", "PGS_UNRATED"]
 
-    def test_falls_back_to_the_flag_when_coverage_is_absent(self, settings, monkeypatch):
+    def test_falls_back_to_the_flag_when_coverage_is_absent(
+        self, settings, monkeypatch
+    ):
         """Older catalogue snapshots carry the flag but no coverage column."""
         use_catalog(
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS_FLAGGED", "n_variants": 20, "gsa_v3_array_ready": True, "gsa_v3_coverage": None},
-                    {"pgs_id": "PGS_OTHER", "n_variants": 900_000, "gsa_v3_array_ready": False, "gsa_v3_coverage": None},
+                    {
+                        "pgs_id": "PGS_FLAGGED",
+                        "n_variants": 20,
+                        "gsa_v3_array_ready": True,
+                        "gsa_v3_coverage": None,
+                    },
+                    {
+                        "pgs_id": "PGS_OTHER",
+                        "n_variants": 900_000,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": None,
+                    },
                 ]
             ).lazy(),
         )
@@ -660,22 +928,44 @@ class TestArrayReadySelection:
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS000014", "n_variants": 6_917_436, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.07},
-                    {"pgs_id": "PGS000035", "n_variants": 1_168, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.09},
+                    {
+                        "pgs_id": "PGS000014",
+                        "n_variants": 6_917_436,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.07,
+                    },
+                    {
+                        "pgs_id": "PGS000035",
+                        "n_variants": 1_168,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.09,
+                    },
                 ]
             ).lazy(),
         )
         ids = prs.select_scores(settings, trait_query="x", array_ready_only=True)
         assert set(ids) == {"PGS000014", "PGS000035"}
 
-    def test_hopeless_set_still_leads_with_the_best_covered(self, settings, monkeypatch):
+    def test_hopeless_set_still_leads_with_the_best_covered(
+        self, settings, monkeypatch
+    ):
         """Catalogue order would lead with a 7%-coverage genome-wide score."""
         use_catalog(
             monkeypatch,
             pl.DataFrame(
                 [
-                    {"pgs_id": "PGS_HUGE", "n_variants": 6_730_541, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.07},
-                    {"pgs_id": "PGS_BETTER", "n_variants": 1_168, "gsa_v3_array_ready": False, "gsa_v3_coverage": 0.09},
+                    {
+                        "pgs_id": "PGS_HUGE",
+                        "n_variants": 6_730_541,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.07,
+                    },
+                    {
+                        "pgs_id": "PGS_BETTER",
+                        "n_variants": 1_168,
+                        "gsa_v3_array_ready": False,
+                        "gsa_v3_coverage": 0.09,
+                    },
                 ]
             ).lazy(),
         )
@@ -913,11 +1203,25 @@ class FakeAncestryBackend:
         self._inference = (
             _inference(52_000, 0.97) if inference is self._DEFAULT else inference
         )
-        self._genotypes = genotypes if genotypes is not None else pl.DataFrame(
-            {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"], "GT": ["0/1"]}
+        self._genotypes = (
+            genotypes
+            if genotypes is not None
+            else pl.DataFrame(
+                {
+                    "chrom": ["1"],
+                    "pos": [100],
+                    "ref": ["A"],
+                    "alt": ["G"],
+                    "GT": ["0/1"],
+                }
+            )
         )
-        self._sites = sites if sites is not None else pl.DataFrame(
-            {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"]}
+        self._sites = (
+            sites
+            if sites is not None
+            else pl.DataFrame(
+                {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"]}
+            )
         )
         self._fine = None if fine is self._DEFAULT else fine
         self._fine_error = fine_error
@@ -981,8 +1285,13 @@ def _inference(
     )
 
 
-def _fine_inference(population, superpopulation="EUR", coverage=0.97,
-                     n_variants_used=52_000, confidence=0.8):
+def _fine_inference(
+    population,
+    superpopulation="EUR",
+    coverage=0.97,
+    n_variants_used=52_000,
+    confidence=0.8,
+):
     return SimpleNamespace(
         population=population,
         superpopulation=superpopulation,
@@ -1006,8 +1315,12 @@ class TestAncestryModelPositions:
 
     def test_positions_are_grouped_by_chromosome(self, settings, monkeypatch):
         sites = pl.DataFrame(
-            {"chrom": ["1", "2", "2"], "pos": [100, 200, 300], "ref": ["A", "C", "T"],
-             "alt": ["G", "T", "A"]}
+            {
+                "chrom": ["1", "2", "2"],
+                "pos": [100, 200, 300],
+                "ref": ["A", "C", "T"],
+                "alt": ["G", "T", "A"],
+            }
         )
         backend = FakeAncestryBackend(sites=sites)
         monkeypatch.setattr(prs, "_ancestry_backend", lambda: backend.as_tuple())
@@ -1050,7 +1363,9 @@ class TestAncestryModelPositions:
 
     def test_a_model_without_a_sites_table_returns_none(self, settings, monkeypatch):
         backend = FakeAncestryBackend()
-        monkeypatch.setattr(backend, "_load_model", lambda model_dir, panel, build: SimpleNamespace())
+        monkeypatch.setattr(
+            backend, "_load_model", lambda model_dir, panel, build: SimpleNamespace()
+        )
         monkeypatch.setattr(prs, "_ancestry_backend", lambda: backend.as_tuple())
 
         result = prs.ancestry_model_positions(settings)
@@ -1124,12 +1439,16 @@ class TestFinePopulationResolution:
     cannot support "GBR".
     """
 
-    def _backend(self, monkeypatch, inference, fine=FakeAncestryBackend._DEFAULT, fine_error=None):
+    def _backend(
+        self, monkeypatch, inference, fine=FakeAncestryBackend._DEFAULT, fine_error=None
+    ):
         backend = FakeAncestryBackend(inference, fine=fine, fine_error=fine_error)
         monkeypatch.setattr(prs, "_ancestry_backend", lambda: backend.as_tuple())
         return backend
 
-    def test_a_passing_gate_produces_a_fine_label(self, settings, monkeypatch, tmp_path):
+    def test_a_passing_gate_produces_a_fine_label(
+        self, settings, monkeypatch, tmp_path
+    ):
         backend = self._backend(
             monkeypatch,
             _inference(52_000, 0.97, superpopulation="EUR"),
@@ -1301,7 +1620,9 @@ class TestFinePopulationResolution:
         assert result.fine_population is None
         assert result.coverage == pytest.approx(0.97)
 
-    def test_a_fine_result_without_coverage_is_loud(self, settings, monkeypatch, tmp_path):
+    def test_a_fine_result_without_coverage_is_loud(
+        self, settings, monkeypatch, tmp_path
+    ):
         """A shape change is a wiring error, not a soft failure — the guard
 
         `_require` exists for exactly this.
@@ -1315,10 +1636,10 @@ class TestFinePopulationResolution:
         with pytest.raises(prs.ScoringError, match="coverage"):
             prs.infer_ancestry(tmp_path / "s.vcf.gz", settings)
 
-    def test_the_fine_call_sees_the_restored_homref_frame(self, settings, monkeypatch, tmp_path):
-        sites = pl.DataFrame(
-            {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"]}
-        )
+    def test_the_fine_call_sees_the_restored_homref_frame(
+        self, settings, monkeypatch, tmp_path
+    ):
+        sites = pl.DataFrame({"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"]})
         genotypes = pl.DataFrame(
             {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["."], "GT": ["0/0"]}
         )
@@ -1406,7 +1727,9 @@ class TestAncestryConsensus:
             coverage,
             superpopulation=superpopulation,
             confidence=0.7,
-            probabilities=probabilities if probabilities is not None else {"EUR": 0.7, "AMR": 0.3},
+            probabilities=probabilities
+            if probabilities is not None
+            else {"EUR": 0.7, "AMR": 0.3},
         )
 
     def test_a_second_gated_panel_is_fused(self, settings, monkeypatch, tmp_path):
@@ -1427,7 +1750,10 @@ class TestAncestryConsensus:
         # per-model diagnostics, and each fused panel cleared the gate itself.
         assert result.coverage == pytest.approx(0.97)
         assert result.n_variants_used == 52_000
-        assert [c["panel"] for c in self._superpop_calls(backend)] == ["1000g", "hgdp_1kg"]
+        assert [c["panel"] for c in self._superpop_calls(backend)] == [
+            "1000g",
+            "hgdp_1kg",
+        ]
 
     def test_a_panel_below_its_own_gate_does_not_vote(
         self, settings, monkeypatch, tmp_path, caplog
@@ -1440,12 +1766,17 @@ class TestAncestryConsensus:
         self._backend(
             monkeypatch,
             self._primary(),
-            panels={"hgdp_1kg": _hgdp("AMR", {"AMR": 0.95, "EUR": 0.05}, coverage=0.30)},
+            panels={
+                "hgdp_1kg": _hgdp("AMR", {"AMR": 0.95, "EUR": 0.05}, coverage=0.30)
+            },
         )
         with caplog.at_level(logging.WARNING, logger="gene_analyser.prs"):
             result = prs.infer_ancestry(tmp_path / "s.vcf.gz", settings)
         assert result.superpopulation == "EUR"
-        assert result.panel_superpopulations == {"1000g": "EUR", "hgdp_1kg": prs.PANEL_DROPPED}
+        assert result.panel_superpopulations == {
+            "1000g": "EUR",
+            "hgdp_1kg": prs.PANEL_DROPPED,
+        }
         assert result.panel == "1000g"
         assert result.confidence == pytest.approx(0.7)
         assert "hgdp_1kg" in caplog.text
@@ -1490,7 +1821,13 @@ class TestAncestryConsensus:
             self._primary(),
             panels={"hgdp_1kg": _hgdp("EUR", {"EUR": 0.8, "AMR": 0.2})},
             genotypes=pl.DataFrame(
-                {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["."], "GT": ["0/0"]}
+                {
+                    "chrom": ["1"],
+                    "pos": [100],
+                    "ref": ["A"],
+                    "alt": ["."],
+                    "GT": ["0/0"],
+                }
             ),
             panel_sites={
                 "hgdp_1kg": pl.DataFrame(
@@ -1519,7 +1856,9 @@ class TestAncestryConsensus:
     ):
         self._backend(
             monkeypatch,
-            self._primary(superpopulation="AMR", probabilities={"AMR": 0.6, "EUR": 0.4}),
+            self._primary(
+                superpopulation="AMR", probabilities={"AMR": 0.6, "EUR": 0.4}
+            ),
             panels={"hgdp_1kg": _hgdp("EUR", {"EUR": 0.9, "AMR": 0.1})},
         )
         with caplog.at_level(logging.WARNING, logger="gene_analyser.prs"):
@@ -1575,7 +1914,9 @@ class TestAncestryConsensus:
         """
         self._backend(
             monkeypatch,
-            self._primary(superpopulation="SAS", probabilities={"SAS": 0.7, "EUR": 0.3}),
+            self._primary(
+                superpopulation="SAS", probabilities={"SAS": 0.7, "EUR": 0.3}
+            ),
             panels={"hgdp_1kg": _hgdp("CSA", {"CSA": 0.85, "EUR": 0.15})},
         )
         with caplog.at_level(logging.WARNING, logger="gene_analyser.prs"):
@@ -1608,7 +1949,9 @@ class TestAncestryConsensus:
         """
         self._backend(
             monkeypatch,
-            self._primary(superpopulation="AMR", probabilities={"AMR": 0.6, "EUR": 0.4}),
+            self._primary(
+                superpopulation="AMR", probabilities={"AMR": 0.6, "EUR": 0.4}
+            ),
             panels={"hgdp_1kg": _hgdp("EUR", {"EUR": 0.9, "AMR": 0.1})},
             fine=_fine_inference("GBR", superpopulation="EUR"),
         )
@@ -1664,7 +2007,13 @@ class TestHomRefRestoration:
     def test_assayed_homref_takes_the_model_alt(self):
         out = self._restore(
             pl.DataFrame(
-                {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["."], "GT": ["0/0"]}
+                {
+                    "chrom": ["1"],
+                    "pos": [100],
+                    "ref": ["A"],
+                    "alt": ["."],
+                    "GT": ["0/0"],
+                }
             )
         )
         assert out["alt"].to_list() == ["G"]
@@ -1672,7 +2021,13 @@ class TestHomRefRestoration:
     def test_phased_homref_is_restored_too(self):
         out = self._restore(
             pl.DataFrame(
-                {"chrom": ["1"], "pos": [200], "ref": ["C"], "alt": ["."], "GT": ["0|0"]}
+                {
+                    "chrom": ["1"],
+                    "pos": [200],
+                    "ref": ["C"],
+                    "alt": ["."],
+                    "GT": ["0|0"],
+                }
             )
         )
         assert out["alt"].to_list() == ["T"]
@@ -1683,7 +2038,13 @@ class TestHomRefRestoration:
         the array failed to read."""
         out = self._restore(
             pl.DataFrame(
-                {"chrom": ["1"], "pos": [300], "ref": ["T"], "alt": ["."], "GT": ["./."]}
+                {
+                    "chrom": ["1"],
+                    "pos": [300],
+                    "ref": ["T"],
+                    "alt": ["."],
+                    "GT": ["./."],
+                }
             )
         )
         assert out["alt"].to_list() == ["."]
@@ -1691,7 +2052,13 @@ class TestHomRefRestoration:
     def test_polymorphic_rows_are_untouched(self):
         out = self._restore(
             pl.DataFrame(
-                {"chrom": ["1"], "pos": [100], "ref": ["A"], "alt": ["G"], "GT": ["0/1"]}
+                {
+                    "chrom": ["1"],
+                    "pos": [100],
+                    "ref": ["A"],
+                    "alt": ["G"],
+                    "GT": ["0/1"],
+                }
             )
         )
         assert out["alt"].to_list() == ["G"]
@@ -1699,7 +2066,13 @@ class TestHomRefRestoration:
     def test_site_absent_from_the_model_is_untouched(self):
         out = self._restore(
             pl.DataFrame(
-                {"chrom": ["9"], "pos": [999], "ref": ["A"], "alt": ["."], "GT": ["0/0"]}
+                {
+                    "chrom": ["9"],
+                    "pos": [999],
+                    "ref": ["A"],
+                    "alt": ["."],
+                    "GT": ["0/0"],
+                }
             )
         )
         assert out["alt"].to_list() == ["."]
@@ -1730,9 +2103,7 @@ class TestExplicitIds:
     def test_explicit_ids_survive_array_ready_filtering(self, settings, monkeypatch):
         """An ID the user named is computed even if the catalogue calls it unsuitable."""
         use_catalog(monkeypatch, lazyframe())
-        ids = prs.select_scores(
-            settings, pgs_ids=["PGS000014"], array_ready_only=True
-        )
+        ids = prs.select_scores(settings, pgs_ids=["PGS000014"], array_ready_only=True)
         assert ids == ["PGS000014"]
 
     def test_neither_ids_nor_trait_is_an_error(self, settings):
@@ -1934,10 +2305,15 @@ class TestConfidenceCapMatchesTheReportGate:
 
         f = self.finding()
         result = self.result(f)
-        assert result.reportable_prs(0.8, config_module.settings.min_measured_fraction) == []
+        assert (
+            result.reportable_prs(0.8, config_module.settings.min_measured_fraction)
+            == []
+        )
 
         monkeypatch.setattr(config_module.settings, "min_measured_fraction", 0.5)
-        surfaced = result.reportable_prs(0.8, config_module.settings.min_measured_fraction)
+        surfaced = result.reportable_prs(
+            0.8, config_module.settings.min_measured_fraction
+        )
         assert len(surfaced) == 1
         assert surfaced[0].confidence is Confidence.LOW
 
@@ -2015,7 +2391,9 @@ class TestUngradeableScoresAreWithheld:
         assert self.result(self.vcf_style()).reportable_prs(0.8, 0.8) == []
 
     def test_missing_variant_counts_are_withheld(self):
-        f = self.vcf_style(variants_total=0, variants_matched=0, weight_mass_coverage=1.0)
+        f = self.vcf_style(
+            variants_total=0, variants_matched=0, weight_mass_coverage=1.0
+        )
         assert self.result(f).reportable_prs(0.8, 0.8) == []
 
     def test_lowering_both_floors_does_not_surface_it(self):
@@ -2184,7 +2562,10 @@ class TestAbsoluteRiskIsDroppedWhenThePercentileIsRewritten:
                 pgs_id="PGS_MATCHED", score=1.0, percentile=50.0, absolute_risk_pct=12.0
             ),
             PRSFinding(
-                pgs_id="PGS_NO_MATCH", score=1.0, percentile=50.0, absolute_risk_pct=12.0
+                pgs_id="PGS_NO_MATCH",
+                score=1.0,
+                percentile=50.0,
+                absolute_risk_pct=12.0,
             ),
         ]
 
@@ -2193,7 +2574,9 @@ class TestAbsoluteRiskIsDroppedWhenThePercentileIsRewritten:
 
         findings = self._findings()
 
-        def fake_ancestry_percentile(*, prs_score, pgs_id, superpopulation, distributions_lf):
+        def fake_ancestry_percentile(
+            *, prs_score, pgs_id, superpopulation, distributions_lf
+        ):
             return 77.0 if pgs_id == "PGS_MATCHED" else None
 
         monkeypatch.setattr(just_prs, "ancestry_percentile", fake_ancestry_percentile)
@@ -2259,7 +2642,9 @@ class TestTraitNamesAreFilledIn:
         catalog = self.use(
             monkeypatch, self.Catalog({"PGS1": {"trait_reported": "From catalogue"}})
         )
-        out = prs.fill_trait_names([self.finding("PGS1", trait="Already set")], settings)
+        out = prs.fill_trait_names(
+            [self.finding("PGS1", trait="Already set")], settings
+        )
         assert out[0].trait == "Already set"
         assert catalog.asked == []
 
@@ -2481,7 +2866,12 @@ class TestSequencedAbsenceSemantics:
 
     def test_old_prs_json_loads_absent_is_homref_false(self):
         f = PRSFinding.model_validate(
-            {"pgs_id": "PGS1", "score": 1.0, "variants_total": 100, "variants_matched": 100}
+            {
+                "pgs_id": "PGS1",
+                "score": 1.0,
+                "variants_total": 100,
+                "variants_matched": 100,
+            }
         )
         assert f.absent_is_homref is False
 
@@ -2754,4 +3144,3 @@ class TestScoreArrayPair:
             array_format="23andme",
         )
         assert seen["array_format"] == "23andme"
-

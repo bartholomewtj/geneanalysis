@@ -8,19 +8,21 @@ badges, so a reader is never shown a number without its caveat.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
-import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .sex_applicability import applies_to_sample, resolve_sample_sex
 
-
 PGS_BROAD_ANCESTRY: dict[str, str] = {
-    "EUR": "European", "AFR": "African", "AMR": "Hispanic or Latin American",
-    "EAS": "East Asian", "SAS": "South Asian",
+    "EUR": "European",
+    "AFR": "African",
+    "AMR": "Hispanic or Latin American",
+    "EAS": "East Asian",
+    "SAS": "South Asian",
 }
 
 MIN_MEASURED_FRACTION = 0.8
@@ -70,7 +72,7 @@ class SourceKind(StrEnum):
     ARRAY = "array"
     WGS = "wgs"
     EXOME = "exome"
-    VCF = "vcf"      # a VCF that did not say which
+    VCF = "vcf"  # a VCF that did not say which
 
 
 class Confidence(StrEnum):
@@ -149,9 +151,13 @@ def validate_topics(values: list[str]) -> list[str]:
 
 
 LIMITED_DOSE_PATTERN = re.compile(
-    r"\b\d[\d.,]*\s*(?:mg|mcg|ug|µg|g|kg|iu|i\.u\.|ml|mmol|mol|units?)\b|\b(?:dose|doses|dosage|dosing|milligram\w*|microgram\w*|international\s+units?)\b", re.IGNORECASE)
+    r"\b\d[\d.,]*\s*(?:mg|mcg|ug|µg|g|kg|iu|i\.u\.|ml|mmol|mol|units?)\b|\b(?:dose|doses|dosage|dosing|milligram\w*|microgram\w*|international\s+units?)\b",
+    re.IGNORECASE,
+)
 LIMITED_ACTION_PATTERN = re.compile(
-    r"\b(?:start|starting|stop|stopping|take|taking|supplement\w*|increase|increasing|reduce|reducing|decrease|decreasing|avoid|avoiding|switch|switching|prescrib\w*|change\s+your|cut\s+back)\b", re.IGNORECASE)
+    r"\b(?:start|starting|stop|stopping|take|taking|supplement\w*|increase|increasing|reduce|reducing|decrease|decreasing|avoid|avoiding|switch|switching|prescrib\w*|change\s+your|cut\s+back)\b",
+    re.IGNORECASE,
+)
 LIMITED_BRAND_PATTERN = re.compile(r"[®™]")
 
 
@@ -159,7 +165,9 @@ def _screen_limited_text(text: str, *, where: str) -> None:
     if LIMITED_DOSE_PATTERN.search(text):
         raise ValueError(f"{where}: doses and units are not allowed: {text!r}")
     if LIMITED_ACTION_PATTERN.search(text):
-        raise ValueError(f"{where}: start/stop/change or supplement wording is not allowed: {text!r}")
+        raise ValueError(
+            f"{where}: start/stop/change or supplement wording is not allowed: {text!r}"
+        )
     if LIMITED_BRAND_PATTERN.search(text):
         raise ValueError(f"{where}: brand marks are not allowed: {text!r}")
 
@@ -172,7 +180,7 @@ class LimitedNote(BaseModel):
     citation: str = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _walls(self) -> "LimitedNote":
+    def _walls(self) -> LimitedNote:
         _screen_limited_text(self.text, where="limited note")
         return self
 
@@ -185,7 +193,7 @@ class LimitedEvidence(BaseModel):
     notes: list[LimitedNote] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def _walls(self) -> "LimitedEvidence":
+    def _walls(self) -> LimitedEvidence:
         for lab in self.labs:
             _screen_limited_text(lab, where="limited lab")
         if not self.labs and not self.notes:
@@ -228,10 +236,14 @@ class PanelFinding(BaseModel):
     artifact_reason: str | None = None
     dr2: float | None = Field(default=None, description="DR2 for an imputed call.")
     rsid: str | None = None
-    function: str | None = Field(default=None, description="What the gene does, in plain language.")
+    function: str | None = Field(
+        default=None, description="What the gene does, in plain language."
+    )
     topics: list[str] = Field(default_factory=list)
     headline: str | None = None
-    story: str | None = Field(default=None, description="What the cited paper found. Not advice.")
+    story: str | None = Field(
+        default=None, description="What the cited paper found. Not advice."
+    )
     noteworthy_genotypes: list[str] = Field(default_factory=list)
     for_you: str | None = Field(
         default=None,
@@ -403,19 +415,20 @@ class ChromosomeImputationQC(BaseModel):
           filter:  sites_retained + dropped_low_dr2 + dropped_no_dr2
                    + dropped_symbolic == sites_imputed
         """
-        needed = (
-            self.sites_input,
-            self.sites_conformed,
-            self.sites_dropped_conform,
-            self.sites_imputed,
-            self.sites_retained,
-            self.dropped_low_dr2,
-            self.dropped_no_dr2,
-            self.dropped_symbolic,
-        )
-        if any(v is None for v in needed):
+        if (
+            self.sites_input is None
+            or self.sites_conformed is None
+            or self.sites_dropped_conform is None
+            or self.sites_imputed is None
+            or self.sites_retained is None
+            or self.dropped_low_dr2 is None
+            or self.dropped_no_dr2 is None
+            or self.dropped_symbolic is None
+        ):
             return None
-        conform_ok = self.sites_conformed + self.sites_dropped_conform == self.sites_input
+        conform_ok = (
+            self.sites_conformed + self.sites_dropped_conform == self.sites_input
+        )
         filter_ok = (
             self.sites_retained
             + self.dropped_low_dr2
@@ -551,7 +564,9 @@ class PRSFinding(BaseModel):
         "Resolved at render time when missing so older prs.json still loads.",
     )
 
-    def passes_floors(self, min_weight_mass: float, min_measured_fraction: float) -> bool:
+    def passes_floors(
+        self, min_weight_mass: float, min_measured_fraction: float
+    ) -> bool:
         """The coverage floors *and* the percentile requirement, with diagnostics.
 
         Sex applicability is deliberately NOT checked here -- it is a
@@ -560,7 +575,9 @@ class PRSFinding(BaseModel):
         the score itself can answer about itself (issue #231).
         """
         return (
-            self.percentile is not None and self.has_coverage_diagnostics
+            self.percentile is not None
+            and self.has_coverage_diagnostics
+            and self.weight_mass_coverage is not None
             and self.weight_mass_coverage >= min_weight_mass
             and self.measured_fraction >= min_measured_fraction
         )
@@ -663,9 +680,9 @@ class PRSFinding(BaseModel):
         # — the distinction the whole gate exists to draw. Grading on it handed
         # `high` badges to the least-evidenced scores (issue #57). A score that
         # cannot be graded is not graded generously.
-        if not self.has_coverage_diagnostics:
-            return Confidence.UNRELIABLE
         basis = self.weight_mass_coverage
+        if not self.has_coverage_diagnostics or basis is None:
+            return Confidence.UNRELIABLE
         if basis >= 0.9:
             grade = Confidence.HIGH
         elif basis >= 0.6:
@@ -709,6 +726,7 @@ class CarrierCoverage(BaseModel):
     elsewhere; it is never a verdict, and zero must not be rendered as clear or
     negative because most of the gene was not read.
     """
+
     gene: str
     condition: str
     inheritance: str
@@ -722,11 +740,25 @@ class CarrierCoverage(BaseModel):
 
     @model_validator(mode="after")
     def _check_counts(self) -> CarrierCoverage:
-        counts = (self.sites_total, self.assayed, self.imputed, self.not_covered)
         if not self.callable:
-            if any(c is not None for c in counts):
-                raise ValueError(f"{self.gene}: an uncallable gene must carry no counts")
-        elif any(c is None for c in counts):
+            if any(
+                c is not None
+                for c in (
+                    self.sites_total,
+                    self.assayed,
+                    self.imputed,
+                    self.not_covered,
+                )
+            ):
+                raise ValueError(
+                    f"{self.gene}: an uncallable gene must carry no counts"
+                )
+        elif (
+            self.sites_total is None
+            or self.assayed is None
+            or self.imputed is None
+            or self.not_covered is None
+        ):
             raise ValueError(f"{self.gene}: a callable gene must carry all counts")
         elif self.assayed + self.imputed + self.not_covered != self.sites_total:
             raise ValueError(f"{self.gene}: coverage buckets do not sum to total")
@@ -1035,11 +1067,11 @@ class RelativeCallCheck(BaseModel):
     the report must not become a partial genotype of a second person.
     """
 
-    ref: str                      # rsID, else "chrom:posREF>ALT"
+    ref: str  # rsID, else "chrom:posREF>ALT"
     gene: str | None = None
     condition: str | None = None  # plain condition text, for display
     status: Literal["shared", "absent", "not_assayed"]
-    line: str                     # the sentence both formats print
+    line: str  # the sentence both formats print
 
 
 class FamilyCrossCheck(BaseModel):
@@ -1150,4 +1182,6 @@ class AnalysisResult(BaseModel):
             if p.passes_floors(min_weight_mass, min_measured_fraction)
             and applies_to_sample(p.trait, sex)
         ]
-        return sorted(keep, key=lambda p: abs((p.percentile or 50.0) - 50.0), reverse=True)
+        return sorted(
+            keep, key=lambda p: abs((p.percentile or 50.0) - 50.0), reverse=True
+        )

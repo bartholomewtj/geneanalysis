@@ -127,7 +127,9 @@ def _scan_genotyped(vcf_path: Path, wanted: set[str]) -> dict[str, dict]:
     return found
 
 
-def _pharmcat_positions(pharmcat_dir: Path) -> dict[str, tuple[str, int, str, str | None]]:
+def _pharmcat_positions(
+    pharmcat_dir: Path,
+) -> dict[str, tuple[str, int, str, str | None]]:
     """rsID -> (chrom, pos, gene, PharmCAT vcfCall or None if missing).
 
     Defensive like `pgx.read_match_coverage`: anything malformed yields fewer
@@ -150,16 +152,31 @@ def _pharmcat_positions(pharmcat_dir: Path) -> dict[str, tuple[str, int, str, st
         gene = call["gene"]
         chrom = call.get("chromosome")
         for v in call.get("variants") or []:
-            if isinstance(v, dict) and isinstance(v.get("rsid"), str) and v.get("position"):
+            if (
+                isinstance(v, dict)
+                and isinstance(v.get("rsid"), str)
+                and v.get("position")
+            ):
                 vc = v.get("vcfCall")
                 out.setdefault(
-                    v["rsid"], (str(chrom), int(v["position"]), gene, None if vc in (None, "", ".") else vc)
+                    v["rsid"],
+                    (
+                        str(chrom),
+                        int(v["position"]),
+                        gene,
+                        None if vc in (None, "", ".") else vc,
+                    ),
                 )
         md = call.get("matchData")
         for m in (md.get("missingPositions") if isinstance(md, dict) else None) or []:
-            if isinstance(m, dict) and isinstance(m.get("rsid"), str) and m.get("position"):
+            if (
+                isinstance(m, dict)
+                and isinstance(m.get("rsid"), str)
+                and m.get("position")
+            ):
                 out.setdefault(
-                    m["rsid"], (str(m.get("chromosome") or chrom), int(m["position"]), gene, None)
+                    m["rsid"],
+                    (str(m.get("chromosome") or chrom), int(m["position"]), gene, None),
                 )
     return out
 
@@ -179,7 +196,9 @@ def fetch_at(vcf_path: Path, chrom: str, pos: int):
                 yield rec
 
 
-def _imputed_genotype(vcf_path: Path, chrom: str, pos: int) -> tuple[str | None, float | None, bool] | None:
+def _imputed_genotype(
+    vcf_path: Path, chrom: str, pos: int
+) -> tuple[str | None, float | None, bool] | None:
     """(genotype letters, DR2, was_imputed) at the position, or None if absent."""
     from .vcfio import info_float, info_get
 
@@ -194,7 +213,9 @@ def _imputed_genotype(vcf_path: Path, chrom: str, pos: int) -> tuple[str | None,
     return None
 
 
-def _clinvar_hits(vcf_path: Path, chrom: str, pos: int, genotype: str | None) -> list[ClinVarHit]:
+def _clinvar_hits(
+    vcf_path: Path, chrom: str, pos: int, genotype: str | None
+) -> list[ClinVarHit]:
     from . import inheritance
     from .clinvar import _parse_conditions, _parse_gene, review_status_to_stars
     from .vcfio import info_str
@@ -216,12 +237,16 @@ def _clinvar_hits(vcf_path: Path, chrom: str, pos: int, genotype: str | None) ->
             hits.append(
                 ClinVarHit(
                     variation_id=str(cv.id),
-                    significance=(info_str(cv, "CLNSIG") or "unknown").replace("_", " "),
+                    significance=(info_str(cv, "CLNSIG") or "unknown").replace(
+                        "_", " "
+                    ),
                     stars=review_status_to_stars(info_str(cv, "CLNREVSTAT")),
                     gene=gene,
                     conditions=_parse_conditions(info_str(cv, "CLNDN")),
                     alt=alt,
-                    carried=(alt in carried_alleles) if carried_alleles is not None else None,
+                    carried=(alt in carried_alleles)
+                    if carried_alleles is not None
+                    else None,
                     inheritance=inh_plain,
                     inheritance_source=inh_src,
                 )
@@ -235,7 +260,10 @@ def _clinvar_hits(vcf_path: Path, chrom: str, pos: int, genotype: str | None) ->
 
 
 def lookup(
-    rsids: list[str], sample_dir: Path, settings: Settings, result: AnalysisResult | None = None
+    rsids: list[str],
+    sample_dir: Path,
+    settings: Settings,
+    result: AnalysisResult | None = None,
 ) -> list[Lookup]:
     """One `Lookup` per requested rsID, in the order asked."""
     if result is None:
@@ -262,8 +290,7 @@ def lookup(
             item.chrom, item.pos = hit["chrom"], hit["pos"]
             item.position_source = "array"
             item.genotype = hit["genotype"]
-        elif rsid in entries and entries[rsid].grch38 is not None:
-            g = entries[rsid].grch38
+        elif rsid in entries and (g := entries[rsid].grch38) is not None:
             item.chrom, item.pos = g.chrom, g.pos
             item.position_source = "catalogue"
         elif rsid in pharmcat:
@@ -273,8 +300,12 @@ def lookup(
         # 2. Provenance: assayed / imputed / not observed / unknown position.
         if item.genotype is not None:
             item.provenance = "assayed"
-        elif item.pos is not None:
-            imp = _imputed_genotype(imputed, item.chrom, item.pos) if imputed.exists() else None
+        elif item.pos is not None and item.chrom is not None:
+            imp = (
+                _imputed_genotype(imputed, item.chrom, item.pos)
+                if imputed.exists()
+                else None
+            )
             if imp is not None and imp[0] is not None:
                 item.genotype, item.dr2, was_imputed = imp
                 item.provenance = (
@@ -294,16 +325,20 @@ def lookup(
             item.provenance = POSITION_UNKNOWN
 
         # 3. ClinVar, only where a position is known.
-        if item.pos is not None:
+        if item.pos is not None and item.chrom is not None:
             if clinvar_vcf.exists():
-                item.clinvar = _clinvar_hits(clinvar_vcf, item.chrom, item.pos, item.genotype)
+                item.clinvar = _clinvar_hits(
+                    clinvar_vcf, item.chrom, item.pos, item.genotype
+                )
             else:
                 item.clinvar_note = f"ClinVar not consulted: {clinvar_vcf} is missing"
 
         # 4. PharmCAT context.
         if rsid in pharmcat:
             _, _, gene, call = pharmcat[rsid]
-            item.pgx = PgxContext(gene=gene, pharmcat_call=call, finding=pgx_by_gene.get(gene))
+            item.pgx = PgxContext(
+                gene=gene, pharmcat_call=call, finding=pgx_by_gene.get(gene)
+            )
 
         # 5. Catalogue entry and this run's panel finding.
         item.catalogue = entries.get(rsid)
@@ -330,7 +365,7 @@ def format_lookup(item: Lookup) -> str:
     lines = [item.rsid]
     where = (
         f"chr{item.chrom.removeprefix('chr')}:{item.pos:,} (GRCh38, position from {item.position_source})"
-        if item.pos is not None
+        if item.pos is not None and item.chrom is not None
         else "position unknown locally"
     )
     lines.append(f"  position:   {where}")
@@ -340,7 +375,9 @@ def format_lookup(item: Lookup) -> str:
         lines.append(f"              note: {note}")
 
     if item.clinvar is None:
-        lines.append(f"  ClinVar:    {item.clinvar_note or 'not looked up (position unknown)'}")
+        lines.append(
+            f"  ClinVar:    {item.clinvar_note or 'not looked up (position unknown)'}"
+        )
     elif not item.clinvar:
         lines.append("  ClinVar:    no record at this position")
     else:
@@ -360,7 +397,11 @@ def format_lookup(item: Lookup) -> str:
 
     if item.pgx is not None:
         p = item.pgx
-        call = f"PharmCAT saw {p.pharmcat_call}" if p.pharmcat_call else "PharmCAT needed this position and it was missing"
+        call = (
+            f"PharmCAT saw {p.pharmcat_call}"
+            if p.pharmcat_call
+            else "PharmCAT needed this position and it was missing"
+        )
         if p.finding is None:
             gene_line = f"{p.gene}: no result for this gene in this run"
         elif p.finding.uncallable_reason:
@@ -369,7 +410,9 @@ def format_lookup(item: Lookup) -> str:
             gene_line = f"{p.gene}: {p.finding.diplotype or '?'} {p.finding.phenotype or ''}".rstrip()
         lines.append(f"  PGx:        {call}; {gene_line}")
     else:
-        lines.append("  PGx:        not a PharmCAT defining position for any gene in this run")
+        lines.append(
+            "  PGx:        not a PharmCAT defining position for any gene in this run"
+        )
 
     if item.catalogue is not None:
         e = item.catalogue
@@ -378,10 +421,16 @@ def format_lookup(item: Lookup) -> str:
         if item.panel is not None:
             lines.append(
                 f"  panel:      {item.panel.status.value}"
-                + (f" — {item.panel.interpretation}" if item.panel.interpretation else "")
+                + (
+                    f" — {item.panel.interpretation}"
+                    if item.panel.interpretation
+                    else ""
+                )
             )
         else:
-            lines.append("  panel:      not scored in this run (panel stage not run, or entry unresolved)")
+            lines.append(
+                "  panel:      not scored in this run (panel stage not run, or entry unresolved)"
+            )
     else:
         lines.append("  catalogue:  not in the panel catalogue")
     return "\n".join(lines)

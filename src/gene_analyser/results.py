@@ -20,19 +20,19 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .models import (
+    FILTER_RULE_ID,
     AnalysisResult,
     AncestryResult,
-    ClinicalFinding,
     CarrierCoverage,
-    FILTER_RULE_ID,
+    ClinicalFinding,
     GenotypeOrigin,
     HaplogroupResult,
     ImputationQC,
     PanelFinding,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
 )
 
 logger = logging.getLogger(__name__)
@@ -284,10 +284,7 @@ def load_result(out: Path, profile_path: Path | None = None) -> AnalysisResult:
     if mt_reason:
         clinical = [
             f.model_copy(update={"artifact_reason": mt_reason})
-            if (
-                f.origin is GenotypeOrigin.MEASURED
-                and is_mt_chrom(f.chrom)
-            )
+            if (f.origin is GenotypeOrigin.MEASURED and is_mt_chrom(f.chrom))
             else f
             for f in clinical
         ]

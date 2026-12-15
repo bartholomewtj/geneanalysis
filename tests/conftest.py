@@ -93,13 +93,22 @@ def write_text_vcf(
     """
     lines = ["##fileformat=VCFv4.2"]
     lines += [f"##contig=<ID={c},length=250000000>" for c in contigs]
+    lines.append('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">')
     lines.append(
-        '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">'
-    )
-    lines.append(
-        "#" + "\t".join(
-            ["CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO",
-             "FORMAT", sample]
+        "#"
+        + "\t".join(
+            [
+                "CHROM",
+                "POS",
+                "ID",
+                "REF",
+                "ALT",
+                "QUAL",
+                "FILTER",
+                "INFO",
+                "FORMAT",
+                sample,
+            ]
         )
     )
     for rec in records:
@@ -176,8 +185,7 @@ def write_af_table(
                 groups = row.get("groups") or {}
                 group_field = (
                     "|".join(
-                        f"{name}:{af}:{an}"
-                        for name, (af, an) in sorted(groups.items())
+                        f"{name}:{af}:{an}" for name, (af, an) in sorted(groups.items())
                     )
                     if groups
                     else "."
@@ -225,8 +233,12 @@ def write_gnomad_mt_vcf(
         af_hom = row["af_hom"]
         ac_hom = row["ac_hom"]
         if not isinstance(alt, (list, tuple)):
-            af_hom = (af_hom,) if not isinstance(af_hom, (list, tuple)) else tuple(af_hom)
-            ac_hom = (ac_hom,) if not isinstance(ac_hom, (list, tuple)) else tuple(ac_hom)
+            af_hom = (
+                (af_hom,) if not isinstance(af_hom, (list, tuple)) else tuple(af_hom)
+            )
+            ac_hom = (
+                (ac_hom,) if not isinstance(ac_hom, (list, tuple)) else tuple(ac_hom)
+            )
         else:
             af_hom = tuple(af_hom)
             ac_hom = tuple(ac_hom)
@@ -405,8 +417,8 @@ from gene_analyser.models import (  # noqa: E402
     PanelFinding,
     PanelStatus,
     PgxFinding,
-    PRSFinding,
     Provenance,
+    PRSFinding,
     SourceKind,
 )
 from gene_analyser.results import mt_noisy_artifact_reason  # noqa: E402
@@ -417,8 +429,8 @@ def _off_list_genes(*wanted: str) -> tuple[str, ...]:
     from gene_analyser.actionability import carrier_genes, load_acmg_sf
     from gene_analyser.recommend import QUIET_CARRIER_GENES
 
-    blocked = set(load_acmg_sf().gene_set) | set(carrier_genes()) | set(
-        QUIET_CARRIER_GENES
+    blocked = (
+        set(load_acmg_sf().gene_set) | set(carrier_genes()) | set(QUIET_CARRIER_GENES)
     )
     for gene in wanted:
         if gene in blocked:
@@ -428,7 +440,9 @@ def _off_list_genes(*wanted: str) -> tuple[str, ...]:
     return wanted
 
 
-def _passing_prs(pgs_id: str, trait: str, percentile: float | None, **overrides) -> PRSFinding:
+def _passing_prs(
+    pgs_id: str, trait: str, percentile: float | None, **overrides
+) -> PRSFinding:
     data = dict(
         pgs_id=pgs_id,
         trait=trait,
@@ -681,9 +695,7 @@ def rich_result(*, source_kind: SourceKind = SourceKind.ARRAY) -> AnalysisResult
     provenance = Provenance(
         sample_id="quality-gate",
         source="vcf" if is_wgs else "AncestryDNA",
-        source_files=(
-            ["quality-gate.vcf.gz"] if is_wgs else ["quality-gate.txt"]
-        ),
+        source_files=(["quality-gate.vcf.gz"] if is_wgs else ["quality-gate.txt"]),
         source_kind=source_kind,
         build_original=38 if is_wgs else 37,
         build_detected=not is_wgs,

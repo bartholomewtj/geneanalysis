@@ -26,10 +26,16 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .config import Settings
-from .models import AncestryResult, GenotypeOrigin, PGS_BROAD_ANCESTRY, PRSFinding, SourceKind
+from .models import (
+    PGS_BROAD_ANCESTRY,
+    AncestryResult,
+    GenotypeOrigin,
+    PRSFinding,
+    SourceKind,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +98,9 @@ def to_ancestry_result(inference: Any, panel: str) -> AncestryResult:
     )
 
 
-def fill_trait_names(findings: list[PRSFinding], settings: Settings) -> list[PRSFinding]:
+def fill_trait_names(
+    findings: list[PRSFinding], settings: Settings
+) -> list[PRSFinding]:
     """Fill in trait names the score result did not carry.
 
     `compute_array_prs` returns no `trait_reported`, so on the no-imputation
@@ -317,13 +325,23 @@ MULTI_ANCESTRY_SHARE = 0.2
 @lru_cache(maxsize=4)
 def _dev_ancestry_table(path: Path) -> dict[str, dict]:
     if not path.exists():
-        logger.warning("Development ancestry table %s is missing; models cannot be preferred by training ancestry and scores will be labelled unknown", path)
+        logger.warning(
+            "Development ancestry table %s is missing; models cannot be preferred by training ancestry and scores will be labelled unknown",
+            path,
+        )
         return {}
     try:
         import polars as pl
-        return {r["pgs_id"]: r for r in pl.read_parquet(path).to_dicts() if r.get("pgs_id")}
+
+        return {
+            r["pgs_id"]: r for r in pl.read_parquet(path).to_dicts() if r.get("pgs_id")
+        }
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Could not read development ancestry table %s (%s); feature disabled", path, type(exc).__name__)
+        logger.warning(
+            "Could not read development ancestry table %s (%s); feature disabled",
+            path,
+            type(exc).__name__,
+        )
         return {}
 
 
@@ -342,7 +360,10 @@ def _dev_share(row: dict, superpopulation: str) -> float:
         return 0.0
     label = PGS_BROAD_ANCESTRY[superpopulation]
     for key, amount in value.items():
-        if str(key).strip().casefold() in {superpopulation.casefold(), label.casefold()}:
+        if str(key).strip().casefold() in {
+            superpopulation.casefold(),
+            label.casefold(),
+        }:
             try:
                 share = float(amount)
                 return share / 100 if share > 1 else share
@@ -351,7 +372,9 @@ def _dev_share(row: dict, superpopulation: str) -> float:
     return 0.0
 
 
-def _ancestry_match(row: dict | None, superpopulation: str | None) -> str:
+def _ancestry_match(
+    row: dict | None, superpopulation: str | None
+) -> Literal["matched", "multi", "mismatched", "unknown"]:
     if not superpopulation or superpopulation.upper() not in PGS_BROAD_ANCESTRY:
         return "unknown"
     if row is None:
@@ -396,9 +419,9 @@ def parent_trait_label(finding: PRSFinding) -> str:
 @dataclass
 class PrsTraitGroup:
     key: str
-    trait: str          # parent_trait_label(primary)
+    trait: str  # parent_trait_label(primary)
     primary: PRSFinding
-    members: tuple[PRSFinding, ...]   # everyone except primary, original relative order
+    members: tuple[PRSFinding, ...]  # everyone except primary, original relative order
 
     @property
     def findings(self) -> tuple[PRSFinding, ...]:
@@ -457,14 +480,22 @@ def _ancestry_partition(rows, superpopulation, dev):
         return rows
     preferred, rest = [], []
     for row in rows:
-        target = preferred if _ancestry_match(
-            dev.get(row.get("pgs_id")), superpopulation
-        ) in {"matched", "multi"} else rest
+        target = (
+            preferred
+            if _ancestry_match(dev.get(row.get("pgs_id")), superpopulation)
+            in {"matched", "multi"}
+            else rest
+        )
         target.append(row)
     return preferred + rest
 
 
-def _best_per_trait(rows: list[dict], *, superpopulation: str | None = None, dev: dict[str, dict] | None = None) -> list[dict]:
+def _best_per_trait(
+    rows: list[dict],
+    *,
+    superpopulation: str | None = None,
+    dev: dict[str, dict] | None = None,
+) -> list[dict]:
     """Keep one model per trait: strongest first.
 
     Ranking "where you are extreme" is about traits. Scoring five CAD models
@@ -482,14 +513,19 @@ def _best_per_trait(rows: list[dict], *, superpopulation: str | None = None, dev
         seen.add(key)
         out.append(row)
         if superpopulation and dev:
-            cls = _ancestry_match(
-                dev.get(row.get("pgs_id")), superpopulation
-            ) in {"matched", "multi"}
+            cls = _ancestry_match(dev.get(row.get("pgs_id")), superpopulation) in {
+                "matched",
+                "multi",
+            }
             alternatives = [
-                candidate for candidate in ordered
+                candidate
+                for candidate in ordered
                 if _trait_key(candidate) == key
-                and (_ancestry_match(dev.get(candidate.get("pgs_id")), superpopulation)
-                     in {"matched", "multi"}) != cls
+                and (
+                    _ancestry_match(dev.get(candidate.get("pgs_id")), superpopulation)
+                    in {"matched", "multi"}
+                )
+                != cls
             ]
             if alternatives:
                 out.append(alternatives[0])
@@ -501,7 +537,9 @@ def _ids(rows: list[dict], limit: int | None) -> list[str]:
     return ids[:limit] if limit else ids
 
 
-def _catalog_rows(catalog: Any, *, trait_query: str | None, covered: bool) -> list[dict]:
+def _catalog_rows(
+    catalog: Any, *, trait_query: str | None, covered: bool
+) -> list[dict]:
     """Load catalogue rows for a trait search or the whole scores table."""
     if covered:
         scores = getattr(catalog, "scores", None)
@@ -577,7 +615,9 @@ def select_scores(
         candidates, basis = _coverage_floor_candidates(rows, settings)
 
         if candidates:
-            rows = _ancestry_partition(_rank_by_strength(candidates), superpopulation, dev)
+            rows = _ancestry_partition(
+                _rank_by_strength(candidates), superpopulation, dev
+            )
             logger.info(
                 "Trait query %r matched %d scores, %d usable on an array (%s)",
                 trait_query,
@@ -591,14 +631,18 @@ def select_scores(
             # Order best-covered first so a limit takes the least bad of them;
             # catalogue order would lead with a multi-million-variant score at
             # 7% coverage, which is guaranteed to be withheld.
-            rows = _ancestry_partition(sorted(
-                rows,
-                key=lambda r: (
-                    r.get("gsa_v3_coverage") or 0.0,
-                    r.get("n_variants") or 0,
+            rows = _ancestry_partition(
+                sorted(
+                    rows,
+                    key=lambda r: (
+                        r.get("gsa_v3_coverage") or 0.0,
+                        r.get("n_variants") or 0,
+                    ),
+                    reverse=True,
                 ),
-                reverse=True,
-            ), superpopulation, dev)
+                superpopulation,
+                dev,
+            )
             logger.warning(
                 "Trait query %r matched %d scores, none with array coverage >= "
                 "%.0f%%. Scoring the best-covered anyway; expect most to be "
@@ -735,13 +779,14 @@ def score_array_pair(
         primary_finding = by_primary.get(pgs_id)
         if merged_finding is None and primary_finding is None:
             continue
-        if merged_finding is None or (
-            primary_finding is not None
-            and _weight_mass(primary_finding) > _weight_mass(merged_finding)
+        if primary_finding is not None and (
+            merged_finding is None
+            or _weight_mass(primary_finding) > _weight_mass(merged_finding)
         ):
             chosen = primary_finding
             n_primary += 1
         else:
+            assert merged_finding is not None
             chosen = merged_finding
             n_merged += 1
         out.append(chosen)
@@ -829,7 +874,9 @@ def label_dev_ancestry(
     return findings
 
 
-def keep_disagreeing_pairs(findings: list[PRSFinding], settings: Settings) -> list[PRSFinding]:
+def keep_disagreeing_pairs(
+    findings: list[PRSFinding], settings: Settings
+) -> list[PRSFinding]:
     """One model per trait, or two when their matched percentiles disagree.
 
     The gap is `Settings.prs_disagreement_percentiles`. Only scores that clear
@@ -846,13 +893,25 @@ def keep_disagreeing_pairs(findings: list[PRSFinding], settings: Settings) -> li
         kept.update(id(f) for f in subscores)
         if not exact_models:
             continue
-        passing = [f for f in exact_models if f.passes_floors(settings.min_weight_mass_coverage, settings.min_measured_fraction)]
-        comparable = [f for f in passing if f.ancestry_used and f.percentile is not None]
+        passing = [
+            f
+            for f in exact_models
+            if f.passes_floors(
+                settings.min_weight_mass_coverage, settings.min_measured_fraction
+            )
+        ]
+        comparable: list[tuple[PRSFinding, float]] = [
+            (f, f.percentile)
+            for f in passing
+            if f.ancestry_used and f.percentile is not None
+        ]
         chosen = [exact_models[0]] if not passing else [passing[0]]
         if len(comparable) >= 2:
-            first = comparable[0]
-            other = max(comparable[1:], key=lambda f: abs(f.percentile - first.percentile))
-            if abs(other.percentile - first.percentile) >= settings.prs_disagreement_percentiles:
+            first, first_pct = comparable[0]
+            other, other_pct = max(
+                comparable[1:], key=lambda pair: abs(pair[1] - first_pct)
+            )
+            if abs(other_pct - first_pct) >= settings.prs_disagreement_percentiles:
                 chosen = [first, other]
         kept.update(id(f) for f in chosen)
     return [f for f in findings if id(f) in kept]
@@ -1070,7 +1129,10 @@ def ancestry_model_positions(
             _require(model, "sites")
             .lazy()
             .select(
-                pl.col("chrom").cast(pl.Utf8).str.replace("(?i)^chr", "").alias("chrom"),
+                pl.col("chrom")
+                .cast(pl.Utf8)
+                .str.replace("(?i)^chr", "")
+                .alias("chrom"),
                 pl.col("pos").cast(pl.Int64).alias("pos"),
             )
             .collect()
@@ -1085,7 +1147,9 @@ def ancestry_model_positions(
         return None
 
     by_chrom: dict[str, set[int]] = {}
-    for chrom, pos in zip(sites["chrom"].to_list(), sites["pos"].to_list()):
+    for chrom, pos in zip(
+        sites["chrom"].to_list(), sites["pos"].to_list(), strict=True
+    ):
         by_chrom.setdefault(chrom, set()).add(int(pos))
     return {chrom: frozenset(positions) for chrom, positions in by_chrom.items()}
 
@@ -1139,12 +1203,32 @@ _SUPERPOPULATIONS: frozenset[str] = frozenset({"AFR", "AMR", "EAS", "EUR", "SAS"
 # label sits inside the super-population the broad call already produced, when
 # the fine inference does not report its own super-population.
 _POPULATION_SUPERPOPULATION: dict[str, str] = {
-    "CHB": "EAS", "JPT": "EAS", "CHS": "EAS", "CDX": "EAS", "KHV": "EAS",
-    "CEU": "EUR", "TSI": "EUR", "FIN": "EUR", "GBR": "EUR", "IBS": "EUR",
-    "YRI": "AFR", "LWK": "AFR", "GWD": "AFR", "MSL": "AFR", "ESN": "AFR",
-    "ASW": "AFR", "ACB": "AFR",
-    "MXL": "AMR", "PUR": "AMR", "CLM": "AMR", "PEL": "AMR",
-    "GIH": "SAS", "PJL": "SAS", "BEB": "SAS", "STU": "SAS", "ITU": "SAS",
+    "CHB": "EAS",
+    "JPT": "EAS",
+    "CHS": "EAS",
+    "CDX": "EAS",
+    "KHV": "EAS",
+    "CEU": "EUR",
+    "TSI": "EUR",
+    "FIN": "EUR",
+    "GBR": "EUR",
+    "IBS": "EUR",
+    "YRI": "AFR",
+    "LWK": "AFR",
+    "GWD": "AFR",
+    "MSL": "AFR",
+    "ESN": "AFR",
+    "ASW": "AFR",
+    "ACB": "AFR",
+    "MXL": "AMR",
+    "PUR": "AMR",
+    "CLM": "AMR",
+    "PEL": "AMR",
+    "GIH": "SAS",
+    "PJL": "SAS",
+    "BEB": "SAS",
+    "STU": "SAS",
+    "ITU": "SAS",
 }
 
 
@@ -1256,7 +1340,9 @@ def _fine_population(
     return label
 
 
-def _canonical_vote(to_canonical_superpops, probabilities: dict[str, float]) -> str | None:
+def _canonical_vote(
+    to_canonical_superpops, probabilities: dict[str, float]
+) -> str | None:
     """One panel's call, read in the 1000 Genomes vocabulary, or None if it has none.
 
     Panels disagree about names before they disagree about answers: the
@@ -1569,13 +1655,22 @@ def infer_ancestry(
     # thin to support the broad call cannot support either. Do not move them
     # above the `coverage` check.
     result = _fuse_extra_panels(
-        infer, load_ancestry_model, model_dir, genotypes, settings,
-        genome_build=genome_build, broad=result,
+        infer,
+        load_ancestry_model,
+        model_dir,
+        genotypes,
+        settings,
+        genome_build=genome_build,
+        broad=result,
     )
     # After the fusion, so the fine label is checked against the super-population
     # that is actually reported rather than against a panel that was outvoted.
     result.fine_population = _fine_population(
-        infer, model_dir, prepared, settings,
-        genome_build=genome_build, broad=result,
+        infer,
+        model_dir,
+        prepared,
+        settings,
+        genome_build=genome_build,
+        broad=result,
     )
     return result

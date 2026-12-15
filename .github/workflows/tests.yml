@@ -32,6 +32,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Ruff lint
+        run: uvx ruff check src tests scripts
+
+      - name: Ruff format check
+        run: uvx ruff format --check src tests scripts
+
+      - name: Static type check (mypy)
+        run: uvx --python 3.13 mypy src
+
   pytest:
     runs-on: ubuntu-latest
     steps:

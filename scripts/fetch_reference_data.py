@@ -48,14 +48,13 @@ logger = logging.getLogger("fetch")
 class DownloadCorrupt(Exception):
     """A file transferred completely but did not survive its integrity check."""
 
+
 # ClinGen's gene-disease validity summary: one row per curated gene-disease
 # pair, with the mode of inheritance (MOI) and the classification level.
 # Small (~1 MB), free, versioned, rebuilt server-side on request.
 CLINGEN_URL = "https://search.clinicalgenome.org/kb/gene-validity/download"
 
-CLINVAR_URL = (
-    "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz"
-)
+CLINVAR_URL = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz"
 CLINVAR_INDEX_URL = CLINVAR_URL + ".tbi"
 
 # gnomAD v3.1 mitochondrial sites: homoplasmic and heteroplasmic frequencies
@@ -75,7 +74,8 @@ PANEL_BASE = (
     "1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV"
 )
 PANEL_TEMPLATE = (
-    PANEL_BASE + "/1kGP_high_coverage_Illumina.chr{chrom}.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"
+    PANEL_BASE
+    + "/1kGP_high_coverage_Illumina.chr{chrom}.filtered.SNV_INDEL_SV_phased_panel.vcf.gz"
 )
 
 # PLINK-format genetic maps in GRCh38 coordinates, used by Beagle to model
@@ -125,7 +125,11 @@ def gzip_is_intact(path: Path) -> bool:
 def download(url: str, dest: Path, *, force: bool = False) -> Path:
     """Download a URL to a path, skipping when it already exists."""
     if dest.exists() and not force:
-        logger.info("%s already present (%s MB), skipping", dest.name, dest.stat().st_size // 1_000_000)
+        logger.info(
+            "%s already present (%s MB), skipping",
+            dest.name,
+            dest.stat().st_size // 1_000_000,
+        )
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
 
@@ -202,7 +206,9 @@ def fetch_gnomad_mt(force: bool) -> None:
     """
     target = settings.gnomad_mt_vcf
     download(GNOMAD_MT_URL, target, force=force)
-    download(GNOMAD_MT_INDEX_URL, target.with_suffix(target.suffix + ".tbi"), force=force)
+    download(
+        GNOMAD_MT_INDEX_URL, target.with_suffix(target.suffix + ".tbi"), force=force
+    )
     logger.info("gnomAD mitochondrial sites VCF ready at %s", target)
 
 
@@ -224,7 +230,8 @@ def fetch_clingen(force: bool) -> None:
             target.unlink(missing_ok=True)
             raise DownloadCorrupt(f"{target.name} missing GENE SYMBOL and MOI header")
         data_rows = [
-            line for line in lines[header_idx + 1 :]
+            line
+            for line in lines[header_idx + 1 :]
             if line.strip() and not line.startswith("+")
         ]
         if not data_rows:
@@ -297,7 +304,7 @@ def fetch_haplogrep(force: bool) -> None:
             logger.warning(
                 "java not found on PATH; skipping tree installation. Run the install-tree "
                 "command inside the container:\n"
-                "  docker run --rm -v \"${PWD}/data:/app/data\" --entrypoint java gene-analyser:local "
+                '  docker run --rm -v "${PWD}/data:/app/data" --entrypoint java gene-analyser:local '
                 f"-jar /app/data/jars/haplogrep3/haplogrep3.jar install-tree {HAPLOGREP_TREE}"
             )
         else:
@@ -350,9 +357,14 @@ def fetch_ancestry_models(force: bool) -> None:
 
     # dict rather than set: the primary panel must be fetched first, and a panel
     # named twice must not be fetched twice.
-    panels = dict.fromkeys((settings.reference_panel, *settings.ancestry_consensus_panels))
+    panels = dict.fromkeys(
+        (settings.reference_panel, *settings.ancestry_consensus_panels)
+    )
     for panel in panels:
-        if artifact_paths(model_dir, panel, ANCESTRY_BUILD)["sites"].exists() and not force:
+        if (
+            artifact_paths(model_dir, panel, ANCESTRY_BUILD)["sites"].exists()
+            and not force
+        ):
             logger.info("Ancestry model %s already present, skipping", panel)
             continue
         try:
@@ -449,7 +461,9 @@ def convert_to_bref3(chrom: str, *, force: bool) -> Path | None:
             # tailing it showed "...CountedCompleter.exec" and hid the
             # ZipException that said the panel file was corrupt.
             logger.error(
-                "bref3 conversion failed for chr%s: %s", chrom, proc.stderr.decode()[:1500]
+                "bref3 conversion failed for chr%s: %s",
+                chrom,
+                proc.stderr.decode()[:1500],
             )
             return None
 
@@ -472,11 +486,25 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--what",
-        choices=["all", "clinvar", "clingen", "gnomad-mt", "panel", "maps", "jars", "ancestry", "haplogrep"],
+        choices=[
+            "all",
+            "clinvar",
+            "clingen",
+            "gnomad-mt",
+            "panel",
+            "maps",
+            "jars",
+            "ancestry",
+            "haplogrep",
+        ],
         default="all",
     )
-    parser.add_argument("--chromosomes", default="all", help="Comma-separated, or 'all'.")
-    parser.add_argument("--force", action="store_true", help="Re-download existing files.")
+    parser.add_argument(
+        "--chromosomes", default="all", help="Comma-separated, or 'all'."
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="Re-download existing files."
+    )
     parser.add_argument(
         "--no-bref3", action="store_true", help="Skip bref3 conversion of the panel."
     )

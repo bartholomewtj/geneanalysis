@@ -12,7 +12,6 @@ recoverable: completed chromosomes are cached and skipped on a rerun.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -25,7 +24,7 @@ import pysam
 from pydantic import ValidationError
 
 from . import atomicio, prs
-from .vcfio import info_float, info_get
+from .config import AUTOSOMES, Settings, require_binary, require_file
 from .conform import (
     ConformStats,
     apply_resolution,
@@ -34,9 +33,9 @@ from .conform import (
     resolve_alleles,
     resolve_homref,
 )
-from .config import AUTOSOMES, Settings, require_binary, require_file
-from .models import ChromosomeImputationQC, FILTER_RULE_ID, ImputationQC
+from .models import FILTER_RULE_ID, ChromosomeImputationQC, ImputationQC
 from .results import source_fingerprint
+from .vcfio import info_float, info_get
 
 logger = logging.getLogger(__name__)
 
@@ -164,7 +163,8 @@ def conform_chromosome(
                     id=rec.id,
                 )
                 new.samples[sample_name]["GT"] = tuple(
-                    int(a) if a != "." else None for a in new_gt.replace("|", "/").split("/")
+                    int(a) if a != "." else None
+                    for a in new_gt.replace("|", "/").split("/")
                 )
                 out.write(new)
 
@@ -206,8 +206,12 @@ def _find_panel_site(
     candidates = [
         (rec.ref, rec.alts[0])
         for rec in panel.fetch(chrom, pos - 1, pos)
-        if rec.pos == pos and rec.ref and rec.alts and len(rec.alts) == 1
-        and len(rec.ref) == 1 and len(rec.alts[0]) == 1
+        if rec.pos == pos
+        and rec.ref
+        and rec.alts
+        and len(rec.alts) == 1
+        and len(rec.ref) == 1
+        and len(rec.alts[0]) == 1
     ]
     return candidates[0] if len(candidates) == 1 else None
 
@@ -228,7 +232,9 @@ def _run_beagle(
     conformed_vcf: Path, chrom: str, out_prefix: Path, settings: Settings
 ) -> Path:
     """Invoke Beagle for one chromosome, returning the imputed VCF path."""
-    java = require_binary(settings.java_bin, "Install a JRE (e.g. `apt install default-jre`).")
+    java = require_binary(
+        settings.java_bin, "Install a JRE (e.g. `apt install default-jre`)."
+    )
     beagle = require_file(
         settings.beagle_jar,
         "beagle.jar",
@@ -795,6 +801,8 @@ def _read_qc_sidecar(path: Path) -> ChromosomeImputationQC | None:
     if not path.exists():
         return None
     try:
-        return ChromosomeImputationQC.model_validate_json(path.read_text(encoding="utf-8"))
+        return ChromosomeImputationQC.model_validate_json(
+            path.read_text(encoding="utf-8")
+        )
     except (OSError, ValueError, ValidationError, json.JSONDecodeError):
         return None

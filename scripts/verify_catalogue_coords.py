@@ -97,7 +97,9 @@ def _reference_bases(wanted: dict[str, set[int]]) -> dict[tuple[str, int], str]:
                 fh.seek(start + index + index // width)  # one newline per line
                 base = fh.read(1).decode("ascii", "replace").upper()
                 if not base:
-                    raise SystemExit(f"error: {chrom}:{pos} is past the end of {path.name}")
+                    raise SystemExit(
+                        f"error: {chrom}:{pos} is past the end of {path.name}"
+                    )
                 if base not in {"A", "C", "G", "T", "N"}:
                     raise SystemExit(
                         f"error: {path.name} is not wrapped at {width} — read {base!r} "
@@ -118,13 +120,21 @@ def _compare_reference(entry, base: str) -> tuple[str, str] | None:
     if want.alt.upper() == base:
         return "FAIL", f"{where}, but GRCh38 carries {base} — REF/ALT are swapped"
     if _revcomp(want.ref) == base:
-        return "FAIL", f"{where}, but GRCh38 carries {base} — written on the other strand"
+        return (
+            "FAIL",
+            f"{where}, but GRCh38 carries {base} — written on the other strand",
+        )
     if _revcomp(want.alt) == base:
         return "FAIL", f"{where}, but GRCh38 carries {base} — other strand and swapped"
-    return "FAIL", f"{where}, but GRCh38 carries {base} — neither allele is the reference"
+    return (
+        "FAIL",
+        f"{where}, but GRCh38 carries {base} — neither allele is the reference",
+    )
 
 
-def _clinvar_index(wanted: set[str]) -> dict[str, tuple[str, int, str, tuple[str, ...]]]:
+def _clinvar_index(
+    wanted: set[str],
+) -> dict[str, tuple[str, int, str, tuple[str, ...]]]:
     """rsID -> the first ClinVar record carrying it, merging every ALT at that site.
 
     ClinVar writes one record per allele, so a site with three submitted ALTs is
@@ -150,8 +160,17 @@ def _clinvar_index(wanted: set[str]) -> dict[str, tuple[str, int, str, tuple[str
             rid = f"rs{key}"
             prev = found.get(rid)
             if prev is None:
-                found[rid] = (rec.chrom.removeprefix("chr"), rec.pos, rec.ref, tuple(rec.alts))
-            elif (prev[0], prev[1], prev[2]) == (rec.chrom.removeprefix("chr"), rec.pos, rec.ref):
+                found[rid] = (
+                    rec.chrom.removeprefix("chr"),
+                    rec.pos,
+                    rec.ref,
+                    tuple(rec.alts),
+                )
+            elif (prev[0], prev[1], prev[2]) == (
+                rec.chrom.removeprefix("chr"),
+                rec.pos,
+                rec.ref,
+            ):
                 found[rid] = (prev[0], prev[1], prev[2], prev[3] + tuple(rec.alts))
     return found
 
@@ -169,7 +188,12 @@ def _clinvar_accessions(wanted: set[str]) -> dict[str, list[tuple[str, int, str,
             if isinstance(rs, tuple):
                 rs = rs[0]
             found.setdefault(rec.id, []).append(
-                (rec.chrom.removeprefix("chr"), rec.pos, rec.ref, f"rs{rs}" if rs else "-")
+                (
+                    rec.chrom.removeprefix("chr"),
+                    rec.pos,
+                    rec.ref,
+                    f"rs{rs}" if rs else "-",
+                )
             )
     return found
 
@@ -196,10 +220,13 @@ def _check_citations(entries) -> list[str]:
         for entry in group:
             accession = f"VCV{int(vid):09d}"
             if not records:
-                problems.append(f"{entry.id} ({entry.gene}) cites {accession}, which is not in ClinVar")
+                problems.append(
+                    f"{entry.id} ({entry.gene}) cites {accession}, which is not in ClinVar"
+                )
                 continue
             if any(
-                (chrom.upper() == entry.canonical_chrom and pos == entry.grch38.pos) or rs == entry.id
+                (chrom.upper() == entry.canonical_chrom and pos == entry.grch38.pos)
+                or rs == entry.id
                 for chrom, pos, _ref, rs in records
             ):
                 continue
@@ -210,7 +237,9 @@ def _check_citations(entries) -> list[str]:
     return problems
 
 
-def _vcf_index(path: Path, wanted: set[str]) -> dict[str, tuple[str, int, str, tuple[str, ...]]]:
+def _vcf_index(
+    path: Path, wanted: set[str]
+) -> dict[str, tuple[str, int, str, tuple[str, ...]]]:
     import pysam
 
     found: dict[str, tuple[str, int, str, tuple[str, ...]]] = {}
@@ -218,7 +247,12 @@ def _vcf_index(path: Path, wanted: set[str]) -> dict[str, tuple[str, int, str, t
         for rec in vcf:
             if rec.id is None or rec.id not in wanted or rec.id in found:
                 continue
-            found[rec.id] = (rec.chrom.removeprefix("chr"), rec.pos, rec.ref, tuple(rec.alts or ()))
+            found[rec.id] = (
+                rec.chrom.removeprefix("chr"),
+                rec.pos,
+                rec.ref,
+                tuple(rec.alts or ()),
+            )
     return found
 
 
@@ -239,12 +273,19 @@ def _compare(entry, truth, source: str) -> tuple[str, str] | None:
     usable = [a for a in alts if _is_snv(ref, a)]
     if not (_is_snv(want.ref, want.alt) and usable):
         return None
-    if want.ref.upper() == ref.upper() and want.alt.upper() in {a.upper() for a in usable}:
+    if want.ref.upper() == ref.upper() and want.alt.upper() in {
+        a.upper() for a in usable
+    }:
         return None
-    if want.alt.upper() == ref.upper() and want.ref.upper() in {a.upper() for a in usable}:
+    if want.alt.upper() == ref.upper() and want.ref.upper() in {
+        a.upper() for a in usable
+    }:
         return "WARN", f"{entry.id} ({entry.gene}) has REF/ALT swapped against {source}"
     shown = "/".join(usable)
-    return "WARN", f"{entry.id} ({entry.gene}) is {want.ref}>{want.alt}, {source} says {ref}>{shown}"
+    return (
+        "WARN",
+        f"{entry.id} ({entry.gene}) is {want.ref}>{want.alt}, {source} says {ref}>{shown}",
+    )
 
 
 def main() -> int:
@@ -279,7 +320,10 @@ def main() -> int:
         truths.append((args.vcf.name, sample))
 
     if not truths:
-        print("error: no source to check against. Fetch ClinVar or pass --vcf.", file=sys.stderr)
+        print(
+            "error: no source to check against. Fetch ClinVar or pass --vcf.",
+            file=sys.stderr,
+        )
         return 2
 
     fails: list[str] = []
@@ -356,10 +400,14 @@ def main() -> int:
 
     if fails or citation_problems or ref_problems or ref_coverage_error:
         print("\nFix the YAML in src/gene_analyser/catalogue/ (the source of truth),")
-        print("and record any curation notes in src/gene_analyser/catalogue/PROVENANCE.md.")
+        print(
+            "and record any curation notes in src/gene_analyser/catalogue/PROVENANCE.md."
+        )
         return 1
 
-    print("\nevery position and REF matches, and every cited accession resolves to its entry")
+    print(
+        "\nevery position and REF matches, and every cited accession resolves to its entry"
+    )
     if unchecked:
         print(f"still unverified, no source carries them: {', '.join(unchecked)}")
     return 0

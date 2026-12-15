@@ -52,18 +52,18 @@ from .categories import category_for_prs
 from .config import DEFAULT_RARE_HET_AF, Settings
 from .models import (
     AnalysisResult,
-    Category as ReportCategory,
     ClinicalFinding,
     Confidence,
     FamilyCrossChecks,
     GenotypeOrigin,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
     SexAtBirth,
     SourceKind,
 )
+from .models import Category as ReportCategory
 from .source_words import SourceWords, source_words
 
 logger = logging.getLogger(__name__)
@@ -137,6 +137,7 @@ CATEGORY_RANK: dict[Category, int] = {
     Category.POLYGENIC: 6,
 }
 
+
 def not_diagnostic(kind: SourceKind = SourceKind.ARRAY) -> str:
     return source_words(kind).not_diagnostic
 
@@ -154,9 +155,7 @@ PENETRANCE_VARIES = (
     "widely and is often much lower than the classification suggests."
 )
 
-ALL_NOT_DIAGNOSTIC: tuple[str, ...] = tuple(
-    not_diagnostic(k) for k in SourceKind
-)
+ALL_NOT_DIAGNOSTIC: tuple[str, ...] = tuple(not_diagnostic(k) for k in SourceKind)
 
 
 def shared_caveats(kind: SourceKind = SourceKind.ARRAY) -> tuple[str, ...]:
@@ -201,7 +200,9 @@ class Recommendation(BaseModel):
     """
 
     title: str
-    action: str = Field(description="What to do. A conversation or a test, never a dose.")
+    action: str = Field(
+        description="What to do. A conversation or a test, never a dose."
+    )
     rationale: str = Field(description="Why the finding implies the action.")
     meaning: str = Field(
         default="",
@@ -301,9 +302,7 @@ def _describe(finding: ClinicalFinding) -> str:
     """Gene + zygosity + ClinVar ID. Not the raw CLNDN disease list (#29)."""
     gene = finding.gene or f"{finding.chrom}:{finding.pos}"
     clinvar_id = (
-        finding.clinvar_variation_id
-        or finding.rsid
-        or f"{finding.chrom}:{finding.pos}"
+        finding.clinvar_variation_id or finding.rsid or f"{finding.chrom}:{finding.pos}"
     )
     return f"{gene} ({finding.zygosity}, ClinVar {clinvar_id})"
 
@@ -361,9 +360,7 @@ def _inheritance_mode(finding: ClinicalFinding) -> str:
     return getattr(finding, "inheritance", "unknown") or "unknown"
 
 
-def _is_quiet_carrier(
-    finding: ClinicalFinding, het_counts: dict[str, int]
-) -> bool:
+def _is_quiet_carrier(finding: ClinicalFinding, het_counts: dict[str, int]) -> bool:
     """True for a single measured het that is carrier status.
 
     Two ways to qualify, and the second is issue #243: the gene is on the
@@ -463,7 +460,9 @@ def _cached_catalogue_map() -> dict[str, tuple[str, str | None]]:
         return {}
 
 
-def _plain_clinical_name(finding: ClinicalFinding | None, gene: str | None = None) -> str:
+def _plain_clinical_name(
+    finding: ClinicalFinding | None, gene: str | None = None
+) -> str:
     """Catalogue name or condition first. Falls back to the gene, never an rsID."""
     symbol = ""
     if finding is not None:
@@ -498,9 +497,7 @@ def _pgx_headline(
     source_kind: SourceKind = SourceKind.ARRAY,
 ) -> str:
     matched_names = (
-        _matched_drug_names(medications.match(taken, gene.drugs))
-        if taken
-        else []
+        _matched_drug_names(medications.match(taken, gene.drugs)) if taken else []
     )
     if matched_names:
         text = _named_drugs(matched_names)
@@ -547,7 +544,9 @@ def _prs_headline(rec: Recommendation) -> str:
     return f"{trait} — a genetic rank, not a test"
 
 
-def _fill_headlines(recommendations: list[Recommendation], result: AnalysisResult) -> None:
+def _fill_headlines(
+    recommendations: list[Recommendation], result: AnalysisResult
+) -> None:
     """Drug or condition on the surface. Gene/rsID stay on title for lab detail."""
     pgx_by_gene = {g.gene: g for g in result.pgx}
     clin_by_ref: dict[str, ClinicalFinding] = {}
@@ -574,9 +573,7 @@ def _fill_headlines(recommendations: list[Recommendation], result: AnalysisResul
                 continue
             gene = pgx_by_gene.get(rec.gene or "") or pgx_by_gene.get(rec.finding_ref)
             rec.headline = (
-                _pgx_headline(
-                    gene, taken, source_kind=result.provenance.source_kind
-                )
+                _pgx_headline(gene, taken, source_kind=result.provenance.source_kind)
                 if gene is not None
                 else rec.title
             )
@@ -705,7 +702,9 @@ def rare_het_caveat(
     if finding.population_af == 0:
         prevalence = "no carriers were observed in the surveys consulted"
     else:
-        prevalence = f"about 1 in {_carrier_denominator(finding.population_af)} people carry it"
+        prevalence = (
+            f"about 1 in {_carrier_denominator(finding.population_af)} people carry it"
+        )
     return (
         f"At this frequency ({prevalence}) a misread is more likely than a "
         "real carrier call; a confirmatory test settles it either way."
@@ -750,7 +749,9 @@ def from_clinical(
             continue
         grade = _clinical_grade(finding)
         label = _describe(finding)
-        variant = finding.rsid or f"{finding.chrom}:{finding.pos}{finding.ref}>{finding.alt}"
+        variant = (
+            finding.rsid or f"{finding.chrom}:{finding.pos}{finding.ref}>{finding.alt}"
+        )
 
         if finding.artifact_reason:
             # Deliberately not a confirmatory-testing item. Telling someone to
@@ -1065,7 +1066,9 @@ def _medication_match_sentence(matches: list[medications.DrugMatch]) -> str:
         joined = phrases[0]
     else:
         joined = ", ".join(phrases[:-1]) + " and " + phrases[-1]
-    return f"Your medication list includes {joined}, which PharmCAT reports for this gene."
+    return (
+        f"Your medication list includes {joined}, which PharmCAT reports for this gene."
+    )
 
 
 def _named_drugs(
@@ -1208,25 +1211,16 @@ def _pgx_meaning(
     phenotype = gene.phenotype or "an unreported result"
     kind = _phenotype_kind(phenotype)
     if kind == "slow":
-        when = (
-            f"{lead} {are} processed more slowly than average "
-            f"({phenotype.lower()})."
-        )
+        when = f"{lead} {are} processed more slowly than average ({phenotype.lower()})."
     elif kind == "somewhat-slow":
         when = (
             f"{lead} {are} processed somewhat more slowly than average "
             f"({phenotype.lower()})."
         )
     elif kind == "fast":
-        when = (
-            f"{lead} {are} processed faster than average "
-            f"({phenotype.lower()})."
-        )
+        when = f"{lead} {are} processed faster than average ({phenotype.lower()})."
     elif kind == "typical":
-        when = (
-            f"{lead} {are} handled in the typical way "
-            f"({phenotype.lower()})."
-        )
+        when = f"{lead} {are} handled in the typical way ({phenotype.lower()})."
     elif kind == "risk":
         when = (
             f"A gene result is checked before {drugs} are prescribed "
@@ -1240,9 +1234,7 @@ def _pgx_meaning(
     if taking:
         when += f" You take {drugs}, so show this to the prescriber who wrote it."
     else:
-        when += (
-            " That only comes up when a doctor is choosing one of those medicines."
-        )
+        when += " That only comes up when a doctor is choosing one of those medicines."
     return f"{when} {NOT_DAILY_LIFE}"
 
 
@@ -1286,8 +1278,9 @@ def from_pgx(
             )
             rationale = gene.uncallable_reason
             caveats = [
-                f"Drugs affected by {gene.gene}: {drugs}." if drugs else
-                "The affected drug list was not available.",
+                f"Drugs affected by {gene.gene}: {drugs}."
+                if drugs
+                else "The affected drug list was not available.",
                 "An absent result is not a normal result. Reading it as "
                 "one is the specific error this entry exists to prevent.",
             ]
@@ -1330,14 +1323,10 @@ def from_pgx(
         grade = _pgx_grade(gene)
         pairs = gene.cpic_level_a_drugs
         if pairs:
-            drug_clause = (
-                f" CPIC Level A pair(s) for this call: {', '.join(pairs)}."
-            )
+            drug_clause = f" CPIC Level A pair(s) for this call: {', '.join(pairs)}."
             citation = CPIC_CITATION
         elif gene.drugs:
-            drug_clause = (
-                f" Drugs reported for this gene: {', '.join(gene.drugs[:6])}."
-            )
+            drug_clause = f" Drugs reported for this gene: {', '.join(gene.drugs[:6])}."
             citation = PHARMCAT_CITATION
         else:
             drug_clause = ""
@@ -1362,8 +1351,7 @@ def from_pgx(
 
         rationale = (
             f"{gene.gene} was called as {gene.diplotype or 'an unreported diplotype'}"
-            f", corresponding to {phenotype}."
-            + drug_clause
+            f", corresponding to {phenotype}." + drug_clause
         )
         title = (
             f"{drug_list}: you take this — {gene.gene} is {phenotype}"
@@ -1636,7 +1624,9 @@ TAIL_PERCENTILE = 10.0
 def _ordinal(value: float) -> str:
     """Format a percentile as 1st/2nd/3rd/4th, including the 11-13 exceptions."""
     n = int(round(value))
-    suffix = "th" if 11 <= (n % 100) <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    suffix = (
+        "th" if 11 <= (n % 100) <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    )
     return f"{n}{suffix}"
 
 
@@ -1966,8 +1956,7 @@ def _relative_sex_mismatch_recommendations(
         out.append(
             Recommendation(
                 title=(
-                    f"The sample given as the {check.relation} does not look "
-                    f"{expected}"
+                    f"The sample given as the {check.relation} does not look {expected}"
                 ),
                 action=(
                     f"Check you supplied the right file for the {check.relation} "

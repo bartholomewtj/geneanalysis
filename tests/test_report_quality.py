@@ -140,7 +140,6 @@ class TestCheck01:
     ):
         look = _section(ctx, "look-into-this")
         refs = {item["ref"] for item in look["items"]}
-        labels = " ".join(item["label"] for item in look["items"])
         common = next(c for c in result.clinical if c.rsid == _COMMON_RSID)
         rare = next(c for c in result.clinical if c.rsid == _RARE_RSID)
         carrier = next(c for c in result.clinical if c.rsid == _CARRIER_RSID)
@@ -224,8 +223,16 @@ class TestCheck04:
 
     def test_named_gap_and_reference_genotype(self, ctx, html, md):
         nutrition = _section(ctx, "chapter-nutrition")
-        names_untested = [item["label"] for item in nutrition["items"] if item["kind"] == "catalogue_untested"]
-        names_also = [item["label"] for item in nutrition["items"] if item["kind"] == "catalogue_also"]
+        names_untested = [
+            item["label"]
+            for item in nutrition["items"]
+            if item["kind"] == "catalogue_untested"
+        ]
+        names_also = [
+            item["label"]
+            for item in nutrition["items"]
+            if item["kind"] == "catalogue_also"
+        ]
         assert _NAMED_UNTESTED in names_untested
         assert _USUAL_VARIANT in names_also
 
@@ -239,17 +246,11 @@ class TestCheck04:
         assert f"Also checked, usual result: {_USUAL_VARIANT}" in md
         assert f"Could not be checked on this input: {_NAMED_UNTESTED}" in md
 
-        cards = [
-            item for item in nutrition["items"] if item["kind"] == "card"
-        ]
+        cards = [item for item in nutrition["items"] if item["kind"] == "card"]
         assert all(item["label"] != _USUAL_VARIANT for item in cards)
-        assert all(
-            c["finding"].name != _USUAL_VARIANT for c in ctx["genotype_cards"]
-        )
+        assert all(c["finding"].name != _USUAL_VARIANT for c in ctx["genotype_cards"])
         # Reference-genotype entry is a one-liner, not a genotype card heading.
-        assert not re.search(
-            rf"^### .* — {_USUAL_VARIANT}", md, re.MULTILINE
-        )
+        assert not re.search(rf"^### .* — {_USUAL_VARIANT}", md, re.MULTILINE)
 
 
 class TestCheck05:
@@ -271,19 +272,21 @@ class TestCheck06:
         meds = [s for s in ctx["sections"] if s["key"] == "medicines"]
         assert len(meds) == 1
         assert html.count("<h2>Medicines</h2>") == 1
-        assert sum(
-            1 for line in md.splitlines()
-            if _H2_LINE.match(line) and line[3:].strip() == "Medicines"
-        ) == 1
+        assert (
+            sum(
+                1
+                for line in md.splitlines()
+                if _H2_LINE.match(line) and line[3:].strip() == "Medicines"
+            )
+            == 1
+        )
         assert html.count(pgx.REFERENCE_ALLELE_SENTENCE) == 1
         assert md.count(pgx.REFERENCE_ALLELE_SENTENCE) == 1
         assert report_lint.REFERENCE_ALLELE_SENTENCE == pgx.REFERENCE_ALLELE_SENTENCE
 
         tag_genes = {"HLA-B*57:01", "MT-RNR1"}
         for rec in (
-            ctx["quality_actions"]
-            + ctx["medication_actions"]
-            + ctx["discuss_actions"]
+            ctx["quality_actions"] + ctx["medication_actions"] + ctx["discuss_actions"]
         ):
             assert rec.gene not in tag_genes
         for _group, items in ctx["grouped_recommendations"]:
@@ -375,7 +378,9 @@ class TestCheck08:
             assert research not in slice_
 
         rec_genes_and_titles = []
-        for rec in ctx["discuss_actions"] + ctx["quality_actions"] + ctx["medication_actions"]:
+        for rec in (
+            ctx["discuss_actions"] + ctx["quality_actions"] + ctx["medication_actions"]
+        ):
             rec_genes_and_titles.append(rec.title)
             rec_genes_and_titles.append(rec.headline or "")
         for _group, items in ctx["grouped_recommendations"]:
@@ -460,20 +465,24 @@ class TestCheck12:
 class TestCheck13:
     """Chunk 19 / #245: WGS wording does not call the input a chip or array."""
 
-    def test_wgs_template_owned_text_has_no_chip_or_array(self, wgs_result, wgs_html, wgs_md):
+    def test_wgs_template_owned_text_has_no_chip_or_array(
+        self, wgs_result, wgs_html, wgs_md
+    ):
         # Catalogue meaning strings are exempt: if a fixture entry used
         # "chip" or "array" in its own copy, strip those known strings
         # before the search. The current fixture does not.
         known = []
         for finding in wgs_result.panel:
             known.extend(
-                p for p in (
+                p
+                for p in (
                     finding.name,
                     finding.interpretation,
                     finding.story,
                     finding.headline,
                     finding.function,
-                ) if p
+                )
+                if p
             )
         html_text = _visible_text(wgs_html)
         md_text = wgs_md
@@ -489,9 +498,7 @@ class TestCheck14:
 
     def test_briefing_carries_denominator(self, ctx, html, md):
         briefing = " ".join(ctx["briefing"])
-        assert re.search(
-            r"\d+ of \d+ medicine genes? could be read", briefing
-        )
+        assert re.search(r"\d+ of \d+ medicine genes? could be read", briefing)
         assert "could not be read from this input" in briefing
         assert "untested" in briefing
         for text in (html, md):

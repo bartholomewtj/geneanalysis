@@ -23,9 +23,9 @@ from gene_analyser.models import (
     PanelFinding,
     PanelStatus,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
     SexAtBirth,
 )
 
@@ -393,7 +393,9 @@ def html_section_slices(html: str) -> dict[str, str]:
         if briefing_m:
             positions.append((sid, briefing_m.start()))
             continue
-        details_m = re.search(rf'<details class="report-section" id="{re.escape(sid)}"', html)
+        details_m = re.search(
+            rf'<details class="report-section" id="{re.escape(sid)}"', html
+        )
         if details_m:
             positions.append((sid, details_m.start()))
 
@@ -409,7 +411,7 @@ def html_section_slices(html: str) -> dict[str, str]:
 
 def markdown_section_slices(md: str) -> dict[str, str]:
     """Return {heading_label: slice_content} split on '^## ' in rendered Markdown."""
-    matches = list(re.finditer(r'^##\s+(.+)$', md, re.MULTILINE))
+    matches = list(re.finditer(r"^##\s+(.+)$", md, re.MULTILINE))
     slices: dict[str, str] = {}
     for i, match in enumerate(matches):
         label = match.group(1).strip()
@@ -421,8 +423,8 @@ def markdown_section_slices(md: str) -> dict[str, str]:
 
 def identifiers(text: str) -> set[str]:
     """Extract rsIDs, PGS IDs, and gene symbols from a text block."""
-    ids = set(re.findall(r'\b(rs\d+|PGS\d+)\b', text))
-    genes = re.findall(r'<code>([A-Z0-9_-]+)</code>|`([A-Z0-9_-]+)`', text)
+    ids = set(re.findall(r"\b(rs\d+|PGS\d+)\b", text))
+    genes = re.findall(r"<code>([A-Z0-9_-]+)</code>|`([A-Z0-9_-]+)`", text)
     for g1, g2 in genes:
         symbol = g1 or g2
         if symbol:
@@ -437,4 +439,5 @@ def shared_caveat_counts(text: str) -> dict[str, int]:
     A value above 1 means a caveat is being repeated per card again.
     """
     from gene_analyser import recommend
+
     return {c: text.count(c) for c in recommend.SHARED_CAVEATS}

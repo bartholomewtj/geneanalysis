@@ -29,13 +29,12 @@ import logging
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-
 from typing import TYPE_CHECKING, TypedDict
+
 from jinja2 import Environment, FileSystemLoader
 
 from . import atomicio, carrier, medications, recommend
 from .actionability import Actionability
-from .recommend import RecommendationProvenance
 from .categories import (
     category_for_clinical,
     category_for_panel,
@@ -46,47 +45,48 @@ from .config import Settings
 from .models import (
     CATEGORY_LABELS,
     CATEGORY_ORDER,
+    PGS_BROAD_ANCESTRY,
     TOPIC_LABELS,
     AnalysisResult,
+    AncestryResult,
     Category,
+    ClinicalFinding,
     GenotypeOrigin,
     PanelFinding,
     PanelStatus,
     PgxFinding,
     PRSFinding,
-    PGS_BROAD_ANCESTRY,
-    AncestryResult,
     SourceKind,
 )
-from .source_words import SourceWords, source_words
+from .recommend import RecommendationProvenance
 from .results import MT_QC_UNAVAILABLE_TEXT, is_mt_chrom
+from .source_words import SourceWords, source_words
 
 if TYPE_CHECKING:
     from .prs import PrsTraitGroup
 from .sex_applicability import applies_to_sample, sex_withhold_reason
 
-
 logger = logging.getLogger(__name__)
 
 
 class SectionItem(TypedDict):
-    kind: str          # "card" | "clinical" | "artifact" | "prs" | "pgx" | ...
-    ref: str | None    # rsID, PGS id, gene, chromosome, or None when the item
-                       # has no identifier (a sentence, a tile, a sub-block)
-    label: str         # human-readable, for test failure messages only
+    kind: str  # "card" | "clinical" | "artifact" | "prs" | "pgx" | ...
+    ref: str | None  # rsID, PGS id, gene, chromosome, or None when the item
+    # has no identifier (a sentence, a tile, a sub-block)
+    label: str  # human-readable, for test failure messages only
 
 
 class Section(TypedDict):
-    key: str               # stable slug; also the HTML anchor
-    label: str             # the H2 both formats print
-    anchor: str            # == key today; keep the field, templates use it
-    kind: str              # dispatch key for the templates (below)
+    key: str  # stable slug; also the HTML anchor
+    label: str  # the H2 both formats print
+    anchor: str  # == key today; keep the field, templates use it
+    kind: str  # dispatch key for the templates (below)
     open_by_default: bool
-    section: dict | None   # the underlying category dict for chapter kinds
+    section: dict | None  # the underlying category dict for chapter kinds
     items: list[SectionItem]
-    count: int             # == len(items)
-    empty: bool            # count == 0
-    always_show: bool      # rendered even when empty
+    count: int  # == len(items)
+    empty: bool  # count == 0
+    always_show: bool  # rendered even when empty
 
 
 def _chapter_items(section: dict) -> list[SectionItem]:
@@ -94,19 +94,39 @@ def _chapter_items(section: dict) -> list[SectionItem]:
     for card in section.get("genotype_cards", []):
         f = card["finding"]
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="card", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(kind="card", ref=ref, label=getattr(f, "name", "") or str(ref))
+        )
     for c in section.get("measured_clinical", []):
         ref = getattr(c, "rsid", None) or f"{c.chrom}:{c.pos}"
-        items.append(SectionItem(kind="clinical", ref=ref, label=getattr(c, "gene", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="clinical", ref=ref, label=getattr(c, "gene", "") or str(ref)
+            )
+        )
     for c in section.get("artifact_clinical", []):
         ref = getattr(c, "rsid", None) or f"{c.chrom}:{c.pos}"
-        items.append(SectionItem(kind="artifact", ref=ref, label=getattr(c, "gene", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="artifact", ref=ref, label=getattr(c, "gene", "") or str(ref)
+            )
+        )
     for c in section.get("imputed_clinical", []):
         ref = getattr(c, "rsid", None) or f"{c.chrom}:{c.pos}"
-        items.append(SectionItem(kind="imputed_clinical", ref=ref, label=getattr(c, "gene", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="imputed_clinical",
+                ref=ref,
+                label=getattr(c, "gene", "") or str(ref),
+            )
+        )
     for row in section.get("prs_rows", []):
         primary = row["primary"]
-        items.append(SectionItem(kind="prs", ref=primary.pgs_id, label=row.get("trait", primary.pgs_id)))
+        items.append(
+            SectionItem(
+                kind="prs", ref=primary.pgs_id, label=row.get("trait", primary.pgs_id)
+            )
+        )
     for g in section.get("callable_pgx", []):
         items.append(SectionItem(kind="pgx", ref=g.gene, label=g.gene))
     for g in section.get("tagged_pgx", []):
@@ -115,19 +135,43 @@ def _chapter_items(section: dict) -> list[SectionItem]:
         items.append(SectionItem(kind="pgx", ref=g.gene, label=g.gene))
     for f in section.get("panel_exceptions", []):
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="catalogue", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="catalogue", ref=ref, label=getattr(f, "name", "") or str(ref)
+            )
+        )
     for f in section.get("panel_imputed", []):
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="catalogue_imputed", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="catalogue_imputed",
+                ref=ref,
+                label=getattr(f, "name", "") or str(ref),
+            )
+        )
     for f in section.get("also_checked", []):
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="catalogue_also", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="catalogue_also", ref=ref, label=getattr(f, "name", "") or str(ref)
+            )
+        )
     for f in section.get("could_not_check", []):
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="catalogue_untested", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="catalogue_untested",
+                ref=ref,
+                label=getattr(f, "name", "") or str(ref),
+            )
+        )
     for f in section.get("curiosity", []):
         ref = getattr(f, "rsid", None) or getattr(f, "name", None)
-        items.append(SectionItem(kind="curiosity", ref=ref, label=getattr(f, "name", "") or str(ref)))
+        items.append(
+            SectionItem(
+                kind="curiosity", ref=ref, label=getattr(f, "name", "") or str(ref)
+            )
+        )
     return items
 
 
@@ -140,12 +184,22 @@ def _prs_notes(reportable, ancestry):
     from .prs import group_prs_by_trait
 
     notes = {p.pgs_id: {"tag": "", "caveat": "", "pair": ""} for p in reportable}
-    labels = {"matched": "ancestry-matched model", "multi": "multi-ancestry model", "mismatched": "ancestry-mismatched model"}
+    labels = {
+        "matched": "ancestry-matched model",
+        "multi": "multi-ancestry model",
+        "mismatched": "ancestry-mismatched model",
+    }
     for p in reportable:
         notes[p.pgs_id]["tag"] = labels.get(p.ancestry_match, "")
-        if p.ancestry_match == "mismatched" and ancestry and ancestry.superpopulation in PGS_BROAD_ANCESTRY:
+        if (
+            p.ancestry_match == "mismatched"
+            and ancestry
+            and ancestry.superpopulation in PGS_BROAD_ANCESTRY
+        ):
             sample = PGS_BROAD_ANCESTRY[ancestry.superpopulation]
-            notes[p.pgs_id]["caveat"] = f"Trained in {p.dev_ancestry or 'other'} cohorts; your inferred ancestry is {sample} — the percentile may be miscalibrated."
+            notes[p.pgs_id]["caveat"] = (
+                f"Trained in {p.dev_ancestry or 'other'} cohorts; your inferred ancestry is {sample} — the percentile may be miscalibrated."
+            )
     for group in group_prs_by_trait(reportable):
         pcts = [f.percentile for f in group.findings if f.percentile is not None]
         if len(pcts) >= 2:
@@ -155,6 +209,7 @@ def _prs_notes(reportable, ancestry):
                 f"Model choice, not your DNA, accounts for the difference."
             )
     return notes
+
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 
@@ -167,7 +222,7 @@ GP_HANDOFF_LIMIT = 3
 # The sentence every template prints when `provenance.synthetic` is set. It is
 # duplicated as a literal in each of the three templates rather than passed
 # through the context, the same way the medical disclaimer is, and
-# `tests/test_report.py` asserts the copies agree.
+# `tests/test_report_layout.py` asserts the copies agree.
 #
 # It is load-bearing beyond the page: `scripts/hooks/pre-commit` greps for this
 # exact string when deciding whether an artifact staged under docs/demo/ may be
@@ -179,9 +234,7 @@ GP_TEST_NUCLEAR = (
     "Confirmatory test that settles this: targeted variant confirmation "
     "in an accredited laboratory"
 )
-GP_TEST_MT = (
-    "Confirmatory test that settles this: mitochondrial DNA sequencing"
-)
+GP_TEST_MT = "Confirmatory test that settles this: mitochondrial DNA sequencing"
 
 
 def gp_confirmatory_test_line(finding) -> str:
@@ -191,7 +244,9 @@ def gp_confirmatory_test_line(finding) -> str:
     """
     from .results import is_mt_chrom
 
-    return GP_TEST_MT if is_mt_chrom(getattr(finding, "chrom", None)) else GP_TEST_NUCLEAR
+    return (
+        GP_TEST_MT if is_mt_chrom(getattr(finding, "chrom", None)) else GP_TEST_NUCLEAR
+    )
 
 
 # Characters that let external text restructure a Markdown document, plus the
@@ -275,10 +330,8 @@ def population_frequency_text(finding, group=None) -> str:
             group_af = by_group.get(group)
             if group_af is not None:
                 label = GNOMAD_GROUP_LABEL.get(group, group)
-                extra = (
-                    f"; {'%.2g' % group_af} in gnomAD's {label} group"
-                )
-        return f"{'%.2g' % af} ({source}{extra})"
+                extra = f"; {group_af:.2g} in gnomAD's {label} group"
+        return f"{af:.2g} ({source}{extra})"
     consulted = "ExAC, 1000 Genomes and ESP"
     caveat = getattr(finding, "frequency_caveat", None) or ""
     if "gnomAD" in caveat:
@@ -306,9 +359,7 @@ def plain_significance(clnsig: str | None) -> str:
     return text or "—"
 
 
-def short_gap_reason(
-    rationale: str | None, words: SourceWords | None = None
-) -> str:
+def short_gap_reason(rationale: str | None, words: SourceWords | None = None) -> str:
     """One-line why a gene could not be called. Full text stays on the record."""
     if words is None:
         words = source_words(SourceKind.ARRAY)
@@ -370,10 +421,7 @@ def card_drug_list(drugs, limit: int = CARD_DRUG_LIMIT) -> str:
     if len(names) <= limit:
         return "; ".join(names)
     extra = len(names) - limit
-    return (
-        "; ".join(names[:limit])
-        + f" and {extra} more (full list in report.html)"
-    )
+    return "; ".join(names[:limit]) + f" and {extra} more (full list in report.html)"
 
 
 def strip_reference_allele_sentence(reason: str | None) -> str:
@@ -381,6 +429,7 @@ def strip_reference_allele_sentence(reason: str | None) -> str:
     if not reason:
         return ""
     from .pgx import REFERENCE_ALLELE_SENTENCE
+
     cleaned = reason.replace(f"{REFERENCE_ALLELE_SENTENCE} ", "")
     cleaned = cleaned.replace(f" {REFERENCE_ALLELE_SENTENCE}", "")
     cleaned = cleaned.replace(REFERENCE_ALLELE_SENTENCE, "")
@@ -516,7 +565,9 @@ def _deduped_panel(result: AnalysisResult) -> tuple[list, dict[str, str]]:
     ClinVar is the higher authority. The catalogue still supplies the
     genotype-specific sentence, attached by rsID for the template.
     """
-    clinvar_rsids = {c.rsid for c in result.clinical if c.rsid and c.evidence_tier != "limited"}
+    clinvar_rsids = {
+        c.rsid for c in result.clinical if c.rsid and c.evidence_tier != "limited"
+    }
     extra_text: dict[str, str] = {}
     kept = []
     for finding in result.panel:
@@ -579,8 +630,7 @@ def _chapter_has_content(section: dict) -> bool:
     if section.get("genotype_cards"):
         return True
     measured_curiosity = [
-        f for f in section["curiosity"]
-        if f.status is not PanelStatus.NOT_ON_CHIP
+        f for f in section["curiosity"] if f.status is not PanelStatus.NOT_ON_CHIP
     ]
     return bool(measured_curiosity)
 
@@ -757,12 +807,8 @@ def _group_categories(
         bucket["haplogroups"] = (
             result.haplogroups if cat is HAPLOGROUP_SECTION else None
         )
-        scored_panel = [
-            f for f in bucket["panel"] if f.status is PanelStatus.MEASURED
-        ]
-        bucket["panel_typical"] = [
-            f for f in scored_panel if _is_typical_catalogue(f)
-        ]
+        scored_panel = [f for f in bucket["panel"] if f.status is PanelStatus.MEASURED]
+        bucket["panel_typical"] = [f for f in scored_panel if _is_typical_catalogue(f)]
         bucket["panel_exceptions"] = [
             f for f in scored_panel if not _is_typical_catalogue(f)
         ]
@@ -773,8 +819,7 @@ def _group_categories(
             f for f in bucket["panel"] if f.status is PanelStatus.UNRESOLVED
         ]
         bucket["also_checked"] = [
-            f for f in bucket["panel_typical"]
-            if f.named or has_snp_story(f)
+            f for f in bucket["panel_typical"] if f.named or has_snp_story(f)
         ]
         bucket["also_checked"].sort(key=lambda f: f.name)
         also_checked_ids = {id(f) for f in bucket["also_checked"]}
@@ -785,7 +830,8 @@ def _group_categories(
             id(f) for f in bucket["panel_unresolved"] if has_snp_story(f)
         }
         bucket["could_not_check"] = [
-            f for f in bucket["panel_not_on_chip"] + bucket["panel_unresolved"]
+            f
+            for f in bucket["panel_not_on_chip"] + bucket["panel_unresolved"]
             if f.named and id(f) not in unresolved_cards
         ]
         bucket["could_not_check"].sort(key=lambda f: f.name)
@@ -796,24 +842,28 @@ def _group_categories(
             f for f in bucket["curiosity"] if not _is_typical_catalogue(f)
         ]
         measured_curiosity = [
-            f for f in bucket["curiosity"]
-            if f.status is not PanelStatus.NOT_ON_CHIP
+            f for f in bucket["curiosity"] if f.status is not PanelStatus.NOT_ON_CHIP
         ]
-        has_rows = any(
-            bucket[key]
-            for key in (
-                "measured_clinical",
-                "imputed_clinical",
-                "artifact_clinical",
-                "prs",
-                "callable_pgx",
-                "uncallable_pgx",
-                "tagged_pgx",
-                "panel_typical",
-                "panel_exceptions",
-                "panel_imputed",
+        has_rows = (
+            any(
+                bucket[key]
+                for key in (
+                    "measured_clinical",
+                    "imputed_clinical",
+                    "artifact_clinical",
+                    "prs",
+                    "callable_pgx",
+                    "uncallable_pgx",
+                    "tagged_pgx",
+                    "panel_typical",
+                    "panel_exceptions",
+                    "panel_imputed",
+                )
             )
-        ) or bool(measured_curiosity) or bool(bucket["haplogroups"]) or bool(bucket["could_not_check"])
+            or bool(measured_curiosity)
+            or bool(bucket["haplogroups"])
+            or bool(bucket["could_not_check"])
+        )
         # Data quality always has the input-stats block, so it is never
         # the empty-category sentence — an empty QC section would hide
         # the assembly and contamination lines.
@@ -841,7 +891,7 @@ def withheld_reason(
     """
     if sample_sex is not None and not applies_to_sample(finding.trait, sample_sex):
         return sex_withhold_reason(finding.trait)
-    if not finding.has_coverage_diagnostics:
+    if not finding.has_coverage_diagnostics or finding.weight_mass_coverage is None:
         return (
             "arrived without coverage figures, so it cannot be graded at all "
             "(no weight-mass coverage or fill counts)"
@@ -902,8 +952,8 @@ def _is_notable_pgx(gene: PgxFinding) -> bool:
         return not pgx.is_genotype_keyed_typical(gene)
     if recommend._is_normal_pgx(gene):
         return False
-    phenotype = (gene.phenotype or "").strip().lower().replace(
-        "metaboliser", "metabolizer"
+    phenotype = (
+        (gene.phenotype or "").strip().lower().replace("metaboliser", "metabolizer")
     )
     return any(marker in phenotype for marker in _NOTABLE_PGX_MARKERS)
 
@@ -979,8 +1029,7 @@ def found_line(rec, clinical_by_ref: dict, pgx_by_gene: dict) -> str:
         gene = finding.gene or "this gene"
         significance = plain_significance(finding.clinical_significance)
         return (
-            f"{copies} of a variant in {gene}. "
-            f"ClinVar classifies it as {significance}."
+            f"{copies} of a variant in {gene}. ClinVar classifies it as {significance}."
         )
     pgx = pgx_by_gene.get(rec.gene or "") or pgx_by_gene.get(rec.finding_ref)
     if pgx is None or pgx.uncallable_reason or getattr(pgx, "tag_negative", None):
@@ -1136,7 +1185,14 @@ def _is_genotype_card(finding: PanelFinding) -> bool:
 
 
 def catalogue_search_text(finding: PanelFinding) -> str:
-    parts = [finding.gene, finding.rsid, finding.id, finding.name, finding.headline, finding.story]
+    parts = [
+        finding.gene,
+        finding.rsid,
+        finding.id,
+        finding.name,
+        finding.headline,
+        finding.story,
+    ]
     return " ".join(dict.fromkeys(p for p in parts if p)).lower()
 
 
@@ -1180,11 +1236,7 @@ def drug_index_priority_rows(
     rows: list[dict], notable_genes: set[str] | None = None
 ) -> list[dict]:
     """Lead drug-index subset: called and tagged rows only."""
-    return [
-        row
-        for row in rows
-        if row["status"] in ("called", "tagged")
-    ]
+    return [row for row in rows if row["status"] in ("called", "tagged")]
 
 
 def _list_phrase(items: list[str]) -> str:
@@ -1281,15 +1333,9 @@ def briefing_sentences(
                     "non-typical metaboliser result."
                 )
 
-    family = [
-        r
-        for r in worth_acting_on
-        if r.category is recommend.Category.FAMILY
-    ]
+    family = [r for r in worth_acting_on if r.category is recommend.Category.FAMILY]
     confirm = [
-        r
-        for r in worth_acting_on
-        if r.category is recommend.Category.CONFIRMATORY
+        r for r in worth_acting_on if r.category is recommend.Category.CONFIRMATORY
     ]
     if confirm:
         sentences.append(
@@ -1473,13 +1519,15 @@ def ancestry_composition(ancestry: AncestryResult | None) -> dict | None:
         percent_text = f"{fraction * 100:.0f}%"
         if percent_text == "0%":
             continue
-        rows.append({
-            "code": code,
-            "label": PGS_BROAD_ANCESTRY.get(code.upper(), code),
-            "fraction": fraction,
-            "percent_text": percent_text,
-            "bar_width": round(fraction * 100, 1),
-        })
+        rows.append(
+            {
+                "code": code,
+                "label": PGS_BROAD_ANCESTRY.get(code.upper(), code),
+                "fraction": fraction,
+                "percent_text": percent_text,
+                "bar_width": round(fraction * 100, 1),
+            }
+        )
     if not rows:
         return _no_composition_estimate()
 
@@ -1494,13 +1542,14 @@ def ancestry_composition(ancestry: AncestryResult | None) -> dict | None:
     }
 
 
-def build_context(result: AnalysisResult, settings: Settings, *, limited: bool = False) -> dict:
+def build_context(
+    result: AnalysisResult, settings: Settings, *, limited: bool = False
+) -> dict:
     """Assemble the render context shared by both output formats."""
     from . import pgx
     from .pgx import REFERENCE_ALLELE_SENTENCE
-    words = source_words(
-        result.provenance.source_kind, imputed=bool(result.imputation)
-    )
+
+    words = source_words(result.provenance.source_kind, imputed=bool(result.imputation))
     imputation_ran = bool(result.imputation)
     rendered_at = _utc_now()
     # `analysed_at` records when the data was analysed; `rendered_at` is now.
@@ -1558,9 +1607,7 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     # same caveat in memory so both formats say the call was never checked;
     # `ok` and `noisy` results must not get it. `noisy` routing happens in
     # `results.load_result`, which sets artifact_reason instead.
-    mt_qc_status = (
-        result.haplogroups.mt_qc_status if result.haplogroups else "not_run"
-    )
+    mt_qc_status = result.haplogroups.mt_qc_status if result.haplogroups else "not_run"
     mt_qc_unavailable = mt_qc_status == "not_run"
     if mt_qc_unavailable:
         mt_variant_refs = {
@@ -1575,9 +1622,7 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
         }
         if mt_variant_refs:
             recommendations = [
-                r.model_copy(
-                    update={"caveats": [*r.caveats, MT_QC_UNAVAILABLE_TEXT]}
-                )
+                r.model_copy(update={"caveats": [*r.caveats, MT_QC_UNAVAILABLE_TEXT]})
                 if r.finding_ref in mt_variant_refs
                 else r
                 for r in recommendations
@@ -1594,11 +1639,35 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
         for r in recommendations
     ]
 
-    measured_clinical = [c for c in result.clinical if c.origin is not GenotypeOrigin.IMPUTED and not c.is_suspected_artifact and c.evidence_tier != "limited"]
-    imputed_clinical = [c for c in result.clinical if c.origin is GenotypeOrigin.IMPUTED and not c.is_suspected_artifact and c.evidence_tier != "limited"]
-    limited_clinical = [c for c in result.clinical if c.evidence_tier == "limited" and not c.is_suspected_artifact]
-    limited_artifact_clinical = [c for c in result.clinical if c.evidence_tier == "limited" and c.is_suspected_artifact]
-    artifact_clinical = [c for c in result.clinical if c.is_suspected_artifact and c.evidence_tier != "limited"]
+    measured_clinical = [
+        c
+        for c in result.clinical
+        if c.origin is not GenotypeOrigin.IMPUTED
+        and not c.is_suspected_artifact
+        and c.evidence_tier != "limited"
+    ]
+    imputed_clinical = [
+        c
+        for c in result.clinical
+        if c.origin is GenotypeOrigin.IMPUTED
+        and not c.is_suspected_artifact
+        and c.evidence_tier != "limited"
+    ]
+    limited_clinical = [
+        c
+        for c in result.clinical
+        if c.evidence_tier == "limited" and not c.is_suspected_artifact
+    ]
+    limited_artifact_clinical = [
+        c
+        for c in result.clinical
+        if c.evidence_tier == "limited" and c.is_suspected_artifact
+    ]
+    artifact_clinical = [
+        c
+        for c in result.clinical
+        if c.is_suspected_artifact and c.evidence_tier != "limited"
+    ]
     # The artefact-rate sentence describes homozygous pathogenic calls
     # specifically (issue #230): single-copy (hemizygous, homoplasmic — and
     # with it, noisy-MT) artifacts do not inflate a count that exists to
@@ -1606,7 +1675,10 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     homozygous_artifact_count = sum(
         1 for c in artifact_clinical if c.zygosity == "homozygous_alt"
     )
-    carrier_coverage = carrier.with_finding_counts(result.carrier_coverage, [c for c in result.clinical if c.evidence_tier != "limited"])
+    carrier_coverage = carrier.with_finding_counts(
+        result.carrier_coverage,
+        [c for c in result.clinical if c.evidence_tier != "limited"],
+    )
     tagged_pgx = [g for g in result.pgx if g.tagged]
     callable_pgx = [g for g in result.pgx if not g.uncallable_reason and not g.tagged]
     uncallable_pgx = [g for g in result.pgx if g.uncallable_reason]
@@ -1625,14 +1697,15 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     all_pgx_drugs: list[str] = []
     for g in result.pgx:
         all_pgx_drugs.extend(g.drugs)
-    unmatched_medications = (
-        medications.unmatched(taken, all_pgx_drugs) if taken else []
-    )
+    unmatched_medications = medications.unmatched(taken, all_pgx_drugs) if taken else []
     # Empty when there is no profile, so every `{% if taken_drugs... %}` guard
     # in the templates is false and both formats render exactly as they did
     # before this field existed.
     taken_drugs = (
-        {g.gene: [m.drug for m in medications.match(taken, g.drugs)] for g in result.pgx}
+        {
+            g.gene: [m.drug for m in medications.match(taken, g.drugs)]
+            for g in result.pgx
+        }
         if taken
         else {}
     )
@@ -1658,9 +1731,7 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
         if r.provenance is RecommendationProvenance.DEMOGRAPHIC
     ]
     genetic_recommendations = [
-        r
-        for r in recommendations
-        if r.provenance is RecommendationProvenance.GENOMIC
+        r for r in recommendations if r.provenance is RecommendationProvenance.GENOMIC
     ]
     worth_acting_on = [
         r
@@ -1738,7 +1809,9 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
         and r.finding_ref == "profile"
     ]
     profile_no_action = [r for r in profile_med_items if _action_says_none(r)]
-    profile_med_items = [r for r in profile_med_items if id(r) not in {id(x) for x in profile_no_action}]
+    profile_med_items = [
+        r for r in profile_med_items if id(r) not in {id(x) for x in profile_no_action}
+    ]
     for rec in profile_no_action:
         if id(rec) not in no_action_ids:
             no_action_notes.append(rec)
@@ -1746,14 +1819,11 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     quality_actions = [
         r for r in worth_acting_on if r.category is recommend.Category.DATA_QUALITY
     ]
-    medication_actions = (
-        [
-            r
-            for r in worth_acting_on
-            if r.category is recommend.Category.CURRENT_MEDICATIONS
-        ]
-        + profile_med_items
-    )
+    medication_actions = [
+        r
+        for r in worth_acting_on
+        if r.category is recommend.Category.CURRENT_MEDICATIONS
+    ] + profile_med_items
     other_actions = [
         r
         for r in worth_acting_on
@@ -1806,15 +1876,12 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     guideline_shared_caveats = shared_caveat_note(
         guideline_recommendations, result.provenance.source_kind
     )
-    notable_pgx_genes = {g.gene for g in callable_pgx if _is_notable_pgx(g)}
     drug_index = drug_index_rows(result.pgx, taken, words)
     drug_index_lead = drug_index_priority_rows(drug_index)
     drug_index_summary = drug_index_summary_sentence(
         len(callable_pgx), len(tagged_pgx), len(uncallable_pgx), words
     )
-    pgx_card_summary = pgx_card_summary_lines(
-        callable_pgx, tagged_pgx, uncallable_pgx
-    )
+    pgx_card_summary = pgx_card_summary_lines(callable_pgx, tagged_pgx, uncallable_pgx)
     catalogue_checked = sum(
         len(section["panel_typical"]) + len(section["panel_exceptions"])
         for section in categories
@@ -1827,15 +1894,28 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     panel_imputed = [f for f in panel_findings if f.status is PanelStatus.IMPUTED]
     measured_panel = [f for f in panel_findings if f.status is PanelStatus.MEASURED]
     card_findings = [f for f in panel_findings if _is_genotype_card(f)]
-    genotype_cards = [{"finding": f, "noteworthy": is_noteworthy_catalogue(f)} for f in card_findings]
+    genotype_cards = [
+        {"finding": f, "noteworthy": is_noteworthy_catalogue(f)} for f in card_findings
+    ]
     genotype_cards.sort(key=_card_sort_key)
     for section in categories:
         section["genotype_cards"] = [
             c for c in genotype_cards if c["finding"].category is section["category"]
         ]
     genotype_rows = [f for f in measured_panel if not has_snp_story(f)]
-    genotype_unmeasured = [f for f in panel_findings if f.status not in (PanelStatus.MEASURED, PanelStatus.IMPUTED)]
-    topic_packs = [{"key": key, "label": label, "cards": [c for c in genotype_cards if key in c["finding"].topics]} for key, label in TOPIC_LABELS.items()]
+    genotype_unmeasured = [
+        f
+        for f in panel_findings
+        if f.status not in (PanelStatus.MEASURED, PanelStatus.IMPUTED)
+    ]
+    topic_packs = [
+        {
+            "key": key,
+            "label": label,
+            "cards": [c for c in genotype_cards if key in c["finding"].topics],
+        }
+        for key, label in TOPIC_LABELS.items()
+    ]
     tail_prs = [
         p
         for p in reportable
@@ -1886,7 +1966,13 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     has_medicines = (
         (not result.pgx)
         or _chapter_has_content(medicines_section)
-        or bool(callable_pgx or tagged_pgx or uncallable_pgx or typical_pgx_genes or unusable_pgx_genes)
+        or bool(
+            callable_pgx
+            or tagged_pgx
+            or uncallable_pgx
+            or typical_pgx_genes
+            or unusable_pgx_genes
+        )
     )
     has_carrier = bool(carrier_coverage) or _chapter_has_content(carrier_section)
     has_ancestry = bool(result.haplogroups or result.ancestry)
@@ -1902,49 +1988,68 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     )
 
     quality_tiles: list[dict[str, str]] = [
-        {"label": "Variants in the export", "value": f"{result.provenance.snp_count:,}"},
+        {
+            "label": "Variants in the export",
+            "value": f"{result.provenance.snp_count:,}",
+        },
     ]
     if result.provenance.duplicate_positions_removed:
-        quality_tiles.append({
-            "label": "Variants analysed",
-            "value": f"{(result.provenance.snp_count - result.provenance.duplicate_positions_removed):,}",
-        })
+        quality_tiles.append(
+            {
+                "label": "Variants analysed",
+                "value": f"{(result.provenance.snp_count - result.provenance.duplicate_positions_removed):,}",
+            }
+        )
     if result.imputation:
-        quality_tiles.append({
-            "label": "After imputation",
-            "value": f"{result.imputation.total_retained:,}",
-        })
+        quality_tiles.append(
+            {
+                "label": "After imputation",
+                "value": f"{result.imputation.total_retained:,}",
+            }
+        )
         density_gain = result.imputation.density_gain or 0
-        quality_tiles.append({
-            "label": "Density gain",
-            "value": f"{density_gain:.0f}\u00d7",
-        })
-        quality_tiles.append({
-            "label": "Filled-in DNA kept",
-            "value": f"{result.imputation.total_retained:,} (DR2 \u2265 {result.imputation.min_dr2})",
-        })
+        quality_tiles.append(
+            {
+                "label": "Density gain",
+                "value": f"{density_gain:.0f}\u00d7",
+            }
+        )
+        quality_tiles.append(
+            {
+                "label": "Filled-in DNA kept",
+                "value": f"{result.imputation.total_retained:,} (DR2 \u2265 {result.imputation.min_dr2})",
+            }
+        )
     elif words.filled_in_not_run_tile:
-        quality_tiles.append({
-            "label": "Filled-in DNA",
-            "value": words.filled_in_not_run_tile,
-        })
+        quality_tiles.append(
+            {
+                "label": "Filled-in DNA",
+                "value": words.filled_in_not_run_tile,
+            }
+        )
     build_val = f"GRCh{result.provenance.build_final}"
     if result.provenance.build_detected:
         build_val += " (guessed from variant positions)"
-    quality_tiles.append({
-        "label": "Genome build",
-        "value": build_val,
-    })
+    quality_tiles.append(
+        {
+            "label": "Genome build",
+            "value": build_val,
+        }
+    )
     if result.provenance.chip:
-        quality_tiles.append({
-            "label": "Chip",
-            "value": str(result.provenance.chip),
-        })
+        quality_tiles.append(
+            {
+                "label": "Chip",
+                "value": str(result.provenance.chip),
+            }
+        )
     if result.provenance.inferred_sex:
-        quality_tiles.append({
-            "label": "Inferred sex",
-            "value": str(result.provenance.inferred_sex),
-        })
+        quality_tiles.append(
+            {
+                "label": "Inferred sex",
+                "value": str(result.provenance.inferred_sex),
+            }
+        )
 
     build_line = f"Genome build: GRCh{result.provenance.build_final}"
     if result.provenance.build_detected:
@@ -1957,16 +2062,12 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     else:
         variant_line = f"Variants in the export: {result.provenance.snp_count:,}"
     if result.imputation:
-        imputation_line = (
-            f"Filled-in DNA: {result.imputation.total_retained:,} kept (DR2 \u2265 {result.imputation.min_dr2})"
-        )
+        imputation_line = f"Filled-in DNA: {result.imputation.total_retained:,} kept (DR2 \u2265 {result.imputation.min_dr2})"
     else:
         imputation_line = words.filled_in_not_run_line
     if result.ancestry:
         cov_pct = f"{result.ancestry.coverage * 100:.0f}%"
-        ancestry_line = (
-            f"Ancestry model coverage: {result.ancestry.n_variants_used:,} sites used ({cov_pct} coverage)"
-        )
+        ancestry_line = f"Ancestry model coverage: {result.ancestry.n_variants_used:,} sites used ({cov_pct} coverage)"
     else:
         ancestry_line = "Ancestry could not be inferred."
     how_made_lines = [build_line, variant_line]
@@ -1978,14 +2079,22 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     imputation_dr2_note = ""
     if result.imputation:
         for c in result.imputation.chromosomes:
-            imputation_rows.append({
-                "chrom": str(c.chrom),
-                "input": f"{c.sites_input:,}" if c.sites_input is not None else "—",
-                "conformed": f"{c.sites_conformed:,}" if c.sites_conformed is not None else "—",
-                "dropped": f"{c.sites_dropped_conform:,}" if c.sites_dropped_conform is not None else "—",
-                "retained": f"{c.sites_retained:,}" if c.sites_retained is not None else "—",
-                "dr2": f"{c.mean_dr2:.3f}" if c.mean_dr2 is not None else "—",
-            })
+            imputation_rows.append(
+                {
+                    "chrom": str(c.chrom),
+                    "input": f"{c.sites_input:,}" if c.sites_input is not None else "—",
+                    "conformed": f"{c.sites_conformed:,}"
+                    if c.sites_conformed is not None
+                    else "—",
+                    "dropped": f"{c.sites_dropped_conform:,}"
+                    if c.sites_dropped_conform is not None
+                    else "—",
+                    "retained": f"{c.sites_retained:,}"
+                    if c.sites_retained is not None
+                    else "—",
+                    "dr2": f"{c.mean_dr2:.3f}" if c.mean_dr2 is not None else "—",
+                }
+            )
         imputation_dr2_note = (
             f"Only the more certain fill-ins were kept (DR2 \u2265 {result.imputation.min_dr2}). "
             "DR2 is how sure that guess is; weaker guesses are dropped so they do not pad the count. "
@@ -1995,10 +2104,12 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
     ancestry_lines: list[dict[str, str]] = []
     if result.ancestry:
         cov_pct = f"{result.ancestry.coverage * 100:.0f}%"
-        ancestry_lines.append({
-            "key": "coverage",
-            "text": f"{result.ancestry.n_variants_used:,} of the model's sites observed ({cov_pct} coverage).",
-        })
+        ancestry_lines.append(
+            {
+                "key": "coverage",
+                "text": f"{result.ancestry.n_variants_used:,} of the model's sites observed ({cov_pct} coverage).",
+            }
+        )
         voting_panels: dict[str, str] = {}
         dropped_panels: list[str] = []
         for p, v in result.ancestry.panel_superpopulations.items():
@@ -2009,42 +2120,56 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
         if len(voting_panels) > 1:
             agreed = len(set(voting_panels.values())) == 1
             status_str = "agreed" if agreed else "disagreed"
-            pairs = ", ".join(f"{panel} \u2192 {pop}" for panel, pop in sorted(voting_panels.items()))
+            pairs = ", ".join(
+                f"{panel} \u2192 {pop}" for panel, pop in sorted(voting_panels.items())
+            )
             fusion_text = f"Fused across {len(voting_panels)} reference panels, which {status_str}: {pairs}."
             if not agreed:
-                fusion_text += " The label above is the fused posterior, not any one panel's call."
-            ancestry_lines.append({
-                "key": "fusion",
-                "text": fusion_text,
-            })
+                fusion_text += (
+                    " The label above is the fused posterior, not any one panel's call."
+                )
+            ancestry_lines.append(
+                {
+                    "key": "fusion",
+                    "text": fusion_text,
+                }
+            )
         for p in sorted(dropped_panels):
-            ancestry_lines.append({
-                "key": "dropped",
-                "text": f"{p} was not fused (coverage below floor).",
-            })
-        ancestry_lines.append({
-            "key": "why",
-            "text": (
-                "Ancestry is reported because it determines which reference population the polygenic "
-                "score percentiles below are computed against \u2014 not as an ancestry product in itself."
-            ),
-        })
-        if not result.ancestry.is_reliable:
-            ancestry_lines.append({
-                "key": "low_coverage",
+            ancestry_lines.append(
+                {
+                    "key": "dropped",
+                    "text": f"{p} was not fused (coverage below floor).",
+                }
+            )
+        ancestry_lines.append(
+            {
+                "key": "why",
                 "text": (
-                    "This call is based on low model coverage, so the percentiles that depend on it "
-                    "should be read as approximate."
+                    "Ancestry is reported because it determines which reference population the polygenic "
+                    "score percentiles below are computed against \u2014 not as an ancestry product in itself."
                 ),
-            })
+            }
+        )
+        if not result.ancestry.is_reliable:
+            ancestry_lines.append(
+                {
+                    "key": "low_coverage",
+                    "text": (
+                        "This call is based on low model coverage, so the percentiles that depend on it "
+                        "should be read as approximate."
+                    ),
+                }
+            )
     else:
-        ancestry_lines.append({
-            "key": "not_inferred",
-            "text": (
-                "Ancestry could not be inferred. Percentiles below fall back to each score's own "
-                "reference distribution and are not matched to this sample's ancestry."
-            ),
-        })
+        ancestry_lines.append(
+            {
+                "key": "not_inferred",
+                "text": (
+                    "Ancestry could not be inferred. Percentiles below fall back to each score's own "
+                    "reference distribution and are not matched to this sample's ancestry."
+                ),
+            }
+        )
 
     mt_qc_lines: list[str] = []
     if result.provenance.heterozygous_mt_count > 0:
@@ -2060,8 +2185,7 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
 
     if briefing:
         in_brief_items = [
-            SectionItem(kind="briefing", ref=None, label=s)
-            for s in briefing
+            SectionItem(kind="briefing", ref=None, label=s) for s in briefing
         ]
         sections.append(
             Section(
@@ -2188,12 +2312,12 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
 
     if has_carrier:
         carrier_items: list[SectionItem] = []
-        for c in carrier_coverage:
+        for cov in carrier_coverage:
             carrier_items.append(
                 SectionItem(
                     kind="carrier_coverage",
-                    ref=c.gene,
-                    label=c.gene,
+                    ref=cov.gene,
+                    label=cov.gene,
                 )
             )
         carrier_items.extend(_chapter_items(carrier_section))
@@ -2478,7 +2602,9 @@ def build_context(result: AnalysisResult, settings: Settings, *, limited: bool =
 def render(result: AnalysisResult, settings: Settings) -> str:
     """Render the report to an HTML string."""
     context = build_context(result, settings)
-    return _environment(autoescape=True).get_template("report.html.j2").render(**context)
+    return (
+        _environment(autoescape=True).get_template("report.html.j2").render(**context)
+    )
 
 
 def render_markdown(result: AnalysisResult, settings: Settings) -> str:
@@ -2487,7 +2613,9 @@ def render_markdown(result: AnalysisResult, settings: Settings) -> str:
     return _environment(autoescape=False).get_template("report.md.j2").render(**context)
 
 
-def write(result: AnalysisResult, settings: Settings, *, out_path: Path | None = None) -> Path:
+def write(
+    result: AnalysisResult, settings: Settings, *, out_path: Path | None = None
+) -> Path:
     """Render and write the HTML report, returning its path."""
     destination = out_path or (
         settings.sample_dir(result.provenance.sample_id) / "report.html"
@@ -2565,7 +2693,9 @@ def write_card(
 def render_gp_card(result: AnalysisResult, settings: Settings) -> str:
     """Render the printable GP card to an HTML string."""
     context = build_context(result, settings)
-    return _environment(autoescape=True).get_template("gp-card.html.j2").render(**context)
+    return (
+        _environment(autoescape=True).get_template("gp-card.html.j2").render(**context)
+    )
 
 
 def write_gp_card(
@@ -2587,7 +2717,9 @@ def write_gp_card(
     )
     context = build_context(result, settings)
     if not context["gp_handoff"]:
-        logger.info("No carrier or confirmatory findings to hand over; GP card not written.")
+        logger.info(
+            "No carrier or confirmatory findings to hand over; GP card not written."
+        )
         if destination.exists():
             destination.unlink()
             logger.warning(

@@ -16,32 +16,33 @@ from gene_analyser.catalogue import (
     palindromic_ids,
     validate,
 )
-from gene_analyser.models import (
-    CATEGORY_ORDER,
-    Category,
-    LIMITED_DOSE_PATTERN,
-    LIMITED_ACTION_PATTERN,
-    LIMITED_BRAND_PATTERN,
-    LimitedEvidence,
-    LimitedNote,
-    TOPIC_KEYS,
-)
-from gene_analyser.recommend import EvidenceGrade, Recommendation, build
 from gene_analyser.config import Settings
 from gene_analyser.models import (
+    CATEGORY_ORDER,
+    LIMITED_ACTION_PATTERN,
+    LIMITED_BRAND_PATTERN,
+    LIMITED_DOSE_PATTERN,
+    TOPIC_KEYS,
     AnalysisResult,
+    Category,
+    LimitedEvidence,
+    LimitedNote,
     PanelFinding,
     PanelStatus,
     Provenance,
 )
+from gene_analyser.recommend import EvidenceGrade, Recommendation, build
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _minimal_entry(**extra):
     data = {
-        "id": "rs1", "name": "Test", "category": "heart_blood",
-        "tier": "supported", "citation": "A paper",
+        "id": "rs1",
+        "name": "Test",
+        "category": "heart_blood",
+        "tier": "supported",
+        "citation": "A paper",
         "grch38": {"chrom": "1", "pos": 1, "ref": "A", "alt": "G"},
         "genotypes": {"0/0": "none", "0/1": "one", "1/1": "two"},
     }
@@ -51,10 +52,18 @@ def _minimal_entry(**extra):
 
 def test_topic_allow_list_is_frozen():
     # Growing this list is deliberate; this exact set makes additions visible.
-    assert TOPIC_KEYS == frozenset({
-        "apoe", "methylation", "vitamin_d_iron", "caffeine_alcohol",
-        "fitness", "weight_blood_sugar", "heart_lipids", "taste",
-    })
+    assert TOPIC_KEYS == frozenset(
+        {
+            "apoe",
+            "methylation",
+            "vitamin_d_iron",
+            "caffeine_alcohol",
+            "fitness",
+            "weight_blood_sugar",
+            "heart_lipids",
+            "taste",
+        }
+    )
 
 
 def test_story_fields_are_optional():
@@ -63,7 +72,13 @@ def test_story_fields_are_optional():
 
 
 def test_story_fields_load_when_present():
-    entry = _minimal_entry(function="Does things", headline="Headline", story="Paper found this.", topics=["fitness"], noteworthy_genotypes=["1/1"])
+    entry = _minimal_entry(
+        function="Does things",
+        headline="Headline",
+        story="Paper found this.",
+        topics=["fitness"],
+        noteworthy_genotypes=["1/1"],
+    )
     assert entry.model_dump()["story"] == "Paper found this."
     assert entry.topics == ["fitness"] and entry.noteworthy_genotypes == ["1/1"]
 
@@ -137,14 +152,19 @@ def test_limited_note_without_citation_is_unrepresentable():
         LimitedNote(text="Discuss a blood test", citation="")
 
 
-@pytest.mark.parametrize("text", ["5000 IU daily", "50 mg", "take 2 g", "a higher dose", "800 micrograms"])
+@pytest.mark.parametrize(
+    "text", ["5000 IU daily", "50 mg", "take 2 g", "a higher dose", "800 micrograms"]
+)
 def test_limited_text_refuses_doses(text):
     assert LIMITED_DOSE_PATTERN.search(text)
     with pytest.raises(ValueError):
         LimitedEvidence(labs=[text])
 
 
-@pytest.mark.parametrize("text", ["start taking it", "stop the supplement", "increase your intake", "avoid it"])
+@pytest.mark.parametrize(
+    "text",
+    ["start taking it", "stop the supplement", "increase your intake", "avoid it"],
+)
 def test_limited_text_refuses_start_stop_change(text):
     with pytest.raises(ValueError):
         LimitedEvidence(labs=[text])
@@ -156,7 +176,14 @@ def test_limited_text_refuses_brand_marks():
 
 
 def test_limited_pack_is_exactly_the_layer_c_entries():
-    assert {e.id for e in validate() if e.limited} == {"rs2282679", "rs10741657", "apoe", "rs1800562", "rs1799945", "hfe_compound"}
+    assert {e.id for e in validate() if e.limited} == {
+        "rs2282679",
+        "rs10741657",
+        "apoe",
+        "rs1800562",
+        "rs1799945",
+        "hfe_compound",
+    }
 
 
 def test_limited_entries_have_stories_and_citations():
@@ -171,7 +198,11 @@ def test_mthfr_and_tmprss6_have_no_limited_block():
     entries = {e.id: e for e in validate()}
     for entry_id in ("rs1801133", "rs1801131", "mthfr_compound", "rs855791"):
         assert entries[entry_id].limited is None
-    assert not re.search(r"methylfolate|5-?mthf|folinic", " ".join(str(e.model_dump()) for e in validate()), re.I)
+    assert not re.search(
+        r"methylfolate|5-?mthf|folinic",
+        " ".join(str(e.model_dump()) for e in validate()),
+        re.I,
+    )
 
 
 def test_hfe_adams_limited_evidence_is_present():
@@ -182,7 +213,9 @@ def test_hfe_adams_limited_evidence_is_present():
         assert "serum ferritin" in text.lower()
         assert "transferrin saturation" in text.lower()
         assert "Adams 2005" in " ".join(n.citation for n in entry.limited.notes)
-        assert not re.search(r"supplement|\\b\\d+(?:\\.\\d+)?\\s*(?:mg|g|ug|µg)", text, re.I)
+        assert not re.search(
+            r"supplement|\\b\\d+(?:\\.\\d+)?\\s*(?:mg|g|ug|µg)", text, re.I
+        )
 
 
 def test_uncovered_loci_are_covered_again():
@@ -276,11 +309,23 @@ def test_real_catalogue_limited_text_passes_walls():
 
 def test_pilot_entries_carry_stories():
     story_ids = {
-        "rs1815739", "rs9939609", "rs7903146", "rs1801133",
-        "rs1801131", "mthfr_compound", "rs4988235",
-        "rs2282679", "rs10741657",
-        "apoe", "rs762551", "rs671", "rs1229984",
-        "rs174537", "rs1801260", "rs12325817", "rs7946",
+        "rs1815739",
+        "rs9939609",
+        "rs7903146",
+        "rs1801133",
+        "rs1801131",
+        "mthfr_compound",
+        "rs4988235",
+        "rs2282679",
+        "rs10741657",
+        "apoe",
+        "rs762551",
+        "rs671",
+        "rs1229984",
+        "rs174537",
+        "rs1801260",
+        "rs12325817",
+        "rs7946",
     }
     entries = {entry.id: entry for entry in validate()}
     for entry_id in story_ids:
@@ -313,7 +358,11 @@ def test_pemt_stories_quote_their_papers():
     """PEMT rows carry the feeding-study and case-control counts, on the forward strand."""
     by_id = {e.id: e for e in validate()}
     promoter = by_id["rs12325817"]
-    assert promoter.gene == "PEMT" and promoter.grch38.ref == "C" and promoter.grch38.alt == "G"
+    assert (
+        promoter.gene == "PEMT"
+        and promoter.grch38.ref == "C"
+        and promoter.grch38.alt == "G"
+    )
     assert promoter.grch38.chrom == "17" and promoter.grch38.pos == 17583205
     text = " ".join([promoter.story, *promoter.genotypes.values()])
     assert "18 of 23" in text and "odds ratio 25" in text and "2-256" in text
@@ -325,7 +374,9 @@ def test_pemt_stories_quote_their_papers():
     v_text = " ".join([v175m.story, *v175m.genotypes.values()])
     assert "67.9" in v_text and "40.7" in v_text and "0.86" in v_text
     assert "Song" in v175m.citation
-    assert "30%" not in v_text.split("da Costa 2014")[0]  # Song gives no percentage for the activity loss
+    assert (
+        "30%" not in v_text.split("da Costa 2014")[0]
+    )  # Song gives no percentage for the activity loss
     for entry in (promoter, v175m):
         assert entry.tier == "preliminary" and entry.limited is None
 
@@ -336,19 +387,39 @@ def test_story_text_carries_no_dose_or_brand_language():
     dose_words = re.compile(
         r"(?:®|™|methylfolate|5-mthf|supplement|milligram|microgram|"
         r"international unit|\b\d+\s*(?:mg|mcg|µg|IU)\b|"
-        r"start taking|stop taking|you should)", re.I,
+        r"start taking|stop taking|you should)",
+        re.I,
     )
     for entry in validate():
         limited = entry.limited
-        text = " ".join(filter(None, [entry.function, entry.headline, entry.story] + (limited.labs if limited else []) + ([n.text for n in limited.notes] if limited else [])))
+        text = " ".join(
+            filter(
+                None,
+                [entry.function, entry.headline, entry.story]
+                + (limited.labs if limited else [])
+                + ([n.text for n in limited.notes] if limited else []),
+            )
+        )
         assert not dose_words.search(text), entry.id
 
 
 def test_mthfr_story_never_mentions_methylfolate():
-    forbidden = re.compile(r"methylfolate|5-mthf|l-methylfolate|folate supplement|activated folate", re.I)
+    forbidden = re.compile(
+        r"methylfolate|5-mthf|l-methylfolate|folate supplement|activated folate", re.I
+    )
     for entry in validate():
         if entry.gene == "MTHFR":
-            text = " ".join(filter(None, [entry.function, entry.headline, entry.story, *entry.genotypes.values()]))
+            text = " ".join(
+                filter(
+                    None,
+                    [
+                        entry.function,
+                        entry.headline,
+                        entry.story,
+                        *entry.genotypes.values(),
+                    ],
+                )
+            )
             assert not forbidden.search(text), entry.id
 
 
@@ -364,7 +435,7 @@ def test_unread_pilot_entries_stay_table_only():
         # hfe_compound's explicit noteworthy list is derived from its genotype keys.
 
 
-def test_real_catalogue_validates(): #
+def test_real_catalogue_validates():  #
     entries = validate()
     assert len(entries) >= 150
     ids = [e.id for e in entries]
@@ -425,9 +496,11 @@ def test_composite_keys_use_alleles_their_members_can_produce():
                 continue
             parts = key.split("+")
             if len(parts) != len(entry.members):
-                orphaned.append(f"{entry.id}: key {key!r} has {len(parts)} parts for {len(entry.members)} members")
+                orphaned.append(
+                    f"{entry.id}: key {key!r} has {len(parts)} parts for {len(entry.members)} members"
+                )
                 continue
-            for part, mid in zip(parts, entry.members):
+            for part, mid in zip(parts, entry.members, strict=True):
                 member = members.get(mid)
                 if member is None:
                     continue
@@ -503,41 +576,85 @@ def test_panel_findings_never_become_recommendations(tmp_path):
         ],
     )
     recs = build(result, Settings(data_dir=tmp_path / "d", results_dir=tmp_path / "r"))
-    assert all(not isinstance(r, Recommendation) or "C282Y" not in r.title for r in recs)
+    assert all(
+        not isinstance(r, Recommendation) or "C282Y" not in r.title for r in recs
+    )
     assert not any("catalogue" in (r.source + r.title).lower() for r in recs)
     assert not any(r.finding_ref == "rs1800562" for r in recs)
 
 
 def test_real_catalogue_limited_creates_no_recommendations(tmp_path):
     entries = [e for e in validate() if e.limited]
-    findings = [PanelFinding(
-        id=e.id, name=e.name, gene=e.gene, category=e.category, tier=e.tier,
-        genotype="0/1", interpretation="synthetic", status=PanelStatus.MEASURED,
-        citation=e.citation, function=e.function, story=e.story, topics=e.topics,
-        limited=e.limited,
-    ) for e in entries]
-    result = AnalysisResult(provenance=Provenance(sample_id="s", source="synthetic"), panel=findings)
+    findings = [
+        PanelFinding(
+            id=e.id,
+            name=e.name,
+            gene=e.gene,
+            category=e.category,
+            tier=e.tier,
+            genotype="0/1",
+            interpretation="synthetic",
+            status=PanelStatus.MEASURED,
+            citation=e.citation,
+            function=e.function,
+            story=e.story,
+            topics=e.topics,
+            limited=e.limited,
+        )
+        for e in entries
+    ]
+    result = AnalysisResult(
+        provenance=Provenance(sample_id="s", source="synthetic"), panel=findings
+    )
     recs = build(result, Settings(data_dir=tmp_path / "d", results_dir=tmp_path / "r"))
-    layer_text = [text for e in entries for text in e.limited.labs + [n.text for n in e.limited.notes]]
-    assert not any(any(text in (r.title + r.rationale + r.action) for text in layer_text) for r in recs)
+    layer_text = [
+        text
+        for e in entries
+        for text in e.limited.labs + [n.text for n in e.limited.notes]
+    ]
+    assert not any(
+        any(text in (r.title + r.rationale + r.action) for text in layer_text)
+        for r in recs
+    )
 
 
 def test_recommend_module_never_reads_layer_c():
-    text = (REPO_ROOT / "src" / "gene_analyser" / "recommend.py").read_text(encoding="utf-8")
+    text = (REPO_ROOT / "src" / "gene_analyser" / "recommend.py").read_text(
+        encoding="utf-8"
+    )
     assert not re.search(r"\.limited\b", text)
 
 
 def test_story_and_limited_never_become_recommendations(tmp_path):
     finding = PanelFinding(
-        id="rs-story", name="Story", category=Category.NUTRITION, tier="preliminary",
-        genotype="0/1", interpretation="One", status=PanelStatus.MEASURED,
-        citation="Paper", function="Function", story="unique-layer-sentinel",
-        topics=["fitness"], limited=LimitedEvidence(notes=[LimitedNote(text="Discuss a blood test", citation="Paper")]),
+        id="rs-story",
+        name="Story",
+        category=Category.NUTRITION,
+        tier="preliminary",
+        genotype="0/1",
+        interpretation="One",
+        status=PanelStatus.MEASURED,
+        citation="Paper",
+        function="Function",
+        story="unique-layer-sentinel",
+        topics=["fitness"],
+        limited=LimitedEvidence(
+            notes=[LimitedNote(text="Discuss a blood test", citation="Paper")]
+        ),
     )
-    result = AnalysisResult(provenance=Provenance(sample_id="s", source="x"), panel=[finding])
-    before = build(result, Settings(data_dir=tmp_path / "d", results_dir=tmp_path / "r"))
-    plain = finding.model_copy(update={"function": None, "story": None, "topics": [], "limited": None})
-    after = build(result.model_copy(update={"panel": [plain]}), Settings(data_dir=tmp_path / "d2", results_dir=tmp_path / "r2"))
+    result = AnalysisResult(
+        provenance=Provenance(sample_id="s", source="x"), panel=[finding]
+    )
+    before = build(
+        result, Settings(data_dir=tmp_path / "d", results_dir=tmp_path / "r")
+    )
+    plain = finding.model_copy(
+        update={"function": None, "story": None, "topics": [], "limited": None}
+    )
+    after = build(
+        result.model_copy(update={"panel": [plain]}),
+        Settings(data_dir=tmp_path / "d2", results_dir=tmp_path / "r2"),
+    )
     assert before == after
     assert not any("unique-layer-sentinel" in repr(r) for r in before)
 
@@ -546,19 +663,47 @@ def test_real_catalogue_story_fields_do_not_create_recommendations(tmp_path):
     entries = {e.id: e for e in validate() if e.story}
     findings = []
     for entry in entries.values():
-        findings.append(PanelFinding(
-            id=entry.id, name=entry.name, gene=entry.gene,
-            category=entry.category, tier=entry.tier, genotype="0/1",
-            interpretation=entry.genotypes.get("0/1", ""),
-            status=PanelStatus.MEASURED, citation=entry.citation,
-            function=entry.function, headline=entry.headline, story=entry.story,
-            topics=entry.topics, noteworthy_genotypes=entry.noteworthy_genotypes,
-        ))
-    result = AnalysisResult(provenance=Provenance(sample_id="s", source="x"), panel=findings)
+        findings.append(
+            PanelFinding(
+                id=entry.id,
+                name=entry.name,
+                gene=entry.gene,
+                category=entry.category,
+                tier=entry.tier,
+                genotype="0/1",
+                interpretation=entry.genotypes.get("0/1", ""),
+                status=PanelStatus.MEASURED,
+                citation=entry.citation,
+                function=entry.function,
+                headline=entry.headline,
+                story=entry.story,
+                topics=entry.topics,
+                noteworthy_genotypes=entry.noteworthy_genotypes,
+            )
+        )
+    result = AnalysisResult(
+        provenance=Provenance(sample_id="s", source="x"), panel=findings
+    )
     settings = Settings(data_dir=tmp_path / "d", results_dir=tmp_path / "r")
-    stripped = [f.model_copy(update={"function": None, "headline": None, "story": None, "topics": [], "noteworthy_genotypes": []}) for f in findings]
-    assert build(result, settings) == build(result.model_copy(update={"panel": stripped}), settings)
-    assert all(not any(f.story and f.story in repr(rec) for rec in build(result, settings)) for f in findings)
+    stripped = [
+        f.model_copy(
+            update={
+                "function": None,
+                "headline": None,
+                "story": None,
+                "topics": [],
+                "noteworthy_genotypes": [],
+            }
+        )
+        for f in findings
+    ]
+    assert build(result, settings) == build(
+        result.model_copy(update={"panel": stripped}), settings
+    )
+    assert all(
+        not any(f.story and f.story in repr(rec) for rec in build(result, settings))
+        for f in findings
+    )
 
 
 def test_no_code_path_can_rewrite_the_catalogue_yaml():
@@ -574,7 +719,11 @@ def test_no_code_path_can_rewrite_the_catalogue_yaml():
     scripts_dir = REPO_ROOT / "scripts"
     for script in sorted(scripts_dir.glob("*.py")):
         text = script.read_text(encoding="utf-8")
-        if '"catalogue"' not in text and "'catalogue'" not in text and "CATALOGUE_DIR" not in text:
+        if (
+            '"catalogue"' not in text
+            and "'catalogue'" not in text
+            and "CATALOGUE_DIR" not in text
+        ):
             continue
         for api in write_apis:
             assert api not in text, f"{script.name} calls {api}"
@@ -615,10 +764,10 @@ def test_provenance_records_every_catalogue_entry():
 
 INVERTED_MISSENSE = {
     "rs13266634": (r"\bR325\b|\bArg325\b", r"\bW325\b|\bTrp325\b|\b325W\b"),
-    "rs1042713":  (r"\bR16\b|\bArg16\b",   r"\bG16\b|\bGly16\b|\b16G\b"),
-    "rs1042714":  (r"\bQ27\b|\bGln27\b",   r"\bE27\b|\bGlu27\b|\b27E\b"),
-    "rs1799983":  (r"\bE298\b|\bGlu298\b|\b298E\b", r"\bD298\b|\bAsp298\b|\b298D\b"),
-    "rs855791":   (r"\bV736\b|\bVal736\b", r"\bA736\b|\bAla736\b|\b736A\b"),
+    "rs1042713": (r"\bR16\b|\bArg16\b", r"\bG16\b|\bGly16\b|\b16G\b"),
+    "rs1042714": (r"\bQ27\b|\bGln27\b", r"\bE27\b|\bGlu27\b|\b27E\b"),
+    "rs1799983": (r"\bE298\b|\bGlu298\b|\b298E\b", r"\bD298\b|\bAsp298\b|\b298D\b"),
+    "rs855791": (r"\bV736\b|\bVal736\b", r"\bA736\b|\bAla736\b|\b736A\b"),
 }
 
 
@@ -673,4 +822,3 @@ def test_medication_genotypes_are_association_only():
             for phrase in FORBIDDEN:
                 assert phrase not in text, f"{entry_id} {key}: {phrase!r}"
             assert any(h in text for h in HEDGES), f"{entry_id} {key}: no hedge"
-

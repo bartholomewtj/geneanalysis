@@ -244,7 +244,9 @@ class TestPrivacyHygiene(unittest.TestCase):
 
     def test_demo_sample_is_explicitly_synthetic(self) -> None:
         demo = REPO_ROOT / SYNTHETIC_DEMO_PATH
-        self.assertTrue(demo.is_file(), f"Missing synthetic demo file: {SYNTHETIC_DEMO_PATH}")
+        self.assertTrue(
+            demo.is_file(), f"Missing synthetic demo file: {SYNTHETIC_DEMO_PATH}"
+        )
         first_line = demo.read_text(encoding="ascii").splitlines()[0]
         self.assertTrue(
             first_line.startswith(SYNTHETIC_DEMO_MARKER),
@@ -259,7 +261,11 @@ class TestPrivacyHygiene(unittest.TestCase):
             if not root.is_dir():
                 continue
             for path in sorted(root.rglob("*")):
-                if not path.is_file() or "__pycache__" in path.parts or _is_binary(path):
+                if (
+                    not path.is_file()
+                    or "__pycache__" in path.parts
+                    or _is_binary(path)
+                ):
                     continue
                 rel = path.relative_to(REPO_ROOT).as_posix()
                 text = path.read_text(encoding="utf-8", errors="replace")

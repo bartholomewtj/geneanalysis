@@ -20,7 +20,6 @@ from gene_analyser.guidelines import (
     GuidelineListError,
     applies,
     load_au_screening,
-    matching,
     sex_specific_programs,
 )
 
@@ -88,7 +87,9 @@ class TestShippedGuidelines:
                 "have a cervical",
                 "ask your gp for",
             ):
-                assert phrase not in action_lower, f"{entry.id}: contains command phrase {phrase!r}"
+                assert phrase not in action_lower, (
+                    f"{entry.id}: contains command phrase {phrase!r}"
+                )
 
 
 class TestPackagingTrap:

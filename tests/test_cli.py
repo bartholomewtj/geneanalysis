@@ -25,28 +25,31 @@ from gene_analyser import impute as impute_stage
 from gene_analyser import results as results_stage
 from gene_analyser.config import MissingToolError
 from gene_analyser.models import (
+    FILTER_RULE_ID,
     AncestryResult,
+    CarrierCoverage,
     ChromosomeImputationQC,
     ClinicalFinding,
-    CarrierCoverage,
-    FILTER_RULE_ID,
     GenotypeOrigin,
     ImputationQC,
-    PRSFinding,
     Provenance,
+    PRSFinding,
     SourceKind,
 )
-from .conftest import CLINVAR_INFO_LINES, write_vcf
+
+from .conftest import write_vcf
 
 
 def test_clinvar_limited_defaults_to_false():
     from gene_analyser.config import Settings
+
     assert Settings().clinvar_limited is False
 
 
 def test_clinvar_limited_reads_the_env(monkeypatch):
     monkeypatch.setenv("GENE_ANALYSER_CLINVAR_LIMITED", "1")
     from gene_analyser.config import Settings
+
     assert Settings().clinvar_limited is True
 
 
@@ -104,7 +107,9 @@ def write_array(path: Path) -> Path:
 
 def write_provenance(directory: Path, **fields) -> None:
     (directory / "provenance.json").write_text(
-        Provenance(sample_id="s", source="23andMe", snp_count=1000, **fields).model_dump_json()
+        Provenance(
+            sample_id="s", source="23andMe", snp_count=1000, **fields
+        ).model_dump_json()
     )
 
 
@@ -394,9 +399,13 @@ class TestAncestryFreshness:
 
 
 class TestScoreAncestrySelection:
-    def test_score_passes_inferred_superpopulation_before_selection(self, sample_dir, monkeypatch):
+    def test_score_passes_inferred_superpopulation_before_selection(
+        self, sample_dir, monkeypatch
+    ):
         touch_vcf(sample_dir, "genotyped.grch38.vcf.gz")
-        ancestry = AncestryResult(panel="1000g", superpopulation="EAS", confidence=1, coverage=1)
+        ancestry = AncestryResult(
+            panel="1000g", superpopulation="EAS", confidence=1, coverage=1
+        )
         calls = []
 
         def infer(*args, **kwargs):
@@ -413,12 +422,20 @@ class TestScoreAncestrySelection:
         cli.score(sample="s", pgs="PGS000001")
         assert calls[:2] == ["infer", ("select", "EAS")]
 
-    def test_score_passes_none_without_an_ingested_vcf(self, sample_dir, monkeypatch, tmp_path):
+    def test_score_passes_none_without_an_ingested_vcf(
+        self, sample_dir, monkeypatch, tmp_path
+    ):
         calls = {}
-        monkeypatch.setattr(cli.prs_stage, "select_scores", lambda *a, **k: calls.update(k) or ["PGS000001"])
+        monkeypatch.setattr(
+            cli.prs_stage,
+            "select_scores",
+            lambda *a, **k: calls.update(k) or ["PGS000001"],
+        )
         monkeypatch.setattr(cli.prs_stage, "score_array", lambda *a, **k: [a_finding()])
         monkeypatch.setattr(cli.ingest_stage, "detect_assembly", lambda _: "GRCh37")
-        cli.score(sample="s", pgs="PGS000001", array=write_array(tmp_path / "genome.txt"))
+        cli.score(
+            sample="s", pgs="PGS000001", array=write_array(tmp_path / "genome.txt")
+        )
         assert calls["superpopulation"] is None
 
 
@@ -807,9 +824,7 @@ class TestScoreMerging:
         assert stored[0]["score"] == 1.0
         assert stored[0]["weight_mass_coverage"] == 0.9
 
-    def test_the_discarded_rerun_is_logged(
-        self, sample_dir, scoring, tmp_path, caplog
-    ):
+    def test_the_discarded_rerun_is_logged(self, sample_dir, scoring, tmp_path, caplog):
         raw = write_array(tmp_path / "genome.txt")
 
         scoring[:] = [self._gradeable("PGS000018", score=1.0, coverage=0.9)]
@@ -824,9 +839,7 @@ class TestScoreMerging:
             for r in caplog.records
         )
 
-    def test_replace_takes_the_ungradeable_rerun(
-        self, sample_dir, scoring, tmp_path
-    ):
+    def test_replace_takes_the_ungradeable_rerun(self, sample_dir, scoring, tmp_path):
         raw = write_array(tmp_path / "genome.txt")
 
         scoring[:] = [self._gradeable("PGS000018", score=1.0, coverage=0.9)]
@@ -922,7 +935,9 @@ class TestScoreMerging:
 
         stored = json.loads((sample_dir / "prs.json").read_text())
         assert {row["pgs_id"] for row in stored} == {"PGS000001", "PGS000002"}
-        assert not any("Could not read existing scores" in r.message for r in caplog.records)
+        assert not any(
+            "Could not read existing scores" in r.message for r in caplog.records
+        )
 
 
 class TestRunRouting:
@@ -958,7 +973,9 @@ class TestRunRouting:
         monkeypatch.setattr(cli.prs_stage, "score_array", fake_score_array)
         monkeypatch.setattr(cli.prs_stage, "score_vcf", fake_score_vcf)
         monkeypatch.setattr(cli.prs_stage, "infer_ancestry", lambda *a, **k: None)
-        monkeypatch.setattr(cli.prs_stage, "select_scores", lambda *a, **k: ["PGS000001"])
+        monkeypatch.setattr(
+            cli.prs_stage, "select_scores", lambda *a, **k: ["PGS000001"]
+        )
         monkeypatch.setattr(cli, "annotate", record("annotate"))
         monkeypatch.setattr(cli, "pharmaco", record("pharmaco"))
         monkeypatch.setattr(cli, "panel", record("panel"))
@@ -968,7 +985,9 @@ class TestRunRouting:
 
     def test_run_forwards_clinvar_limited(self, stub_stages, monkeypatch, tmp_path):
         seen = []
-        monkeypatch.setattr(cli, "annotate", lambda sample=None, **kwargs: seen.append(kwargs))
+        monkeypatch.setattr(
+            cli, "annotate", lambda sample=None, **kwargs: seen.append(kwargs)
+        )
         raw = write_array(tmp_path / "genome.txt")
         cli.run(files=[raw], sample="s", pgs="PGS000001", clinvar_limited=True)
         assert seen == [{"clinvar_limited": True}]
@@ -1046,9 +1065,7 @@ class TestRunRouting:
         assert stub_stages["score_array"] == raw
         assert "score_vcf" not in stub_stages
 
-    def test_a_vcf_input_is_not_sent_to_the_array_scorer(
-        self, stub_stages, tmp_path
-    ):
+    def test_a_vcf_input_is_not_sent_to_the_array_scorer(self, stub_stages, tmp_path):
         """Genuine VCF input has no raw export for the array scorer to read,
         and `detect_assembly` would choke on the VCF -- so it falls through to
         `score_vcf` (#28, #292).
@@ -1069,8 +1086,12 @@ class TestRunRouting:
         """
         calls = []
 
-        def fake_score(sample=None, trait=None, pgs=None, array=None, replace=False, **kw):
-            calls.append({"trait": trait, "pgs": pgs, "array": array, "replace": replace})
+        def fake_score(
+            sample=None, trait=None, pgs=None, array=None, replace=False, **kw
+        ):
+            calls.append(
+                {"trait": trait, "pgs": pgs, "array": array, "replace": replace}
+            )
 
         monkeypatch.setattr(cli, "score", fake_score)
         raw = write_array(tmp_path / "genome.txt")
@@ -1201,10 +1222,14 @@ class TestRunRouting:
     ):
         """A partial pipeline must still produce a report."""
         monkeypatch.setattr(
-            cli, "annotate", lambda sample=None: (_ for _ in ()).throw(MissingToolError("no clinvar"))
+            cli,
+            "annotate",
+            lambda sample=None: (_ for _ in ()).throw(MissingToolError("no clinvar")),
         )
         monkeypatch.setattr(
-            cli, "pharmaco", lambda sample=None: (_ for _ in ()).throw(MissingToolError("no docker"))
+            cli,
+            "pharmaco",
+            lambda sample=None: (_ for _ in ()).throw(MissingToolError("no docker")),
         )
         raw = write_array(tmp_path / "genome.txt")
 
@@ -1372,7 +1397,10 @@ class TestTryHelper:
         assert cli._try("stage", lambda: None) is True
 
     def test_returns_false_on_stage_error(self, capsys):
-        assert cli._try("stage", lambda: (_ for _ in ()).throw(MissingToolError("x"))) is False
+        assert (
+            cli._try("stage", lambda: (_ for _ in ()).throw(MissingToolError("x")))
+            is False
+        )
         assert "stage skipped" in capsys.readouterr().err
 
     def test_returns_false_on_nonzero_exit(self):
@@ -1530,12 +1558,12 @@ class TestProfileRouting:
             seen["profile_path"] = profile_path
             from gene_analyser.models import AnalysisResult
 
-            return AnalysisResult(provenance=Provenance(sample_id="s", source="23andMe"))
+            return AnalysisResult(
+                provenance=Provenance(sample_id="s", source="23andMe")
+            )
 
         monkeypatch.setattr(cli.results_stage, "load_result", fake_load_result)
-        monkeypatch.setattr(
-            cli.report_stage, "write_all", lambda result, settings: []
-        )
+        monkeypatch.setattr(cli.report_stage, "write_all", lambda result, settings: [])
 
         explicit = sample_dir / "custom-profile.json"
         cli.report(sample="s", profile=explicit)
@@ -1587,9 +1615,12 @@ class TestProfileRouting:
 class TestHaplogroupsCli:
     def test_haplogroups_error_is_in_stage_errors(self):
         from gene_analyser import haplogroups as haplogroups_stage
+
         assert haplogroups_stage.HaplogroupError in cli.STAGE_ERRORS
 
-    def test_haplogroups_command_invokes_stage_and_writes_json(self, sample_dir, monkeypatch):
+    def test_haplogroups_command_invokes_stage_and_writes_json(
+        self, sample_dir, monkeypatch
+    ):
         touch_vcf(sample_dir, "genotyped.grch38.vcf.gz")
         write_provenance(sample_dir)
 
@@ -1608,7 +1639,9 @@ class TestHaplogroupsCli:
         cli.haplogroups(sample="s")
         out_json = sample_dir / "haplogroups.json"
         assert out_json.exists()
-        loaded = HaplogroupResult.model_validate_json(out_json.read_text(encoding="utf-8"))
+        loaded = HaplogroupResult.model_validate_json(
+            out_json.read_text(encoding="utf-8")
+        )
         assert loaded.mt_haplogroup == "H1"
         assert loaded.y_haplogroup == "R1b"
 
@@ -1617,7 +1650,9 @@ class TestHaplogroupsCli:
         with pytest.raises(typer.Exit):
             cli.haplogroups(sample="s")
 
-    def test_run_includes_haplogroups_by_default_and_respects_skip(self, monkeypatch, tmp_path):
+    def test_run_includes_haplogroups_by_default_and_respects_skip(
+        self, monkeypatch, tmp_path
+    ):
         monkeypatch.setattr(cli.settings, "data_dir", tmp_path / "data")
         monkeypatch.setattr(cli.settings, "results_dir", tmp_path / "results")
 
@@ -1632,8 +1667,14 @@ class TestHaplogroupsCli:
         monkeypatch.setattr(cli, "annotate", lambda sample=None: None)
         monkeypatch.setattr(cli, "pharmaco", lambda sample=None: None)
         monkeypatch.setattr(cli, "panel", lambda sample=None: None)
-        monkeypatch.setattr(cli, "haplogroups", lambda sample=None, array=None: calls.append((sample, array)))
-        monkeypatch.setattr(cli, "report", lambda sample=None, profile=None, **kwargs: None)
+        monkeypatch.setattr(
+            cli,
+            "haplogroups",
+            lambda sample=None, array=None: calls.append((sample, array)),
+        )
+        monkeypatch.setattr(
+            cli, "report", lambda sample=None, profile=None, **kwargs: None
+        )
 
         raw = write_array(tmp_path / "genome.txt")
 
@@ -1659,14 +1700,18 @@ class TestPanel:
         )
         return genotyped
 
-    def test_stale_imputed_vcf_is_skipped_on_panel(self, sample_dir, monkeypatch, caplog):
+    def test_stale_imputed_vcf_is_skipped_on_panel(
+        self, sample_dir, monkeypatch, caplog
+    ):
         genotyped = self._setup(sample_dir, monkeypatch)
         imputed = touch_vcf(sample_dir, "imputed.grch38.vcf.gz")
         now = 1_700_000_000_000_000_000
         os.utime(imputed, ns=(now, now))
         os.utime(genotyped, ns=(now + 1_000_000_000, now + 1_000_000_000))
         seen = {}
-        monkeypatch.setattr("gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or [])
+        monkeypatch.setattr(
+            "gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or []
+        )
         with caplog.at_level(logging.WARNING):
             cli.panel(sample="s")
         assert seen["imputed_vcf"] is None
@@ -1676,16 +1721,24 @@ class TestPanel:
     def test_fresh_imputed_vcf_reaches_panel(self, sample_dir, monkeypatch):
         genotyped = self._setup(sample_dir, monkeypatch)
         touch_vcf(sample_dir, "imputed.grch38.vcf.gz")
-        write_imputation_qc(sample_dir, fingerprint=impute_stage.source_fingerprint(genotyped), filter_rule=FILTER_RULE_ID)
+        write_imputation_qc(
+            sample_dir,
+            fingerprint=impute_stage.source_fingerprint(genotyped),
+            filter_rule=FILTER_RULE_ID,
+        )
         seen = {}
-        monkeypatch.setattr("gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or [])
+        monkeypatch.setattr(
+            "gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or []
+        )
         cli.panel(sample="s")
         assert seen["imputed_vcf"] == sample_dir / "imputed.grch38.vcf.gz"
 
     def test_panel_without_an_imputed_vcf_passes_none(self, sample_dir, monkeypatch):
         self._setup(sample_dir, monkeypatch)
         seen = {}
-        monkeypatch.setattr("gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or [])
+        monkeypatch.setattr(
+            "gene_analyser.panel.score", lambda *a, **kw: seen.update(kw) or []
+        )
         cli.panel(sample="s")
         assert seen["imputed_vcf"] is None
 
@@ -1712,13 +1765,17 @@ class TestAnnotate:
         monkeypatch.setattr(clinvar_stage, "annotate", lambda *a, **k: [])
         monkeypatch.setattr("gene_analyser.carrier.count_coverage", lambda **kw: [])
         cli.annotate(sample="s", clinvar_limited=True)
-        assert json.loads((sample_dir / "provenance.json").read_text())["clinvar_limited"] is True
+        assert (
+            json.loads((sample_dir / "provenance.json").read_text())["clinvar_limited"]
+            is True
+        )
         cli.annotate(sample="s", clinvar_limited=False)
-        assert json.loads((sample_dir / "provenance.json").read_text())["clinvar_limited"] is False
+        assert (
+            json.loads((sample_dir / "provenance.json").read_text())["clinvar_limited"]
+            is False
+        )
 
-    def test_stale_imputed_vcf_is_skipped_on_annotate(
-        self, sample_dir, monkeypatch
-    ):
+    def test_stale_imputed_vcf_is_skipped_on_annotate(self, sample_dir, monkeypatch):
         write_provenance(sample_dir)
         genotyped = write_vcf(
             sample_dir / "genotyped.grch38.vcf.gz",
@@ -1755,20 +1812,20 @@ class TestAnnotate:
         assert annotated_vcfs[0][0] == genotyped
         assert annotated_vcfs[0][1] is GenotypeOrigin.MEASURED
 
-        findings = json.loads((sample_dir / "clinical.json").read_text(encoding="utf-8"))
+        findings = json.loads(
+            (sample_dir / "clinical.json").read_text(encoding="utf-8")
+        )
         assert len(findings) == 1
         assert findings[0]["origin"] == "measured"
 
-    def test_fresh_imputed_vcf_is_annotated(
-        self, sample_dir, monkeypatch
-    ):
+    def test_fresh_imputed_vcf_is_annotated(self, sample_dir, monkeypatch):
         write_provenance(sample_dir)
         genotyped = write_vcf(
             sample_dir / "genotyped.grch38.vcf.gz",
             [{"chrom": "1", "pos": 100, "ref": "A", "alt": "G", "gt": (0, 1)}],
             contigs=("1",),
         )
-        imputed = touch_vcf(sample_dir, "imputed.grch38.vcf.gz")
+        touch_vcf(sample_dir, "imputed.grch38.vcf.gz")
         fingerprint = results_stage.source_fingerprint(genotyped)
         write_imputation_qc(
             sample_dir,
@@ -1800,7 +1857,9 @@ class TestAnnotate:
         cli.annotate(sample="s")
 
         assert len(annotated_vcfs) == 2
-        findings = json.loads((sample_dir / "clinical.json").read_text(encoding="utf-8"))
+        findings = json.loads(
+            (sample_dir / "clinical.json").read_text(encoding="utf-8")
+        )
         assert len(findings) == 2
         assert {f["origin"] for f in findings} == {"measured", "imputed"}
 
@@ -1869,15 +1928,15 @@ class TestAnnotate:
 
         cli.annotate(sample="s")
 
-        findings = json.loads((sample_dir / "clinical.json").read_text(encoding="utf-8"))
+        findings = json.loads(
+            (sample_dir / "clinical.json").read_text(encoding="utf-8")
+        )
         assert len(findings) == 2
         # Pos 100 should be blocked by hom-ref on array, pos 200 is measured, pos 300 is imputed
         assert [f["pos"] for f in findings] == [200, 300]
         assert [f["origin"] for f in findings] == ["measured", "imputed"]
 
-    def test_position_dedup_mirror_naming(
-        self, sample_dir, monkeypatch
-    ):
+    def test_position_dedup_mirror_naming(self, sample_dir, monkeypatch):
         """Genotyped uses 'chr1', imputed finding uses '1'."""
         write_provenance(sample_dir)
         genotyped = write_vcf(
@@ -1926,32 +1985,53 @@ class TestAnnotate:
 
         cli.annotate(sample="s")
 
-        findings = json.loads((sample_dir / "clinical.json").read_text(encoding="utf-8"))
+        findings = json.loads(
+            (sample_dir / "clinical.json").read_text(encoding="utf-8")
+        )
         assert len(findings) == 1
         assert findings[0]["pos"] == 300
 
     def test_annotate_writes_carrier_coverage_artifact(self, sample_dir, monkeypatch):
         write_provenance(sample_dir)
-        genotyped = write_vcf(
+        write_vcf(
             sample_dir / "genotyped.grch38.vcf.gz",
             [{"chrom": "1", "pos": 100, "ref": "A", "alt": "G", "gt": (0, 1)}],
             contigs=("1",),
         )
 
         def fake_annotate(vcf, settings, origin=GenotypeOrigin.MEASURED, **kwargs):
-            return [ClinicalFinding(
-                chrom="1", pos=100, ref="A", alt="G", genotype="0/1",
-                zygosity="heterozygous", gene="CFTR",
-                clinical_significance="Pathogenic", origin=origin,
-            )]
+            return [
+                ClinicalFinding(
+                    chrom="1",
+                    pos=100,
+                    ref="A",
+                    alt="G",
+                    genotype="0/1",
+                    zygosity="heterozygous",
+                    gene="CFTR",
+                    clinical_significance="Pathogenic",
+                    origin=origin,
+                )
+            ]
 
         monkeypatch.setattr(clinvar_stage, "annotate", fake_annotate)
-        coverage = [CarrierCoverage(
-            gene="CFTR", condition="Cystic fibrosis", inheritance="AR",
-            callable=True, note="coverage", sites_total=1, assayed=1,
-            imputed=0, not_covered=0, findings=1,
-        )]
-        monkeypatch.setattr("gene_analyser.carrier.count_coverage", lambda **kwargs: coverage)
+        coverage = [
+            CarrierCoverage(
+                gene="CFTR",
+                condition="Cystic fibrosis",
+                inheritance="AR",
+                callable=True,
+                note="coverage",
+                sites_total=1,
+                assayed=1,
+                imputed=0,
+                not_covered=0,
+                findings=1,
+            )
+        ]
+        monkeypatch.setattr(
+            "gene_analyser.carrier.count_coverage", lambda **kwargs: coverage
+        )
 
         cli.annotate(sample="s")
 
@@ -1967,7 +2047,12 @@ class TestPharmaco:
         calls = []
 
         def fake_analyse(
-            source, sample, settings, origin=GenotypeOrigin.MEASURED, report_json=None, **kwargs
+            source,
+            sample,
+            settings,
+            origin=GenotypeOrigin.MEASURED,
+            report_json=None,
+            **kwargs,
         ):
             calls.append((source, origin))
             return []
@@ -1979,14 +2064,21 @@ class TestPharmaco:
 
         assert calls == []
 
-    def test_pharmaco_invoked_on_genotyped_vcf_with_measured_origin(self, sample_dir, monkeypatch):
+    def test_pharmaco_invoked_on_genotyped_vcf_with_measured_origin(
+        self, sample_dir, monkeypatch
+    ):
         write_provenance(sample_dir)
         genotyped = touch_vcf(sample_dir, "genotyped.grch38.vcf.gz")
         touch_vcf(sample_dir, "imputed.grch38.vcf.gz")
         calls = []
 
         def fake_analyse(
-            source, sample, settings, origin=GenotypeOrigin.MEASURED, report_json=None, **kwargs
+            source,
+            sample,
+            settings,
+            origin=GenotypeOrigin.MEASURED,
+            report_json=None,
+            **kwargs,
         ):
             calls.append((source, origin))
             return []
@@ -2041,9 +2133,7 @@ class TestRelativeCrossChecks:
     def test_mismatched_relative_and_relation_counts_fail(self, sample_dir):
         write_provenance(sample_dir)
         with pytest.raises(typer.Exit):
-            cli.report(
-                sample="s", relative=["mom"], relation=["mother", "father"]
-            )
+            cli.report(sample="s", relative=["mom"], relation=["mother", "father"])
 
     def test_unknown_relation_fails(self, sample_dir, capsys):
         write_provenance(sample_dir)
@@ -2083,4 +2173,3 @@ class TestRelativeCrossChecks:
         assert family.checks[0].relation == "mother"
         dumped = family.model_dump_json()
         assert "relative-xyz" not in dumped
-

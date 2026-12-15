@@ -15,7 +15,7 @@ from pathlib import Path
 import pysam
 
 from .catalogue import CatalogueEntry, validate
-from .clinvar import canonical_chrom, _zygosity, implausible_homozygote
+from .clinvar import _zygosity, canonical_chrom, implausible_homozygote
 from .config import Settings
 from .gnomad import GnomadAF
 from .models import Category, PanelFinding, PanelStatus, SourceKind
@@ -91,8 +91,15 @@ def _alleles_string(ref: str, alt: str, gt: tuple[int | None, ...]) -> str:
 class _Site:
     __slots__ = ("ref", "alt", "gt", "chrom", "dr2", "imputed")
 
-    def __init__(self, ref: str, alt: str | None, gt: tuple[int | None, ...], chrom: str,
-                 dr2: float | None = None, imputed: bool = False):
+    def __init__(
+        self,
+        ref: str,
+        alt: str | None,
+        gt: tuple[int | None, ...],
+        chrom: str,
+        dr2: float | None = None,
+        imputed: bool = False,
+    ):
         self.ref = ref
         self.alt = alt
         self.gt = gt
@@ -147,7 +154,9 @@ def _index_imputed_sites(vcf_path: Path, min_dr2: float):
                 below[key] = dr2
                 continue
             alt = None if rec.alts is None else rec.alts[0]
-            usable[key] = _Site(rec.ref, alt, tuple(gt), rec.chrom, dr2=dr2, imputed=is_imp)
+            usable[key] = _Site(
+                rec.ref, alt, tuple(gt), rec.chrom, dr2=dr2, imputed=is_imp
+            )
     return usable, below
 
 
@@ -157,7 +166,9 @@ def _merge_indexes(measured, imputed):
     return merged
 
 
-def _align(entry: CatalogueEntry, site: _Site) -> tuple[str, str, tuple[int | None, ...]] | None:
+def _align(
+    entry: CatalogueEntry, site: _Site
+) -> tuple[str, str, tuple[int | None, ...]] | None:
     """Return (ref, alt, gt) in catalogue orientation, or None if alleles clash.
 
     Catalogue REF/ALT are the conformed VCF's alleles. A swapped pair is
@@ -165,24 +176,38 @@ def _align(entry: CatalogueEntry, site: _Site) -> tuple[str, str, tuple[int | No
     reverse-complemented pair is treated the same way — palindromic
     sites were flagged at curation.
     """
+    assert entry.grch38 is not None
     want_ref = entry.grch38.ref
     want_alt = entry.grch38.alt
     got_ref = site.ref
     got_alt = site.alt
     if got_alt is None:
         # Assayed hom-ref. Trust the catalogue alt; the site has no ALT to compare.
-        if got_ref.upper() != want_ref.upper() and _revcomp(got_ref).upper() != want_ref.upper():
+        if (
+            got_ref.upper() != want_ref.upper()
+            and _revcomp(got_ref).upper() != want_ref.upper()
+        ):
             return None
         return want_ref, want_alt, site.gt
     if got_ref.upper() == want_ref.upper() and got_alt.upper() == want_alt.upper():
         return want_ref, want_alt, site.gt
     if got_ref.upper() == want_alt.upper() and got_alt.upper() == want_ref.upper():
-        inverted = tuple(None if a is None else (1 - a if a in (0, 1) else a) for a in site.gt)
+        inverted = tuple(
+            None if a is None else (1 - a if a in (0, 1) else a) for a in site.gt
+        )
         return want_ref, want_alt, inverted
-    if _revcomp(got_ref).upper() == want_ref.upper() and _revcomp(got_alt).upper() == want_alt.upper():
+    if (
+        _revcomp(got_ref).upper() == want_ref.upper()
+        and _revcomp(got_alt).upper() == want_alt.upper()
+    ):
         return want_ref, want_alt, site.gt
-    if _revcomp(got_ref).upper() == want_alt.upper() and _revcomp(got_alt).upper() == want_ref.upper():
-        inverted = tuple(None if a is None else (1 - a if a in (0, 1) else a) for a in site.gt)
+    if (
+        _revcomp(got_ref).upper() == want_alt.upper()
+        and _revcomp(got_alt).upper() == want_ref.upper()
+    ):
+        inverted = tuple(
+            None if a is None else (1 - a if a in (0, 1) else a) for a in site.gt
+        )
         return want_ref, want_alt, inverted
     return None
 
@@ -220,7 +245,9 @@ def _score_snp(
         interpretation = f"{entry.name} was {words.not_covered}."
         if key in below:
             floor = min_dr2 if min_dr2 is not None else 0.0
-            value = f"at DR2 {dr2:.2f}, " if dr2 is not None else "with no DR2 recorded, "
+            value = (
+                f"at DR2 {dr2:.2f}, " if dr2 is not None else "with no DR2 recorded, "
+            )
             interpretation = (
                 f"{entry.name} was not measured on {words.input_noun}. It was imputed "
                 f"{value}below the DR2 floor ({floor:.2f}), so it is not reported."
@@ -374,7 +401,11 @@ def _score_composite(
         if scored.status is PanelStatus.UNRESOLVED or scored.genotype is None:
             missing.append(mid)
             continue
-        site = index.get((member.canonical_chrom, member.grch38.pos)) if member.grch38 else None
+        site = (
+            index.get((member.canonical_chrom, member.grch38.pos))
+            if member.grch38
+            else None
+        )
         if site is None:
             missing.append(mid)
             continue
@@ -402,9 +433,7 @@ def _score_composite(
                 "unresolved",
                 "{name} could not be determined: {missing} {not_covered}.",
             )
-            text = fill(
-                template, words, name=entry.name, missing=", ".join(missing)
-            )
+            text = fill(template, words, name=entry.name, missing=", ".join(missing))
         return PanelFinding(
             id=entry.id,
             name=entry.name,
@@ -420,17 +449,12 @@ def _score_composite(
 
     key = "+".join(parts)
     # Also try GT-joined form (0/0+0/1) for maps that used that convention.
-    gt_key = "+".join(
-        by_id[mid].genotype or ""
-        for mid in entry.members
-    )
-    text = entry.genotypes.get(key) or entry.genotypes.get(gt_key)
-    if text:
-        text = fill(text, words, name=entry.name)
+    gt_key = "+".join(by_id[mid].genotype or "" for mid in entry.members)
+    matched_text = entry.genotypes.get(key) or entry.genotypes.get(gt_key)
+    if matched_text:
+        text = fill(matched_text, words, name=entry.name)
     else:
-        text = (
-            f"{entry.name}: combination {key} has no catalogue interpretation."
-        )
+        text = f"{entry.name}: combination {key} has no catalogue interpretation."
     return PanelFinding(
         id=entry.id,
         name=entry.name,
@@ -478,8 +502,12 @@ def score(
     try:
         for entry in snps:
             finding = _score_snp(
-                entry, index, inferred_sex=inferred_sex, gnomad=gnomad,
-                below_floor=below_floor, min_dr2=min_dr2,
+                entry,
+                index,
+                inferred_sex=inferred_sex,
+                gnomad=gnomad,
+                below_floor=below_floor,
+                min_dr2=min_dr2,
                 source_kind=source_kind,
             )
             by_id[entry.id] = finding
@@ -503,10 +531,15 @@ def score(
     measured = sum(1 for f in findings if f.status is PanelStatus.MEASURED)
     logger.info(
         "Panel: %d catalogue entries, %d measured, %d imputed, %d not on chip (%d of them imputed below DR2 %.2f), %d unresolved, %d artifacts",
-        len(findings), measured,
+        len(findings),
+        measured,
         sum(1 for f in findings if f.status is PanelStatus.IMPUTED),
         sum(1 for f in findings if f.status is PanelStatus.NOT_ON_CHIP),
-        sum(1 for f in findings if f.status is PanelStatus.NOT_ON_CHIP and "imputed" in f.interpretation),
+        sum(
+            1
+            for f in findings
+            if f.status is PanelStatus.NOT_ON_CHIP and "imputed" in f.interpretation
+        ),
         min_dr2,
         sum(1 for f in findings if f.status is PanelStatus.UNRESOLVED),
         sum(1 for f in findings if f.status is PanelStatus.ARTIFACT),

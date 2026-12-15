@@ -135,12 +135,14 @@ class TestClassify:
         )
 
     def test_negative_tag_wins_over_the_clinical_category(self):
-        assert classify(
-            "confirmatory testing", "BTD", negative_tag=True
-        ) == (Actionability.NOT_ACTIONABLE, "")
-        assert classify(
-            "family and reproductive", "ZZZ9", negative_tag=True
-        ) == (Actionability.NOT_ACTIONABLE, "")
+        assert classify("confirmatory testing", "BTD", negative_tag=True) == (
+            Actionability.NOT_ACTIONABLE,
+            "",
+        )
+        assert classify("family and reproductive", "ZZZ9", negative_tag=True) == (
+            Actionability.NOT_ACTIONABLE,
+            "",
+        )
 
     def test_off_list_gene_without_a_clinical_category_is_not_actionable(self):
         assert classify("screening discussion", "ZZZ9") == (

@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
+
 import pytest
 
-from gene_analyser import inheritance
 from gene_analyser.inheritance import (
     UNKNOWN,
-    Inheritance,
     InheritanceOverrideError,
     _clear_caches,
     load,
@@ -29,7 +28,9 @@ def clean_caches():
     _clear_caches()
 
 
-def make_clingen_csv(path: Path, rows: list[dict[str, str]], columns: list[str] | None = None) -> Path:
+def make_clingen_csv(
+    path: Path, rows: list[dict[str, str]], columns: list[str] | None = None
+) -> Path:
     """Write a synthetic ClinGen CSV with metadata preamble and +++ separator."""
     if columns is None:
         columns = ["GENE SYMBOL", "MOI", "CLASSIFICATION", "DISEASE LABEL"]
@@ -104,7 +105,11 @@ class TestClinGenParser:
             [
                 {"GENE SYMBOL": "UDGENE", "MOI": "UD", "CLASSIFICATION": "Definitive"},
                 {"GENE SYMBOL": "BLANKGENE", "MOI": "", "CLASSIFICATION": "Definitive"},
-                {"GENE SYMBOL": "FREEGENE", "MOI": "Complex / Multifactorial", "CLASSIFICATION": "Limited"},
+                {
+                    "GENE SYMBOL": "FREEGENE",
+                    "MOI": "Complex / Multifactorial",
+                    "CLASSIFICATION": "Limited",
+                },
             ],
         )
         for sym in ["UDGENE", "BLANKGENE", "FREEGENE"]:
@@ -116,7 +121,14 @@ class TestClinGenParser:
         csv_path = tmp_path / "clingen.csv"
         make_clingen_csv(
             csv_path,
-            [{"GENE SYMBOL": "GENEA", "MOI": "AR", "CLASSIFICATION": "Definitive", "DISEASE LABEL": "Disease A"}],
+            [
+                {
+                    "GENE SYMBOL": "GENEA",
+                    "MOI": "AR",
+                    "CLASSIFICATION": "Definitive",
+                    "DISEASE LABEL": "Disease A",
+                }
+            ],
             columns=["DISEASE LABEL", "CLASSIFICATION", "MOI", "GENE SYMBOL"],
         )
         res = lookup("GENEA", table=csv_path)
@@ -133,7 +145,9 @@ class TestClinGenParser:
 
     def test_malformed_table_returns_unknown_without_raising(self, tmp_path: Path):
         bad_csv = tmp_path / "bad.csv"
-        bad_csv.write_text("just some random text without header\nfoo,bar\n", encoding="utf-8")
+        bad_csv.write_text(
+            "just some random text without header\nfoo,bar\n", encoding="utf-8"
+        )
         res = lookup("ANYGENE", table=bad_csv)
         assert res == UNKNOWN
 

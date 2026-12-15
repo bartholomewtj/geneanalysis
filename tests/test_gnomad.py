@@ -11,10 +11,10 @@ from pathlib import Path
 import pytest
 
 from gene_analyser.gnomad import (
+    MT_LABEL,
     GnomadAF,
     GnomadMT,
     GroupFrequency,
-    MT_LABEL,
     PopulationFrequency,
 )
 
@@ -25,8 +25,17 @@ class TestLookup:
     def test_row_with_positive_af_returns_an_nhomalt_and_label(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
             source="gnomAD v4.1 exomes",
         )
         with GnomadAF(table) as gnomad:
@@ -38,8 +47,17 @@ class TestLookup:
     def test_key_absent_from_table_returns_none(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             assert gnomad.lookup("1", 9999, "A", "G") is None
@@ -52,8 +70,17 @@ class TestLookup:
         """
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.0,
-              "an": 1_400_000, "nhomalt": 0}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.0,
+                    "an": 1_400_000,
+                    "nhomalt": 0,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -63,8 +90,17 @@ class TestLookup:
     def test_same_position_different_alt_returns_none(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             assert gnomad.lookup("1", 1000, "A", "T") is None
@@ -72,19 +108,35 @@ class TestLookup:
     def test_same_position_different_ref_returns_none(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             assert gnomad.lookup("1", 1000, "C", "G") is None
 
-    def test_chr_prefixed_query_resolves_against_bare_table_chrom(
-        self, tmp_path: Path
-    ):
+    def test_chr_prefixed_query_resolves_against_bare_table_chrom(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             assert gnomad.lookup("chr1", 1000, "A", "G") is not None
@@ -93,8 +145,17 @@ class TestLookup:
     def test_label_comes_from_the_source_header_line(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
             source="gnomAD v4.1 exomes",
         )
         with GnomadAF(table) as gnomad:
@@ -104,8 +165,17 @@ class TestLookup:
     def test_table_with_no_source_line_still_opens(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
             source=None,
         )
         with GnomadAF(table) as gnomad:
@@ -116,8 +186,17 @@ class TestLookup:
     def test_missing_nhomalt_reads_back_as_none_not_zero(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": None}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": None,
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -126,11 +205,18 @@ class TestLookup:
     def test_row_with_group_columns_returns_group_frequencies(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.031,
-                "an": 1_400_000, "nhomalt": 12,
-                "groups": {"afr": (0.0012, 38_400), "nfe": (0.031, 1_200_000)},
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.031,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                    "groups": {"afr": (0.0012, 38_400), "nfe": (0.031, 1_200_000)},
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -142,8 +228,17 @@ class TestLookup:
         """A table built before column 8 existed must not warn or crash."""
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{"chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-              "an": 1_400_000, "nhomalt": 12}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                }
+            ],
             version=1,
         )
         with GnomadAF(table) as gnomad:
@@ -157,11 +252,18 @@ class TestLookup:
     def test_group_af_of_zero_is_a_value_not_missing(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-                "an": 1_400_000, "nhomalt": 12,
-                "groups": {"afr": (0.0, 38_400)},
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                    "groups": {"afr": (0.0, 38_400)},
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -175,11 +277,18 @@ class TestLookup:
     ):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.02,
-                "an": 1_400_000, "nhomalt": 12,
-                "af_groups": "not-a-triple|afr:oops:38400|",
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.02,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                    "af_groups": "not-a-triple|afr:oops:38400|",
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -192,11 +301,18 @@ class TestLookup:
     def test_group_absent_from_the_row_is_absent_from_the_dict(self, tmp_path: Path):
         table = write_af_table(
             tmp_path / "gnomad.tsv.gz",
-            [{
-                "chrom": "1", "pos": 1000, "ref": "A", "alt": "G", "af": 0.031,
-                "an": 1_400_000, "nhomalt": 12,
-                "groups": {"nfe": (0.031, 1_200_000)},
-            }],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af": 0.031,
+                    "an": 1_400_000,
+                    "nhomalt": 12,
+                    "groups": {"nfe": (0.031, 1_200_000)},
+                }
+            ],
         )
         with GnomadAF(table) as gnomad:
             hit = gnomad.lookup("1", 1000, "A", "G")
@@ -218,8 +334,16 @@ class TestMitochondrialLookup:
     ):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.02,
-              "ac_hom": 12, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.02,
+                    "ac_hom": 12,
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             hit = mt.lookup(1000, "A", "G")
@@ -234,8 +358,16 @@ class TestMitochondrialLookup:
     def test_missing_position_returns_none(self, tmp_path: Path):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.02,
-              "ac_hom": 12, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.02,
+                    "ac_hom": 12,
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             assert mt.lookup(9999, "A", "G") is None
@@ -243,8 +375,16 @@ class TestMitochondrialLookup:
     def test_same_position_different_alt_returns_none(self, tmp_path: Path):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.02,
-              "ac_hom": 12, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.02,
+                    "ac_hom": 12,
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             assert mt.lookup(1000, "A", "T") is None
@@ -252,8 +392,16 @@ class TestMitochondrialLookup:
     def test_same_position_different_ref_returns_none(self, tmp_path: Path):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.02,
-              "ac_hom": 12, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.02,
+                    "ac_hom": 12,
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             assert mt.lookup(1000, "C", "G") is None
@@ -267,8 +415,16 @@ class TestMitochondrialLookup:
         """
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.0,
-              "ac_hom": 0, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.0,
+                    "ac_hom": 0,
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             hit = mt.lookup(1000, "A", "G")
@@ -280,8 +436,16 @@ class TestMitochondrialLookup:
     def test_mt_contig_rather_than_chrm_still_resolves(self, tmp_path: Path):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": "G", "af_hom": 0.02,
-              "ac_hom": 12, "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": "G",
+                    "af_hom": 0.02,
+                    "ac_hom": 12,
+                    "an": 56_434,
+                }
+            ],
             contig="MT",
         )
         with GnomadMT(vcf) as mt:
@@ -290,8 +454,16 @@ class TestMitochondrialLookup:
     def test_multiallelic_row_returns_the_queried_alt(self, tmp_path: Path):
         vcf = write_gnomad_mt_vcf(
             tmp_path / "mt.vcf.gz",
-            [{"pos": 1000, "ref": "A", "alt": ("G", "T"),
-              "af_hom": (0.01, 0.0), "ac_hom": (10, 0), "an": 56_434}],
+            [
+                {
+                    "pos": 1000,
+                    "ref": "A",
+                    "alt": ("G", "T"),
+                    "af_hom": (0.01, 0.0),
+                    "ac_hom": (10, 0),
+                    "an": 56_434,
+                }
+            ],
         )
         with GnomadMT(vcf) as mt:
             first = mt.lookup(1000, "A", "G")

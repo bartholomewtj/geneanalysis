@@ -195,7 +195,9 @@ def build_rows() -> list[tuple[str, str, int, str]]:
                 pos += 1
             taken.add(pos)
 
-            allele_a, allele_b = rng.choices(ALLELE_PAIRS, weights=ALLELE_PAIR_WEIGHTS, k=1)[0]
+            allele_a, allele_b = rng.choices(
+                ALLELE_PAIRS, weights=ALLELE_PAIR_WEIGHTS, k=1
+            )[0]
 
             rsid_counter += 1
             rsid = f"rs{rsid_counter}"
@@ -229,7 +231,9 @@ def render(rows: list[tuple[str, str, int, str]]) -> str:
     line endings, trailing newline, ASCII only.
     """
     lines = [HEADER]
-    lines.extend(f"{rsid}\t{chrom}\t{pos}\t{genotype}\n" for rsid, chrom, pos, genotype in rows)
+    lines.extend(
+        f"{rsid}\t{chrom}\t{pos}\t{genotype}\n" for rsid, chrom, pos, genotype in rows
+    )
     return "".join(lines)
 
 

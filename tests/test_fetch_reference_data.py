@@ -83,9 +83,12 @@ class TestGzipIsIntact:
 class TestFetchHaplogrep:
     def test_fetch_haplogrep_offline(self, tmp_path: Path, monkeypatch):
         import tarfile
+
         import fetch_reference_data
 
-        monkeypatch.setattr(fetch_reference_data.settings, "data_dir", tmp_path / "data")
+        monkeypatch.setattr(
+            fetch_reference_data.settings, "data_dir", tmp_path / "data"
+        )
 
         # Mock download to create a synthetic tar.gz containing haplogrep3.jar
         def mock_download(url, dest, force=False):
@@ -116,14 +119,20 @@ class TestFetchHaplogrep:
         assert fetch_reference_data.HAPLOGREP_URL.endswith(
             f"v{fetch_reference_data.HAPLOGREP_VERSION}/haplogrep3-{fetch_reference_data.HAPLOGREP_VERSION}-linux.tar.gz"
         )
-        (argv, kw), = calls
-        assert argv[0][1:] == ["-jar", str(tmp_path / "data" / "jars" / "haplogrep3" / "haplogrep3.jar"),
-                               "install-tree", fetch_reference_data.HAPLOGREP_TREE]
+        ((argv, kw),) = calls
+        assert argv[0][1:] == [
+            "-jar",
+            str(tmp_path / "data" / "jars" / "haplogrep3" / "haplogrep3.jar"),
+            "install-tree",
+            fetch_reference_data.HAPLOGREP_TREE,
+        ]
 
         target_dir = tmp_path / "data" / "jars" / "haplogrep3"
         assert (target_dir / "haplogrep3.jar").exists()
         assert (target_dir / "VERSION").exists()
-        assert (target_dir / "VERSION").read_text(encoding="utf-8") == fetch_reference_data.HAPLOGREP_VERSION
+        assert (target_dir / "VERSION").read_text(
+            encoding="utf-8"
+        ) == fetch_reference_data.HAPLOGREP_VERSION
 
 
 class TestFetchClingen:
@@ -137,7 +146,9 @@ class TestFetchClingen:
     def test_clingen_url_and_destination(self, tmp_path: Path, monkeypatch):
         import fetch_reference_data
 
-        monkeypatch.setattr(fetch_reference_data.settings, "data_dir", tmp_path / "data")
+        monkeypatch.setattr(
+            fetch_reference_data.settings, "data_dir", tmp_path / "data"
+        )
         target_path = fetch_reference_data.settings.clingen_table
 
         def mock_download(url, dest, force=False):
@@ -158,7 +169,9 @@ class TestFetchClingen:
     def test_clingen_rejects_a_file_with_no_header(self, tmp_path: Path, monkeypatch):
         import fetch_reference_data
 
-        monkeypatch.setattr(fetch_reference_data.settings, "data_dir", tmp_path / "data")
+        monkeypatch.setattr(
+            fetch_reference_data.settings, "data_dir", tmp_path / "data"
+        )
         target_path = fetch_reference_data.settings.clingen_table
 
         def mock_download(url, dest, force=False):
@@ -194,7 +207,9 @@ class TestFetchGnomadMt:
     def test_fetch_gnomad_mt_urls_and_destinations(self, tmp_path: Path, monkeypatch):
         import fetch_reference_data
 
-        monkeypatch.setattr(fetch_reference_data.settings, "data_dir", tmp_path / "data")
+        monkeypatch.setattr(
+            fetch_reference_data.settings, "data_dir", tmp_path / "data"
+        )
         recorded: list[tuple[str, Path]] = []
 
         def fake_download(url, dest, force=False):
@@ -213,5 +228,3 @@ class TestFetchGnomadMt:
         assert dests[1].name == "gnomad.mt.grch38.vcf.gz.tbi"
         assert dests[0].parent.name == "gnomad"
         assert dests[1].parent.name == "gnomad"
-
-

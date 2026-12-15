@@ -35,9 +35,7 @@ def panel(tmp_path: Path, records: list[dict]) -> Path:
 
 def sample(tmp_path: Path, records: list[dict]) -> Path:
     """A sample VCF as `ingest` writes it: bare contigs, `ALT='.'` for hom-ref."""
-    return write_text_vcf(
-        tmp_path / "sample.vcf.gz", records, contigs=SAMPLE_CONTIGS
-    )
+    return write_text_vcf(tmp_path / "sample.vcf.gz", records, contigs=SAMPLE_CONTIGS)
 
 
 def genotypes(vcf: Path) -> list[tuple[int, str, str, tuple]]:
@@ -45,16 +43,16 @@ def genotypes(vcf: Path) -> list[tuple[int, str, str, tuple]]:
     out = []
     with pysam.VariantFile(str(vcf)) as f:
         for rec in f:
-            out.append(
-                (rec.pos, rec.ref, rec.alts[0], rec.samples[0]["GT"])
-            )
+            out.append((rec.pos, rec.ref, rec.alts[0], rec.samples[0]["GT"]))
     return out
 
 
 class TestHomRefIsConformed:
     def test_homref_site_survives_and_becomes_zero_zero(self, tmp_path):
         """The whole bug, in one case."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -64,14 +62,18 @@ class TestHomRefIsConformed:
 
     def test_homref_of_the_panel_alt_becomes_one_one(self, tmp_path):
         """Where the reference genome carries the minor allele."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "G", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "G", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
         assert genotypes(tmp_path / "out.vcf.gz") == [(100, "A", "G", (1, 1))]
 
     def test_reverse_strand_homref_is_flipped_not_dropped(self, tmp_path):
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "T", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "T", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -80,7 +82,9 @@ class TestHomRefIsConformed:
 
     def test_palindromic_panel_site_is_refused(self, tmp_path):
         """Counted as palindromic, not as a mismatch, so the diagnosis is honest."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "T"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -88,7 +92,9 @@ class TestHomRefIsConformed:
         assert stats.dropped_palindromic == 1
         assert stats.dropped_allele_mismatch == 0
 
-    @pytest.mark.parametrize("panel_ref,panel_alt", [("A", "G"), ("C", "T"), ("G", "T")])
+    @pytest.mark.parametrize(
+        "panel_ref,panel_alt", [("A", "G"), ("C", "T"), ("G", "T")]
+    )
     @pytest.mark.parametrize("sample_ref", ["A", "C", "G", "T"])
     def test_any_acgt_base_resolves_against_a_non_palindromic_panel_site(
         self, tmp_path, sample_ref, panel_ref, panel_alt
@@ -117,7 +123,9 @@ class TestHomRefIsConformed:
 
     def test_a_non_acgt_base_is_a_mismatch(self, tmp_path):
         """The one way a hom-ref site mismatches: an ambiguity code, not a base."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "N", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "N", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -150,7 +158,10 @@ class TestHomRefIsConformed:
         assert stats.kept == 4
         assert stats.total == 4
         assert [g[3] for g in genotypes(tmp_path / "out.vcf.gz")] == [
-            (0, 0), (0, 1), (0, 0), (1, 1)
+            (0, 0),
+            (0, 1),
+            (0, 0),
+            (1, 1),
         ]
 
 
@@ -159,7 +170,9 @@ class TestHomRefIsNotOverApplied:
 
     def test_no_call_is_still_dropped(self, tmp_path):
         """`./.` at an ALT='.' row is absence of data, not a reference reading."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "./."}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "./."}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -172,7 +185,9 @@ class TestHomRefIsNotOverApplied:
         Recoding it as hom-ref would invent a reference reading out of a record
         the pipeline cannot interpret.
         """
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/1"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/1"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -180,7 +195,9 @@ class TestHomRefIsNotOverApplied:
         assert stats.dropped_no_call == 1
 
     def test_site_absent_from_the_panel_is_still_dropped(self, tmp_path):
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 999, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -189,7 +206,9 @@ class TestHomRefIsNotOverApplied:
 
     def test_multi_base_ref_is_ineligible(self, tmp_path):
         """An indel probe is not a hom-ref SNV however its ALT is written."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "AT", "alt": ".", "gt": "0/0"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "AT", "alt": ".", "gt": "0/0"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 
@@ -248,10 +267,10 @@ class TestPolymorphicBehaviourIsUnchanged:
     @pytest.mark.parametrize(
         "sample_ref,sample_alt,gt,expected",
         [
-            ("A", "G", "0/1", (0, 1)),   # match
-            ("G", "A", "0/1", (0, 1)),   # swap, het is symmetric
-            ("G", "A", "1/1", (0, 0)),   # swap inverts a homozygote
-            ("T", "C", "0/1", (0, 1)),   # flip
+            ("A", "G", "0/1", (0, 1)),  # match
+            ("G", "A", "0/1", (0, 1)),  # swap, het is symmetric
+            ("G", "A", "1/1", (0, 0)),  # swap inverts a homozygote
+            ("T", "C", "0/1", (0, 1)),  # flip
         ],
     )
     def test_resolutions_recode_as_before(
@@ -259,7 +278,15 @@ class TestPolymorphicBehaviourIsUnchanged:
     ):
         s = sample(
             tmp_path,
-            [{"chrom": "1", "pos": 100, "ref": sample_ref, "alt": sample_alt, "gt": gt}],
+            [
+                {
+                    "chrom": "1",
+                    "pos": 100,
+                    "ref": sample_ref,
+                    "alt": sample_alt,
+                    "gt": gt,
+                }
+            ],
         )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "G"}])
         conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
@@ -268,7 +295,9 @@ class TestPolymorphicBehaviourIsUnchanged:
 
     def test_palindromic_polymorphic_exact_match_is_still_kept(self, tmp_path):
         """Unlike the hom-ref case: a pair is available to compare here."""
-        s = sample(tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": "T", "gt": "0/1"}])
+        s = sample(
+            tmp_path, [{"chrom": "1", "pos": 100, "ref": "A", "alt": "T", "gt": "0/1"}]
+        )
         p = panel(tmp_path, [{"chrom": "chr1", "pos": 100, "ref": "A", "alt": "T"}])
         stats = conform_chromosome(s, p, "1", tmp_path / "out.vcf.gz")
 

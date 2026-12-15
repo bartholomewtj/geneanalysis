@@ -94,7 +94,9 @@ class CatalogueEntry(BaseModel):
             if "unresolved" not in self.genotypes:
                 raise ValueError(f"{self.id}: composite needs an unresolved genotype")
             if not any(k != "unresolved" for k in self.genotypes):
-                raise ValueError(f"{self.id}: composite needs at least one resolved genotype")
+                raise ValueError(
+                    f"{self.id}: composite needs at least one resolved genotype"
+                )
         else:
             if self.grch38 is None:
                 raise ValueError(f"{self.id}: SNP entry needs grch38 coordinates")
@@ -110,13 +112,17 @@ class CatalogueEntry(BaseModel):
                     )
         unknown_nw = [k for k in self.noteworthy_genotypes if k not in self.genotypes]
         if unknown_nw:
-            raise ValueError(f"{self.id}: noteworthy_genotypes {unknown_nw} are not genotype keys of this entry")
+            raise ValueError(
+                f"{self.id}: noteworthy_genotypes {unknown_nw} are not genotype keys of this entry"
+            )
         empty = [k for k, text in self.genotypes.items() if not str(text).strip()]
         if empty:
             raise ValueError(f"{self.id}: empty interpretation for {empty}")
         unknown_fy = [k for k in self.for_you if k not in self.genotypes]
         if unknown_fy:
-            raise ValueError(f"{self.id}: for_you keys {unknown_fy} are not genotype keys of this entry")
+            raise ValueError(
+                f"{self.id}: for_you keys {unknown_fy} are not genotype keys of this entry"
+            )
         empty_fy = [k for k, text in self.for_you.items() if not str(text).strip()]
         if empty_fy:
             raise ValueError(f"{self.id}: empty for_you for {empty_fy}")
@@ -141,11 +147,7 @@ class CatalogueError(ValueError):
 
 
 def _yaml_files(directory: Path = CATALOGUE_DIR) -> list[Path]:
-    return sorted(
-        p
-        for p in directory.glob("*.yaml")
-        if p.name != "__init__.py"
-    )
+    return sorted(p for p in directory.glob("*.yaml") if p.name != "__init__.py")
 
 
 def load(directory: Path = CATALOGUE_DIR) -> list[CatalogueEntry]:
@@ -176,9 +178,7 @@ def validate(directory: Path = CATALOGUE_DIR) -> list[CatalogueEntry]:
     seen: dict[str, str] = {}
     for entry in entries:
         if entry.id in seen:
-            raise CatalogueError(
-                f"duplicate id {entry.id!r} in more than one file"
-            )
+            raise CatalogueError(f"duplicate id {entry.id!r} in more than one file")
         seen[entry.id] = entry.id
     by_id = {e.id: e for e in entries}
     for entry in entries:

@@ -238,12 +238,13 @@ def ingest_vcf(
         "Ingesting GRCh38 VCF %s directly (PASS/unfiltered, chromosomes 1-22/X/Y/MT)",
         path.name,
     )
-    p_view = subprocess.Popen(
-        view_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
+    p_view = subprocess.Popen(view_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert p_view.stdout is not None
     p_annot = subprocess.Popen(
-        annot_cmd, stdin=p_view.stdout, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
+        annot_cmd,
+        stdin=p_view.stdout,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
     )
     p_view.stdout.close()
     _, annot_err = p_annot.communicate()
@@ -344,9 +345,7 @@ def write_merged_export(snps_obj: SNPs, filename: str) -> Path:
     """
     written = snps_obj.to_tsv(filename)
     if not written:
-        raise IngestError(
-            "snps.to_tsv() produced no output for the merged export."
-        )
+        raise IngestError("snps.to_tsv() produced no output for the merged export.")
     return Path(written)
 
 
@@ -599,9 +598,7 @@ def ingest(
             raise IngestError(
                 "VCF ingest takes one file. Merge VCFs first if you have several."
             )
-        return ingest_vcf(
-            paths[0], sample_id, settings, source_kind=source_kind
-        )
+        return ingest_vcf(paths[0], sample_id, settings, source_kind=source_kind)
 
     out_dir = settings.sample_dir(sample_id)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -632,7 +629,9 @@ def ingest(
     # than failing the stage — the QC columns are informational.
     tmp_vcf = out_dir / "genotyped.grch38.vcf"
     written = _optional(
-        lambda: snps_obj.to_vcf(str(tmp_vcf), chrom_prefix=chrom_prefix, qc_filter=True),
+        lambda: snps_obj.to_vcf(
+            str(tmp_vcf), chrom_prefix=chrom_prefix, qc_filter=True
+        ),
         what="VCF export with QC filter",
     )
     if not written:

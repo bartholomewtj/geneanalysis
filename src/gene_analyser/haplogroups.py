@@ -36,7 +36,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Literal
 
 from .config import (
     DEFAULT_MT_PRIVATE_MUTATION_FLOOR,
@@ -47,9 +47,6 @@ from .config import (
     require_file,
 )
 from .models import HaplogroupResult, Provenance
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +91,7 @@ class MtCall:
     mt_found_polys: int | None = None
     mt_private_mutations: int | None = None
     mt_private_nonsynonymous: int | None = None
-    mt_qc_status: str = "not_run"
+    mt_qc_status: Literal["ok", "noisy", "not_run"] = "not_run"
 
 
 def extract_mt_vcf(vcf_path: Path, dest: Path, sample_id: str = "SAMPLE") -> int:
@@ -112,7 +109,9 @@ def extract_mt_vcf(vcf_path: Path, dest: Path, sample_id: str = "SAMPLE") -> int
         out.write("##contig=<ID=MT,length=16569>\n")
         out.write("##reference=rCRS\n")
         out.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
-        out.write(f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample_id}\n")
+        out.write(
+            f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample_id}\n"
+        )
 
         try:
             with pysam.VariantFile(str(vcf_path)) as vcf:
@@ -139,7 +138,9 @@ def extract_mt_vcf(vcf_path: Path, dest: Path, sample_id: str = "SAMPLE") -> int
                         else:
                             alt = rec.alts[0].upper()
                             if alt != "." and (
-                                alt.startswith("<") or len(alt) != 1 or alt not in "ACGT"
+                                alt.startswith("<")
+                                or len(alt) != 1
+                                or alt not in "ACGT"
                             ):
                                 continue
 
@@ -282,7 +283,9 @@ def parse_haplogrep(
         try:
             header = next(reader)
         except StopIteration:
-            raise HaplogroupError(f"Haplogrep output {path.name} has no header.") from None
+            raise HaplogroupError(
+                f"Haplogrep output {path.name} has no header."
+            ) from None
 
         header_map = {col.strip().strip('"').lower(): i for i, col in enumerate(header)}
         required = ["sampleid", "haplogroup", "rank", "quality"]
@@ -299,7 +302,9 @@ def parse_haplogrep(
                 break
 
         if row is None:
-            raise HaplogroupError(f"Haplogrep output {path.name} contains no data rows.")
+            raise HaplogroupError(
+                f"Haplogrep output {path.name} contains no data rows."
+            )
 
         sample_id = row[header_map["sampleid"]].strip().strip('"')
         haplogroup = row[header_map["haplogroup"]].strip().strip('"')
@@ -322,7 +327,7 @@ def parse_haplogrep(
                 mt_private_mutations > mt_private_mutation_floor
                 or mt_private_nonsynonymous > mt_private_nonsynonymous_floor
             )
-            mt_qc_status = "noisy" if noisy else "ok"
+            mt_qc_status: Literal["ok", "noisy", "not_run"] = "noisy" if noisy else "ok"
         else:
             mt_found_polys = None
             mt_private_mutations = None
@@ -513,7 +518,7 @@ def analyse(
     mt_found_polys: int | None = None
     mt_private_mutations: int | None = None
     mt_private_nonsynonymous: int | None = None
-    mt_qc_status = "not_run"
+    mt_qc_status: Literal["ok", "noisy", "not_run"] = "not_run"
 
     if not mt_installed:
         mt_reason = MT_REASONS["tool_missing"]
@@ -558,7 +563,6 @@ def analyse(
     y_reason: str | None = None
     y_sites_used: int = 0
     y_tool_version: str | None = None
-    y_tool_missing = False
 
     # Gate order, first match wins: sex first — yhaplo is never run for a
     # sample that is not inferred male, even if the export carries Y-like rows.
@@ -585,7 +589,6 @@ def analyse(
                     y_haplogroup = y_call
             except MissingToolError:
                 y_reason = Y_REASONS["tool_missing"]
-                y_tool_missing = True
             except HaplogroupError as exc:
                 logger.warning("yhaplo failed: %s", exc)
                 y_reason = Y_REASONS["tool_failed"]

@@ -18,9 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from . import clinvar
-from . import lookup
-from . import results
+from . import clinvar, lookup, results
 from .config import Settings
 from .models import (
     AnalysisResult,
@@ -47,8 +45,7 @@ BOTH_PARENTS_ABSENT_LINE = (
     "possible; only a laboratory test can tell the two apart."
 )
 MT_LINE_CONSISTENT = (
-    "The maternal line matches: both samples sit on the same mitochondrial "
-    "branch."
+    "The maternal line matches: both samples sit on the same mitochondrial branch."
 )
 MT_LINE_MISMATCH = (
     "The maternal line does not match: the two samples sit on different "
@@ -83,7 +80,7 @@ class RelativeError(RuntimeError):
 class LoadedRelative:
     relation: str
     result: AnalysisResult
-    genotyped: Path | None   # results/<rel>/genotyped.grch38.vcf.gz, if present
+    genotyped: Path | None  # results/<rel>/genotyped.grch38.vcf.gz, if present
 
 
 def load_relative(sample: str, relation: str, settings: Settings) -> LoadedRelative:
@@ -186,7 +183,9 @@ def _status_line(status: CallStatus, relation: str) -> str:
     return NOT_ASSAYED_LINE.format(relation=relation)
 
 
-def _row(finding: ClinicalFinding, status: CallStatus, relation: str) -> RelativeCallCheck:
+def _row(
+    finding: ClinicalFinding, status: CallStatus, relation: str
+) -> RelativeCallCheck:
     return RelativeCallCheck(
         ref=_call_ref(finding),
         gene=finding.gene,
@@ -266,7 +265,11 @@ def _one_check(primary: AnalysisResult, relative: LoadedRelative) -> FamilyCross
             mt_line_note = MT_LINE_MISMATCH
 
     if not genotypes_available:
-        mt_calls = [_row(f, "not_assayed", relation) for f in mt_findings] if relation == "mother" else []
+        mt_calls = (
+            [_row(f, "not_assayed", relation) for f in mt_findings]
+            if relation == "mother"
+            else []
+        )
         het_calls = [_row(f, "not_assayed", relation) for f in het_findings]
         return FamilyCrossCheck(
             relation=relation,  # type: ignore[arg-type]
@@ -323,7 +326,7 @@ def cross_check(
     both_parents = mother is not None and father is not None
 
     absent_in_both_parents: list[RelativeCallCheck] = []
-    if both_parents:
+    if mother is not None and father is not None:
         mother_absent = {row.ref for row in mother.het_calls if row.status == "absent"}
         father_absent = {row.ref for row in father.het_calls if row.status == "absent"}
         both = mother_absent & father_absent

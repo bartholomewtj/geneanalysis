@@ -112,7 +112,10 @@ def test_assembly_is_grch37(tmp_path: Path):
 
 
 def test_seeded_genotypes_are_present():
-    rows = {rsid: (chrom, pos, genotype) for rsid, chrom, pos, genotype in _data_rows(COMMITTED.read_text())}
+    rows = {
+        rsid: (chrom, pos, genotype)
+        for rsid, chrom, pos, genotype in _data_rows(COMMITTED.read_text())
+    }
     for rsid, chrom, pos, genotype in SEEDED_ROWS:
         assert rsid in rows, f"{rsid} missing from the demo file"
         assert rows[rsid] == (chrom, str(pos), genotype)
@@ -128,7 +131,9 @@ def test_file_reads_like_an_export():
     assert len(rsids) == len(set(rsids)), "duplicate rsIDs in the demo file"
 
     positions = [(r[1], r[2]) for r in rows]
-    assert len(positions) == len(set(positions)), "duplicate (chrom, pos) in the demo file"
+    assert len(positions) == len(set(positions)), (
+        "duplicate (chrom, pos) in the demo file"
+    )
 
     allowed_chroms = {str(i) for i in range(1, 23)} | {"X", "MT"}
     chroms_seen = {r[1] for r in rows}
@@ -139,4 +144,6 @@ def test_file_reads_like_an_export():
     for _, chrom, pos, _ in rows:
         by_chrom.setdefault(chrom, []).append(int(pos))
     for chrom, positions_list in by_chrom.items():
-        assert positions_list == sorted(positions_list), f"positions not ascending on chr{chrom}"
+        assert positions_list == sorted(positions_list), (
+            f"positions not ascending on chr{chrom}"
+        )

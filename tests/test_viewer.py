@@ -6,13 +6,13 @@ import re
 import subprocess
 import sys
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from gene_analyser import cli, results as results_stage
+from gene_analyser import cli
+from gene_analyser import results as results_stage
 from gene_analyser.config import settings
 from gene_analyser.models import (
     AnalysisResult,
@@ -29,18 +29,12 @@ from gene_analyser.models import (
     PanelFinding,
     PanelStatus,
     PgxFinding,
-    PRSFinding,
     Profile,
     Provenance,
+    PRSFinding,
     SexAtBirth,
 )
-from gene_analyser.recommend import (
-    Actionability,
-    Category as RecCategory,
-    EvidenceGrade,
-    Recommendation,
-    RecommendationProvenance,
-)
+from gene_analyser.recommend import Category as RecCategory
 from gene_analyser.viewer import create_app
 
 
@@ -251,7 +245,11 @@ def synthetic_result() -> AnalysisResult:
                 noteworthy_genotypes=["1/1"],
                 limited=LimitedEvidence(
                     labs=["Synthetic blood test"],
-                    notes=[LimitedNote(text="Synthetic limited note", citation="Synthetic paper")],
+                    notes=[
+                        LimitedNote(
+                            text="Synthetic limited note", citation="Synthetic paper"
+                        )
+                    ],
                 ),
             ),
         ],
@@ -325,7 +323,9 @@ def test_lan_with_token_binds_all_interfaces(monkeypatch: pytest.MonkeyPatch) ->
         captured_host = host
 
     monkeypatch.setattr("gene_analyser.viewer.run", fake_run)
-    result = runner.invoke(cli.app, ["serve", "--sample", "demo", "--lan", "--token", "secret123"])
+    result = runner.invoke(
+        cli.app, ["serve", "--sample", "demo", "--lan", "--token", "secret123"]
+    )
     assert result.exit_code == 0
     assert captured_host == "0.0.0.0"
 
@@ -409,19 +409,34 @@ def test_token_gate(synthetic_result: AnalysisResult) -> None:
 
 
 def test_view_nav_has_genotypes_and_topics(synthetic_result):
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     assert 'data-view="genotypes"' in html and 'data-view="topics"' in html
     assert '"genotypes", "topics"' in html
 
 
 def test_topics_view_renders_every_topic_label(synthetic_result):
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
-    for label in ("APOE", "Methylation", "Vitamin D and iron", "Caffeine and alcohol", "Fitness", "Weight and blood sugar", "Heart and lipids", "Taste"):
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
+    for label in (
+        "APOE",
+        "Methylation",
+        "Vitamin D and iron",
+        "Caffeine and alcohol",
+        "Fitness",
+        "Weight and blood sugar",
+        "Heart and lipids",
+        "Taste",
+    ):
         assert label in html
 
 
 def test_your_genotypes_view_renders_cards(synthetic_result):
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     start = html.index('id="view-genotypes"')
     end = html.index('id="view-topics"')
     section = html[start:end]
@@ -434,7 +449,9 @@ def test_your_genotypes_view_renders_cards(synthetic_result):
 
 def test_search_can_reach_snp_cards(synthetic_result):
     """#159: the one search box filters SNP cards, not just findings and tables."""
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     assert '".rec-card, .snp-card, .checked-hit"' in html
     assert 'el.getAttribute("data-search")' in html
     cards = re.findall(r'<article class="snp-card"[^>]*>', html)
@@ -447,14 +464,18 @@ def test_search_can_reach_snp_cards(synthetic_result):
 
 def test_topic_chips_carry_their_pack_key(synthetic_result):
     """The chip and its pack are matched by key so both hide together (#159)."""
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     assert 'class="topic-chip" data-topic="fitness"' in html
     assert 'class="topic-pack" id="topic-fitness" data-topic="fitness"' in html
 
 
 def test_limited_is_off_by_default(synthetic_result, monkeypatch):
     monkeypatch.delenv("GENE_ANALYSER_LIMITED_EVIDENCE", raising=False)
-    response = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/")
+    response = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get(
+        "/"
+    )
     assert 'data-limited="false"' in response.text
     assert "Synthetic limited note" not in response.text
 
@@ -469,15 +490,23 @@ def test_share_url_cannot_turn_limited_on(synthetic_result, monkeypatch):
 
 def test_lan_token_session_forces_limited_off(synthetic_result, monkeypatch):
     monkeypatch.delenv("GENE_ANALYSER_LIMITED_EVIDENCE", raising=False)
-    shared = TestClient(create_app("demo", limited=True, lan_token="t", loader=lambda s: synthetic_result)).get("/?token=t")
+    shared = TestClient(
+        create_app(
+            "demo", limited=True, lan_token="t", loader=lambda s: synthetic_result
+        )
+    ).get("/?token=t")
     assert 'data-limited="false"' in shared.text
-    open_page = TestClient(create_app("demo", limited=True, loader=lambda s: synthetic_result)).get("/")
+    open_page = TestClient(
+        create_app("demo", limited=True, loader=lambda s: synthetic_result)
+    ).get("/")
     assert 'data-limited="true"' in open_page.text
 
 
 def test_env_var_opts_in(synthetic_result, monkeypatch):
     monkeypatch.setenv("GENE_ANALYSER_LIMITED_EVIDENCE", "1")
-    response = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/")
+    response = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get(
+        "/"
+    )
     assert 'data-limited="true"' in response.text
     assert "Synthetic limited note" in response.text
 
@@ -485,25 +514,36 @@ def test_env_var_opts_in(synthetic_result, monkeypatch):
 @pytest.mark.parametrize("value", ["", "0", "no", "maybe"])
 def test_env_var_values_that_do_not_opt_in(synthetic_result, monkeypatch, value):
     monkeypatch.setenv("GENE_ANALYSER_LIMITED_EVIDENCE", value)
-    assert 'data-limited="false"' in TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    assert (
+        'data-limited="false"'
+        in TestClient(create_app("demo", loader=lambda s: synthetic_result))
+        .get("/")
+        .text
+    )
 
 
 def test_explicit_argument_beats_the_environment(synthetic_result, monkeypatch):
     monkeypatch.setenv("GENE_ANALYSER_LIMITED_EVIDENCE", "1")
-    response = TestClient(create_app("demo", limited=False, loader=lambda s: synthetic_result)).get("/")
+    response = TestClient(
+        create_app("demo", limited=False, loader=lambda s: synthetic_result)
+    ).get("/")
     assert 'data-limited="false"' in response.text
     assert "Synthetic limited note" not in response.text
 
 
 def test_env_var_is_ignored_for_a_token_shared_session(synthetic_result, monkeypatch):
     monkeypatch.setenv("GENE_ANALYSER_LIMITED_EVIDENCE", "1")
-    response = TestClient(create_app("demo", lan_token="t", loader=lambda s: synthetic_result)).get("/?token=t")
+    response = TestClient(
+        create_app("demo", lan_token="t", loader=lambda s: synthetic_result)
+    ).get("/?token=t")
     assert 'data-limited="false"' in response.text
     assert "Synthetic limited note" not in response.text
 
 
 def test_limited_query_param_is_stripped_from_the_url(synthetic_result):
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     assert 'params.delete("limited")' in html
 
 
@@ -511,7 +551,9 @@ def test_sample_is_required_no_auto_pick() -> None:
     runner = CliRunner()
     result = runner.invoke(cli.app, ["serve"])
     assert result.exit_code == 2
-    assert "sample" in result.output.lower() or "sample" in (result.stderr or "").lower()
+    assert (
+        "sample" in result.output.lower() or "sample" in (result.stderr or "").lower()
+    )
 
 
 def test_docs_redoc_openapi_disabled(synthetic_result: AnalysisResult) -> None:
@@ -542,7 +584,9 @@ def test_landing_renders_from_build_context(synthetic_result: AnalysisResult) ->
     assert "ancestry_composition" in ctx
 
 
-def test_withheld_scores_are_named_not_counted(synthetic_result: AnalysisResult) -> None:
+def test_withheld_scores_are_named_not_counted(
+    synthetic_result: AnalysisResult,
+) -> None:
     app = create_app("demo", loader=lambda s: synthetic_result)
     client = TestClient(app)
     resp = client.get("/")
@@ -553,7 +597,9 @@ def test_withheld_scores_are_named_not_counted(synthetic_result: AnalysisResult)
     assert "effect-weight was observed" in resp.text
 
 
-def test_unmatched_percentile_is_badged_not_bare(synthetic_result: AnalysisResult) -> None:
+def test_unmatched_percentile_is_badged_not_bare(
+    synthetic_result: AnalysisResult,
+) -> None:
     app = create_app("demo", loader=lambda s: synthetic_result)
     client = TestClient(app)
     resp = client.get("/")
@@ -634,7 +680,9 @@ def test_imports_no_pipeline_stages() -> None:
         ),
     ]
     res = subprocess.run(cmd, capture_output=True, text=True)
-    assert res.returncode == 0, f"Process failed:\nstdout: {res.stdout}\nstderr: {res.stderr}"
+    assert res.returncode == 0, (
+        f"Process failed:\nstdout: {res.stdout}\nstderr: {res.stderr}"
+    )
 
 
 def test_filter_and_sort_markup_present(synthetic_result: AnalysisResult) -> None:
@@ -686,7 +734,9 @@ def test_synthetic_banner_shown_for_demo_data(synthetic_result: AnalysisResult) 
     assert "Synthetic demo data: not a real genome." not in resp_real.text
 
 
-def test_synthetic_banner_interpolates_source_files(synthetic_result: AnalysisResult) -> None:
+def test_synthetic_banner_interpolates_source_files(
+    synthetic_result: AnalysisResult,
+) -> None:
     """Viewer landing page interpolates provenance.source_files and does not hardcode demo path."""
     preview_res = synthetic_result.model_copy(
         update={
@@ -708,11 +758,20 @@ def test_synthetic_banner_interpolates_source_files(synthetic_result: AnalysisRe
     assert "demo-sample.txt" not in resp.text
 
 
-def test_view_nav_and_category_filters_present(synthetic_result: AnalysisResult) -> None:
+def test_view_nav_and_category_filters_present(
+    synthetic_result: AnalysisResult,
+) -> None:
     app = create_app("demo", loader=lambda s: synthetic_result)
     client = TestClient(app)
     html = client.get("/").text
-    for view in ("overview", "categories", "medications", "clinical", "ancestry", "run"):
+    for view in (
+        "overview",
+        "categories",
+        "medications",
+        "clinical",
+        "ancestry",
+        "run",
+    ):
         assert f'data-view="{view}"' in html
     assert 'name="domain"' in html
     assert 'value="carrier_family"' in html
@@ -796,7 +855,9 @@ def test_landing_medicines_lane_has_no_new_view(
     assert "HLA-B*57:01" in med_panel
     assert "CYP2D6" in med_panel
 
-    overview_panel = html.split('id="view-overview"', 1)[1].split('id="view-categories"', 1)[0]
+    overview_panel = html.split('id="view-overview"', 1)[1].split(
+        'id="view-categories"', 1
+    )[0]
     assert "This chip could not read" in overview_panel
 
 
@@ -858,13 +919,26 @@ def test_ancestry_and_run_views_render_from_context(
     assert "GRCh38" in html
 
 
-def test_viewer_renders_imputed_catalogue_rows_as_panel(synthetic_result: AnalysisResult):
+def test_viewer_renders_imputed_catalogue_rows_as_panel(
+    synthetic_result: AnalysisResult,
+):
     synthetic_result.panel.append(
-        PanelFinding(id="imputed-panel", name="Imputed panel tag", gene="GENE", category=Category.NUTRITION,
-                     tier="supported", genotype="0/1", interpretation="one copy", status=PanelStatus.IMPUTED,
-                     citation="Paper", dr2=0.95)
+        PanelFinding(
+            id="imputed-panel",
+            name="Imputed panel tag",
+            gene="GENE",
+            category=Category.NUTRITION,
+            tier="supported",
+            genotype="0/1",
+            interpretation="one copy",
+            status=PanelStatus.IMPUTED,
+            citation="Paper",
+            dr2=0.95,
+        )
     )
-    html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    html = (
+        TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+    )
     assert "Imputed catalogue calls" in html
     assert "Imputed panel tag" in html
     start = html.index("Imputed panel tag")
@@ -889,7 +963,9 @@ def test_overview_lanes_separate_action_from_data(
     html = TestClient(app).get("/").text
     acting = html[html.index("Look into this") : html.index("The rest of the data")]
     rest = html[html.index("The rest of the data") :]
-    overview = html[html.index('id="view-overview"') : html.index('id="view-categories"')]
+    overview = html[
+        html.index('id="view-overview"') : html.index('id="view-categories"')
+    ]
     assert "lane-act" in html
     assert "Just a number" in overview
     assert "called typical" in overview
@@ -948,7 +1024,6 @@ class TestLandingImputationStatusBanner:
         assert "Filled-in DNA was reused from an earlier run" not in html
 
 
-
 def test_measured_off_list_clinical_leads_the_landing_block():
     """Issue #228: a measured 2-star P/LP call in a gene on no curated list
     must appear in the landing page's lead block, with the measured-call
@@ -989,18 +1064,21 @@ def test_measured_off_list_clinical_leads_the_landing_block():
     headline = confirm[0].headline
 
     html = TestClient(create_app("demo", loader=lambda s: result)).get("/").text
-    lead = html[html.index("<h2>Look into this</h2>"):html.index(
-        "<summary>The rest of the data</summary>"
-    )]
+    lead = html[
+        html.index("<h2>Look into this</h2>") : html.index(
+            "<summary>The rest of the data</summary>"
+        )
+    ]
     assert headline in lead
     assert "On: measured pathogenic call" in lead
-    rest = html[html.index("<summary>The rest of the data</summary>"):]
+    rest = html[html.index("<summary>The rest of the data</summary>") :]
     assert headline not in rest
 
 
 def test_stat_grid_renders_from_quality_tiles(synthetic_result: AnalysisResult):
     """The stat grid in _viewer_views.html.j2 renders from quality_tiles in context."""
     from gene_analyser.report import build_context
+
     client = TestClient(create_app("demo", loader=lambda s: synthetic_result))
     html = client.get("/").text
     ctx = build_context(synthetic_result, settings)
@@ -1010,16 +1088,19 @@ def test_stat_grid_renders_from_quality_tiles(synthetic_result: AnalysisResult):
         assert tile["value"] in html
 
 
-def test_landing_filter_chip_pulls_from_worth_knowing_count(synthetic_result: AnalysisResult):
+def test_landing_filter_chip_pulls_from_worth_knowing_count(
+    synthetic_result: AnalysisResult,
+):
     """The landing page filter chip pulls from sections_by_key['worth-knowing'].count."""
     from gene_analyser.report import build_context
+
     client = TestClient(create_app("demo", loader=lambda s: synthetic_result))
     html = client.get("/").text
     ctx = build_context(synthetic_result, settings)
     assert "sections_by_key" in ctx
     wk_count = ctx["sections_by_key"]["worth-knowing"]["count"]
     if wk_count > 0:
-        expected = f"Worth knowing <span class=\"n\">{wk_count}</span>"
+        expected = f'Worth knowing <span class="n">{wk_count}</span>'
         assert expected in html
 
 
@@ -1034,7 +1115,11 @@ class TestAncestryComposition:
     """Viewer Ancestry view: composition only when the coverage gate has a call."""
 
     def test_renders_for_a_gated_call(self, synthetic_result: AnalysisResult) -> None:
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "Estimated composition" in panel
         assert "European" in panel
@@ -1043,27 +1128,45 @@ class TestAncestryComposition:
         assert "5%" in panel
         assert panel.index("European") < panel.index("South Asian")
 
-    def test_refused_inference_has_no_composition(self, synthetic_result: AnalysisResult) -> None:
+    def test_refused_inference_has_no_composition(
+        self, synthetic_result: AnalysisResult
+    ) -> None:
         synthetic_result.ancestry = None
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "Ancestry could not be inferred" in panel
         assert "Estimated composition" not in panel
         assert "mix-fill" not in panel
         assert "%" not in panel
 
-    def test_below_trusted_floor_has_no_composition(self, synthetic_result: AnalysisResult) -> None:
+    def test_below_trusted_floor_has_no_composition(
+        self, synthetic_result: AnalysisResult
+    ) -> None:
         synthetic_result.ancestry.coverage = 0.5
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert synthetic_result.ancestry.superpopulation in panel
         assert "low model coverage" in panel
         assert "Estimated composition" not in panel
 
-    def test_does_not_fall_back_to_posterior(self, synthetic_result: AnalysisResult) -> None:
+    def test_does_not_fall_back_to_posterior(
+        self, synthetic_result: AnalysisResult
+    ) -> None:
         synthetic_result.ancestry.mixture = None
         synthetic_result.ancestry.probabilities = {"EUR": 1.0, "SAS": 0.0}
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "returned no composition estimate" in panel
         assert "100%" not in panel
@@ -1073,7 +1176,11 @@ class TestAncestryComposition:
         self, synthetic_result: AnalysisResult
     ) -> None:
         synthetic_result.ancestry.mixture = {"EUR": 95.0, "SAS": 5.0}
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "95%" in panel
         assert "5%" in panel
@@ -1084,7 +1191,11 @@ class TestAncestryComposition:
         self, synthetic_result: AnalysisResult
     ) -> None:
         synthetic_result.ancestry.mixture = {"EUR": 3.0, "SAS": 4.0}
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "no composition estimate" in panel
         assert "mix-fill" not in panel
@@ -1093,9 +1204,12 @@ class TestAncestryComposition:
         self, synthetic_result: AnalysisResult
     ) -> None:
         synthetic_result.ancestry.mixture = {"EUR": 0.998, "SAS": 0.002}
-        html = TestClient(create_app("demo", loader=lambda s: synthetic_result)).get("/").text
+        html = (
+            TestClient(create_app("demo", loader=lambda s: synthetic_result))
+            .get("/")
+            .text
+        )
         panel = _ancestry_panel(html)
         assert "SAS" not in panel or "0%" not in panel
         assert "(SAS)" not in panel
         assert "Components under 0.5% are not shown." in panel
-

@@ -160,17 +160,13 @@ _ARRAY = SourceWords(
     per_call_error="an array's per-call error rate",
     not_read_off="not read off the chip",
     coverage_intro="this array assayed, imputed, or did not cover",
-    sparse_sex_chrom=(
-        "Consumer arrays assay very few mitochondrial and Y positions"
-    ),
+    sparse_sex_chrom=("Consumer arrays assay very few mitochondrial and Y positions"),
     not_clean_bill_pathogenic=(
         "an array reads only a small fraction of known pathogenic variants"
     ),
     not_clean_bill_genome="an array reads a small fraction of the genome",
     catalogue_on_input="What the catalogue variants on this chip say",
-    present_on_input=(
-        "only variants present on the array and catalogued in ClinVar"
-    ),
+    present_on_input=("only variants present on the array and catalogued in ClinVar"),
     unconfirmed_call="unconfirmed array call",
     flagged_lead="The array flagged",
     not_a_lab="An array is not that lab",
@@ -218,9 +214,7 @@ _WGS = SourceWords(
     platform_noun_cap="The sequencing",
     measured_heading="Only the variants this genome called were used.",
     measured_intro="Variants this genome called directly",
-    statement_about_platform=(
-        "a statement about the sequencing, not about the person"
-    ),
+    statement_about_platform=("a statement about the sequencing, not about the person"),
     per_call_error="a typical sequencing error rate",
     not_read_off="not read from the sequencing data",
     coverage_intro="this genome called, or did not cover",
@@ -331,9 +325,7 @@ _VCF = SourceWords(
     not_measured="not present in this VCF",
     read_directly="Every clinical finding below was read directly from the VCF.",
     fill_in_sentence="",
-    gene_gap_reason=(
-        "Positions that define this gene are absent from this VCF"
-    ),
+    gene_gap_reason=("Positions that define this gene are absent from this VCF"),
     dedicated_test_reason="Needs a dedicated gene test",
     positions_column="Positions in the VCF",
     showed_column="What this VCF showed",

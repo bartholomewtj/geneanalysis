@@ -156,9 +156,7 @@ def resolve_alleles(
     return None
 
 
-def resolve_homref(
-    sample_ref: str, panel_ref: str, panel_alt: str
-) -> str | None:
+def resolve_homref(sample_ref: str, panel_ref: str, panel_alt: str) -> str | None:
     """Reconcile an assayed homozygous-reference site with its panel site.
 
     The sample carries two copies of `sample_ref`. Which panel allele that base

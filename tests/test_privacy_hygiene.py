@@ -1,7 +1,7 @@
 """Privacy and public-repository hygiene checks.
 
 Guards tracked repository files against accidental commits of:
-- private local workspace paths (C:\\claudeOS, Projects\\)
+- private local workspace paths (C:\\claudeOS, C:\\OS, Projects\\)
 - private upstream repository references (bartholomewtj/gene-analyser)
   while still allowing the legitimate CLI/package name ``gene-analyser``
 - local agent workbench paths/files (adws/, NEXT-SESSION.md, STATE.md)
@@ -46,6 +46,7 @@ BINARY_SUFFIXES = frozenset(
 # Forbidden everywhere in tracked text files (only this test file defines them).
 ALWAYS_FORBIDDEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("private workspace root", re.compile(r"c:\\claudeos", re.IGNORECASE)),
+    ("private workspace root", re.compile(r"c:[\\/]+os[\\/]", re.IGNORECASE)),
     ("local Projects\\ path", re.compile(r"projects\\", re.IGNORECASE)),
     (
         "private repo reference",
@@ -301,6 +302,7 @@ class TestPrivacyHygiene(unittest.TestCase):
     def test_rules_catch_forbidden_content_and_paths(self) -> None:
         bad_samples = [
             "path is C:\\claudeOS\\personal\\notes.md",
+            "path is C:\\OS\\personal\\notes.md",
             "upstream in Projects\\geneanalysis",
             "mirror of bartholomewtj/gene-analyser",
             "see adws/adw_modules/utils.py",

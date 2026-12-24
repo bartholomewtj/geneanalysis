@@ -68,7 +68,7 @@ jobs:
           uv sync
           wait $!
 
-      # One worker per core. Tests build their own files under tmp_path, so
+      # One worker per vCPU ("auto" counts physical cores: 2 of these 4). Tests build their own files under tmp_path, so
       # they don't share state.
       - name: Run tests
-        run: uv run pytest -n auto --dist worksteal
+        run: uv run pytest -n logical --dist worksteal

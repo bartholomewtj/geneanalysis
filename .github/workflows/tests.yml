@@ -56,18 +56,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install bcftools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bcftools
-
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
 
-      - name: Install dependencies
-        run: uv sync
+      # apt and uv download at the same time; the step fails if either does.
+      - name: Install bcftools and dependencies
+        run: |
+          (sudo apt-get update && sudo apt-get install -y --no-install-recommends bcftools) &
+          uv sync
+          wait $!
 
+      # One worker per vCPU ("auto" counts physical cores: 2 of these 4). Tests build their own files under tmp_path, so
+      # they don't share state.
       - name: Run tests
-        run: uv run pytest
+        run: uv run pytest -n logical --dist worksteal
